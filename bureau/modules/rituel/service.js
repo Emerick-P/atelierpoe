@@ -80,6 +80,7 @@ function recu(t, px, fin) {
   if (fin && z === zoneEcrite) L.preciser(lus, { px: fin, w: L.FIN.w, h: L.FIN.h, x: q.x * 2 - gx, y: L.BANDE.y + q.y * 2 - gy }, t.methode !== 2); /* methode 2 : notre propre prix est dans l'image et cache le chiffre romain */
   ecrireZone(z);
   const surs = lus.filter(x => x.ids.length);
+  suivreDifferes(surs);
   pos = q; rates = 0; vus = lus;
   /* objets déjà reconnus et cachés en partie par une infobulle : on s'en souvient tant que ce qui dépasse n'a pas changé */
   /* un autre objet à la place d'un connu : l'offre a été relancée, on oublie tout ce qui ne se voit plus */
@@ -87,6 +88,21 @@ function recu(t, px, fin) {
   connus = connus.filter(y => !surs.some(x => touche(x, y)) && !lus.some(x => !x.ids.length && touche(x, y) && !pareil(y, x)));
   for (const x of surs) connus.push({ ...x, vu: morceau(x) });
   compter(); dire("lit"); noterOffre(); placer(t); peindre(); montrer(true);
+}
+/* Un orbe différé a son chiffre romain caché par le sceau. On retient donc le niveau lu juste avant, dans la même case, et on le redonne aux offres suivantes.
+   Si une autre pile pareille a été différée sans avoir été vue, on ne sait pas laquelle est laquelle : on garde « ≥ ». */
+function suivreDifferes(surs) {
+  const s = d.differes ||= {}, groupes = new Map(); let change = false;
+  for (const x of surs) if (x.dif && x.ids.length > 1 && x.n) { const k = x.ids.join() + "*" + x.n; if (!groupes.has(k)) groupes.set(k, []); groupes.get(k).push(x); }
+  for (const [k, l] of groupes) {
+    const nouveaux = [];
+    for (const x of l) { const y = connus.find(y => cle(y) === cle(x) && y.n === x.n && y.ids.length === 1 && x.ids.includes(y.ids[0])); if (y) { if (!y.dif) nouveaux.push(y.ids[0]); x.su = y.ids[0]; } }
+    let r = (s[k] || []).filter(e => Date.now() - e.t < 3 * 864e5);
+    if (nouveaux.length && l.length <= r.length + nouveaux.length) { r = [...r, ...nouveaux.map(id => ({ id, t: Date.now() }))]; s[k] = r; change = true; }
+    const seul = r.length >= l.length && r.every(e => e.id === r[0].id) ? r[0].id : null;
+    for (const x of l) if (x.su || seul) x.ids = [x.su || seul];
+  }
+  if (change) garder();
 }
 /* clarté moyenne de chaque case d'un objet, pour savoir si c'est toujours le même */
 const casesDe = x => { const l = []; for (let b = 0; b < x.h; b++) for (let a = 0; a < x.w; a++) l.push([x.c + a, x.l + b]); return l; }, C = L.C, GW = G.cols * C;
