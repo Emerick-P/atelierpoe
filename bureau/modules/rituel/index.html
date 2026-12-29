@@ -22,9 +22,9 @@ th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:0}
  <h2 data-en="Last offer read">Dernière offre lue</h2><p id="vide" class="dim" data-en="In the game, open the Favours window of a Ritual: the list fills up by itself.">Dans le jeu, ouvre la fenêtre des faveurs d'un Ritual : la liste se remplit toute seule.</p>
  <table id="tab" hidden><thead><tr><th data-en="Item">Objet</th><th data-en="Price">Prix</th></tr></thead><tbody id="lignes"></tbody></table>
  <h2 data-en="How to read the prices">Lire les prix</h2>
- <p class="small dim" data-en="The gold frame marks the most expensive item of the offer. “?” means an item that was not recognised, “–” an item with no price on poe.ninja.">Le cadre doré marque l'objet le plus cher de l'offre. « ? » : objet non reconnu. « – » : objet sans prix sur poe.ninja.</p>
- <p class="small dim" data-en="“2–40 ex”: several items share this picture, such as the normal, Greater and Perfect versions of an orb. Check the name in the game.">« 2–40 ex » : plusieurs objets ont ce dessin, par exemple un orbe normal, supérieur et parfait. Vérifie le nom dans le jeu.</p>
- <p class="small dim" data-en="“/u”: price for one. The size of a stack is not read.">« /u » : prix pour un seul. La taille d'une pile n'est pas lue.</p>
+ <p class="small dim" data-en="“?” means an item that was not recognised, “–” an item with no price on poe.ninja.">« ? » : objet non reconnu. « – » : objet sans prix sur poe.ninja.</p>
+ <p class="small dim" data-en="“≥ 2 ex”: several items share this picture, such as the normal, Greater and Perfect versions of an orb. In game you see the cheapest one, the full range is in the list above. It happens on deferred orbs, whose seal hides the Roman numeral.">« ≥ 2 ex » : plusieurs objets ont ce dessin, par exemple un orbe normal, supérieur et parfait. En jeu tu vois le moins cher, la fourchette complète est dans la liste ci-dessus. C'est le cas des orbes différés : le sceau cache le chiffre romain.</p>
+ <p class="small dim" data-en="The price is for the whole stack. “/u”: the size of the stack could not be read, so the price is for one.">Le prix est celui de la pile entière. « /u » : la taille de la pile n'a pas pu être lue, c'est donc le prix d'un seul.</p>
  <p class="small dim" data-en="⚠ few sellers or few trades: less reliable price. For a unique, it is the price of the ordinary version, whatever its rolls.">⚠ peu de vendeurs ou d'échanges : prix moins fiable. Pour une unique, c'est le prix de la version ordinaire, sans tenir compte de ses valeurs.</p>
 </section>
 <aside>
@@ -47,11 +47,11 @@ const T=(b,t,c)=>{const e=document.createElement(b);if(t!=null)e.textContent=t;i
 const CAP={attente:[tx("En attente de Path of Exile 2 au premier plan.","Waiting for Path of Exile 2 in the foreground."),"dim"],ferme:[tx("Jeu détecté. Ouvre la fenêtre des faveurs d'un Ritual.","Game detected. Open the Favours window of a Ritual."),"dim"],lit:[tx("Lecture de la fenêtre des faveurs.","Reading the Favours window."),"ok"],erreur:["","bad"]};
 function voir(s){
   if(!s){$("total").textContent=tx("Module arrêté","Module stopped");$("sous").textContent=tx("Active-le dans l'écran Modules.","Turn it on in the Modules screen.");return}
-  const o=s.offre?.objets||[],m=o.find(x=>x.p);
-  $("total").textContent=m&&s.ex?prix(m.p,s.ex).replace("⚠ ",""):"…";$("sous").textContent=!s.ex?tx("Les prix arrivent.","Prices are on their way."):m?m.noms.join(tx(" ou "," or "))+tx(" : l'objet le plus cher de la dernière offre, lue à ",": the most expensive item of the last offer, read at ")+h(s.offre.t)+".":tx("Rien n'a encore été lu.","Nothing has been read yet.");
+  const o=s.offre?.objets||[],m=o.find(x=>x.p&&x.noms.length===1)||o.find(x=>x.p);
+  $("total").textContent=m&&s.ex?prix(m.p,s.ex).replace("⚠ ",""):"…";$("sous").textContent=!s.ex?tx("Les prix arrivent.","Prices are on their way."):m?(m.n>1?m.n+" × ":"")+m.noms.join(tx(" ou "," or "))+tx(" : l'objet le plus cher de la dernière offre, lue à ",": the most expensive item of the last offer, read at ")+h(s.offre.t)+".":tx("Rien n'a encore été lu.","Nothing has been read yet.");
   const[c,k]=CAP[s.etat.capture];$("cap").textContent=pk(s.etat.detail)||c;$("cap").className=k;const p=pk(s.etat.prix);$("pmsg").textContent=p;$("pmsg").className="small "+(p.endsWith("…")?"dim":"bad");
   $("tab").hidden=!o.length;$("vide").hidden=!!o.length;
-  $("lignes").replaceChildren(...o.map(x=>{const r=T("tr");r.append(T("td",x.noms.join(tx(" ou "," or "))),T("td",prix(x.p,s.ex),x.p?"":"dim"));return r}));
+  $("lignes").replaceChildren(...o.map(x=>{const r=T("tr");r.append(T("td",(x.n>1?x.n+" × ":"")+x.noms.join(tx(" ou "," or "))),T("td",prix(x.p,s.ex),x.p?"":"dim"));return r}));
   for(const i of["overlay","inconnus"])$(i).checked=s.reglages[i];
   $("touche").textContent=s.raccourci?tx("Raccourci en jeu : Ctrl + Alt + R","In-game shortcut: Ctrl + Alt + R"):tx("Ctrl + Alt + R est déjà pris par un autre logiciel.","Ctrl + Alt + R is already used by another program.");
   if(document.activeElement!==$("ligue"))$("ligue").replaceChildren(...(s.ligues.length?s.ligues:[s.ligue]).map(l=>{const o=T("option",l||"…");o.value=l;o.selected=l===s.ligue;return o}));
