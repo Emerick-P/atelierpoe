@@ -21,7 +21,9 @@ FERMER
 Suivi et Coffre restent actifs quand tu fermes la fenêtre. Pour quitter : clic droit sur l'icône près de l'horloge, puis Quitter.
 
 METTRE À JOUR
-Quitte l'app, extrais la nouvelle version dans un nouveau dossier, puis recopies-y notes-suivi.json si tu en as un (il est à côté de l'exe). Tes réglages sont ailleurs, dans %APPDATA%\Etabli PoE2, et sont gardés.
+À partir de la 2.2.0, l'app cherche elle-même les nouvelles versions sur GitHub et les annonce dans la barre de gauche. Bouton Modules, puis « Installer et redémarrer ». La recherche automatique se coupe au même endroit.
+L'ancienne version reste dans resources\app-ancienne. Si la nouvelle ne démarre pas : dans le dossier resources, supprime app, puis renomme app-ancienne en app.
+À la main (depuis la 2.1.15, ou si l'app le demande) : quitte l'app, extrais le zip dans un nouveau dossier, puis recopies-y notes-suivi.json si tu en as un (il est à côté de l'exe). Tes réglages sont ailleurs, dans %APPDATA%\Etabli PoE2, et sont gardés.
 
 EN CAS DE PANNE
 Envoie le fichier journal.txt, dans %APPDATA%\Etabli PoE2. Relis-le avant : il peut contenir le chemin de tes dossiers.

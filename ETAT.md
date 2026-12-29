@@ -5,7 +5,7 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.1.15 | socle inchangé depuis la 2.1.0 |
+| App (`package.json`) | 2.2.0 | socle : mises à jour depuis l'app |
 | Builds (`labo`) | 2.1.1 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.13.0 | moteur POE2HTC, commit 5268259, données du jeu 1.0.0 |
 | Suivi Campagne | 1.6.8 | |
@@ -47,6 +47,12 @@
 - Données du Craft (1.0.0) en retard sur celles des Builds (1.0.1) : écart à examiner.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.2.0
+- Mises à jour depuis l'app (`bureau/socle/maj.js`). Elle lit `maj.json` dans la dernière Release, au démarrage puis toutes les 6 heures (réglage à couper dans Modules). Rien ne s'installe sans clic.
+- Téléchargement d'environ 9 Mo : seul `resources/app` est remplacé. Chaque fichier est contrôlé (SHA-256) à côté avant l'échange ; en cas d'échec, l'app reste comme avant. L'ancienne version reste dans `resources/app-ancienne`. Un module ajouté à la main est conservé.
+- Limites : si le numéro principal d'Electron change, l'app renvoie vers le zip. Une correction d'Electron dans le même numéro principal n'est pas installée. Le SHA-256 protège d'un fichier abîmé, pas d'un compte GitHub volé (pas de signature). Pas de retour automatique si la nouvelle version ne démarre pas : voir `LISEZMOI.txt`.
+- Essai : `tests/electron/maj.js`, lancé aussi sous Windows par GitHub sur chaque pull request qui touche au socle et avant chaque publication.
 
 ## Changements de la 2.1.15
 - Page Calculs, carte et tableaux : la recherche trouve une ligne en français et en anglais, quelles que soient les langues choisies, sans tenir compte des accents ni de l'ordre des mots. Contrôlé dans les 4 combinaisons de langues : mêmes résultats.
