@@ -5,11 +5,12 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.3.0 | les deux langues dans tous les modules |
+| App (`package.json`) | 2.4.0 | module Prix de Ritual, recettes du Craft corrigées |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
-| Craft | 2.14.0 | moteur POE2HTC, commit 5268259, données du jeu 1.0.0 |
+| Craft | 2.15.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.0 | |
+| Prix de Ritual (`rituel`) | 0.2.0 | dessins de RePoE, prix de poe.ninja |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -23,6 +24,8 @@
 
 **Coffre** : lit l'écran, affiche les prix en jeu, total et session. Désactivé par défaut. Raccourci Ctrl+Alt+V.
 
+**Prix de Ritual** : lit la fenêtre des faveurs, reconnaît chaque objet à son dessin où qu'il soit dans la grille, affiche le prix de la pile. Désactivé par défaut. Raccourci Ctrl+Alt+R.
+
 ## Vérifié le 29 décembre, sous Linux, à partir de ces sources
 - Installation à neuf et reconstruction : interface identique à l'app installée. Seul `base/app.js` diffère de 24 octets, car il contient une copie des fiches des modules.
 - Moteur contre PoB d'origine : 14 926 nombres, 0 écart.
@@ -34,19 +37,31 @@
 
 ## Confirmé en jeu par l'utilisateur
 - Coffre : onglet Monnaie.
+- Prix de Ritual 0.1.0 : les prix s'affichent au bon endroit et suivent les relances, en 2560 x 1440, inventaire ouvert. Les corrections de la 0.2.0 ne sont contrôlées que sur ses 7 captures.
 
 ## Jamais vérifié ici
+- Prix de Ritual en jeu : inventaire fermé, souris posée sur un objet, autres résolutions, orbes parfaits (chiffre III), orbe différé après lecture de son chiffre.
 - Le comportement sous Windows, l'overlay et les touches F1 à F9 du Suivi par-dessus le jeu depuis L'Établi.
 - Les autres onglets du Coffre en jeu, et les résolutions autres que 1440 px de haut (l'image est ramenée à cette taille).
-- La justesse des recettes de Craft : le code démarre, ses résultats n'ont pas été recontrôlés dans ce relevé.
+- Craft : les recettes sont contrôlées par simulation (voir plus bas), jamais en jeu.
 - Les sites poe.ninja et repoe-fork.github.io : injoignables depuis l'environnement de test.
 
 ## Limites connues
 - Le moteur Path of Building occupe environ 500 Mo dès qu'on ouvre le laboratoire ; ouvrir le Craft en ajoute près de 400.
 - Certaines lignes d'objets ne sont pas gérées par PoB : l'app le dit au lieu d'inventer un gain.
-- Données du Craft (1.0.0) en retard sur celles des Builds (1.0.1) : écart à examiner.
+- Craft : un affixe désécré à deux familles (Force et Dextérité, par exemple) peut être bloqué par deux affixes à la fois, POE2HTC n'en suit qu'un : la recette conseille alors, rarement, un orbe sans effet. Signalé dans les limites du module.
+- Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.4.0
+- Nouveau module `rituel`. `capture.ps1` envoie la bande de l'écran où s'ouvre la fenêtre, `lecture.js` la trouve par son cadre puis compare chaque case aux dessins (`icones.bin`, `objets.json`), `service.js` y met les prix.
+- Les dessins sont fabriqués par `python3 -I rituel/construire.py [cache]` (RePoE et poe.ninja) : à relancer quand le jeu ajoute des uniques ou des présages.
+- Ce que le jeu pose sur un dessin est ignoré : cadre doré et sceau des objets différés, châsses, flacon vide, quantité, chiffre romain.
+- Chiffre romain des orbes : rien = normal, II = Greater, III = Perfect. Le sceau d'un objet différé le cache : le module retient le niveau lu juste avant, sinon il affiche « ≥ » et le prix le plus bas.
+- Uniques : prix de la version ordinaire, les valeurs ne sont pas lues. Elysium et Requiem ont le même dessin.
+- Contrôlé sous Linux : `tests/rituel.js` (1 256 dessins sur des images simulées, 0 confusion), 7 captures réelles (tous les objets reconnus ; elles montrent un nom de joueur, donc jamais dans le dépôt), `tests/electron/rituel.js`.
+- Craft : règles corrigées, voir la ligne « Craft, 29 décembre 2026 » ci-dessous.
 
 ## Changements de la 2.3.0
 - Langue de l'app et langue du jeu : réglées une fois dans la barre, appliquées à Craft, Suivi, Coffre, à leurs overlays et au menu de l'icône. Contrat dans `MODULES.md`.
@@ -54,6 +69,7 @@
 - Suivi : `core.js` garde ses textes français, qui servent d'identifiants aux coches et aux notes ; `textes.js` les affiche dans les deux langues. 79 termes sur 448 n'ont pas de nom français trouvé : ils restent en anglais et les réglages du Suivi le disent.
 - Craft : 56 lignes ou noms sans phrase française officielle restent en anglais.
 - Builds : une ligne dont la phrase française contient un autre nombre écrit en dur reste en anglais, au lieu d'afficher un nombre faux.
+- Craft, 29 décembre 2026 : 7 902 paliers comparés aux données du client 1.0.1.2.2 (RePoE), 0 erreur de côté, de famille ou de niveau ; données régénérées, identiques malgré leur étiquette « 1.0.0 ». Erreur trouvée : niveau d'affixe minimum des Greater Orb of Transmutation et Augmentation à 55 au lieu de 44 (44 depuis la 0.5.0, notes officielles et poe2db). `tests/craft/rejouer.sh` joue les recettes sur de vrais objets simulés : 14 cas choisis et 210 tirés au sort.
 - Contrôlé sous Linux, dans les 4 combinaisons : `craft-langues.js`, `suivi-textes.js`, `tests/electron/langues.js` (pages, overlay du Suivi, changement en direct, coche conservée, 390 px), `lang.js` en fr/en, en/fr et fr/fr. L'overlay du Coffre et les menus de l'icône n'ont pas été vus.
 
 ## Changements de la 2.2.0
@@ -72,8 +88,8 @@
 - Suivi : le niveau et les phrases des personnages sont reconnus en anglais seulement.
 
 ## À faire
-1. Craft : recontrôler les recettes et l'écart entre les données 1.0.0 et le jeu 1.0.1.
-2. Faire essayer en jeu l'overlay et F1 à F9 du Suivi, et les autres onglets du Coffre.
+1. Craft : comparer quelques recettes à de vrais essais en jeu.
+2. Faire essayer en jeu l'overlay et F1 à F9 du Suivi, et les autres onglets du Coffre ; Prix de Ritual dans les cas jamais vérifiés.
 3. Mémoire : 1 843 Mo relevés avec Builds, Craft et Suivi ouverts (Linux, une seule mesure), plus que les 1,4 Go notés ci-dessus.
 
 ## Idées évoquées, non lancées

@@ -6,13 +6,14 @@ Lis `ETAT.md` avant toute tâche : versions, vérifié / non vérifié, limites,
 | Dossier | Contenu |
 |---|---|
 | `bureau/socle/` | socle Electron : `main.js`, `preload.js`, `package.json` (version de l'app), `MODULES.md` (contrat des modules, à lire avant de toucher à un module) |
-| `bureau/modules/{craft,coffre,suivi}/` | modules autonomes : ces fichiers sont livrés tels quels |
+| `bureau/modules/{craft,coffre,suivi,rituel}/` | modules autonomes : ces fichiers sont livrés tels quels |
 | `bureau/modules/labo/module.json` | fiche du module Builds ; son code est dans `web/src` |
 | `bureau/images/` | images de l'accueil et de la barre |
 | `web/src/` | base (`base.tsx`), module Builds (`vue-builds.tsx`, `lab.tsx`, `carte.tsx`, `items.ts`, guide, bac à sable, formules, lexique), styles, textes |
 | `web/i18n/` | catalogues fr/en, textes officiels du jeu (`gamefr.json`, `zonesfr.json`) et `modules.mjs`, qui en tire les noms français de Craft, Suivi et Coffre |
 | `engine/` | moteur Path of Building : `api.lua` (API JSON), `families.lua`, `collect.py` + `transpile.py` (PoB vers Lua 5.2), `build.sh` (WebAssembly), `build/` (résultat, versionné) |
 | `craft/` | `worker.ts` et `construire.sh` : reconstruisent `moteur.js` du module Craft |
+| `rituel/` | `construire.py` : fabrique les dessins et la liste d'objets du module Prix de Ritual |
 | `builds/` | les 7 builds préfaits et leurs générateurs |
 | `tests/` | `navigateur/` et `electron/` (puppeteer), `parite/`, `builds-essai/`, contrôle des formules |
 
@@ -34,7 +35,9 @@ node lang.js fr/en 5           # app/jeu, n° du build ; attendu : anomalies 0
 node c2.js 0,dual,vlich        # carte des calculs complète ; attendu : cartes à revoir 0
 node t13.js 3 0,5              # gains d'objets prédits = obtenus, jamais plus de 3/3
 node craft-langues.js fr/en    # module Craft, une combinaison de langues : 2 min ; attendu : anomalies 0
+bash "$(git rev-parse --show-toplevel)"/tests/craft/rejouer.sh hasard:30:4 3   # module Craft : joue les recettes sur de vrais objets simulés ; attendu : recettes à revoir 0
 node suivi-textes.js           # chaque texte du Suivi existe dans les deux langues ; attendu : anomalies 0
+node ../poelab/tests/rituel.js  # reconnaissance du module Prix de Ritual, 2 min ; attendu : tout passe
 node s1.js ; node c5.js ; node t12.js fr
 cd /home/claude/eltest
 xvfb-run -a -s "-screen 0 1700x1100x24" node n1.js   # app Electron : navigation, modules ; t1 (suivi), t2 (mémoire), t3

@@ -1,6 +1,7 @@
 // L'Établi, module Craft : recette lisible par-dessus le moteur POE2HTC (AGPL-3.0, Dboire9/POE2_HTC).
 // Le moteur fournit les règles, les probabilités, les prix et le meilleur plan sans contrainte.
 // Ce fichier impose un ordre fixe (un affixe visé à la fois) et raconte le plan obtenu.
+import './regles.ts'; // en premier : les autres fichiers lisent ces règles au chargement
 import { resolveProblem } from '../dboire9/poe2_htc/packages/optimizer/src/markovProblem.ts';
 import { buildLattice } from '../dboire9/poe2_htc/packages/optimizer/src/markovLattice.ts';
 import { solveLattice } from '../dboire9/poe2_htc/packages/optimizer/src/markovSolve.ts';
@@ -17,6 +18,7 @@ import { indexPrices, pricesForBase, stepPriceParts, stepAvailable, essenceLevel
 import { limitsOf } from '../dboire9/poe2_htc/packages/engine/src/item.ts';
 import { desecrationBoneFor } from '../dboire9/poe2_htc/packages/engine/src/probability.ts';
 import { indexPatch } from '../dboire9/poe2_htc/packages/engine/src/indexPatch.ts';
+import { CURRENCY_FLOOR } from '../dboire9/poe2_htc/packages/engine/src/types.ts';
 export { indexPrices, indexPatch };
 
 type Any = any;
@@ -421,7 +423,7 @@ function describe(M: Any, a: Any): Any {
   use.sort((x: Any, y: Any) => (x.name === main ? 1 : 0) - (y.name === main ? 1 : 0));
   if (a.echoes) use.unshift({ id: 'OmenofAbyssalEchoes', n: -1, price: prices.omens.OmenofAbyssalEchoes, name: 'Omen of Abyssal Echoes' });
   const kind: Any = { transmute: 'trans', augment: 'aug', essence: 'ess', 'perfect-essence': 'pess', desecrate: 'bone', fracture: 'frac', alchemy: 'alch' };
-  const lv = a.currency === 'desecrate' ? (a.ancient ? 40 : 0) : a.strength === 'greater' ? ({ transmute: 44, augment: 44, regal: 35, exalt: 35, chaos: 35 } as Any)[a.currency] : a.strength === 'perfect' ? ({ transmute: 70, augment: 70, regal: 50, exalt: 50, chaos: 50 } as Any)[a.currency] : 0;
+  const lv = a.currency === 'desecrate' ? (a.ancient ? 40 : 0) : (CURRENCY_FLOOR as Any)[a.currency === 'chaos' ? 'exalt' : a.currency]?.[a.strength ?? 'base'] ?? 0; // le niveau affiché est celui du calcul
   const slot = a.target ? M.masks.findIndex((m: number) => M.problem.list.some((t: Any, i: number) => (m >> i & 1) && t.mods.some((x: Any) => x.mod.id === a.target))) : -1;
   return { kind: kind[a.currency] ?? a.currency, side: a.side ?? '', use, lv: lv ?? 0, light: !!a.light, whittle: !!a.whittling, echoes: !!a.echoes, boss: !!a.boss, catalyst: a.catalyst ?? '', target: slot };
 }

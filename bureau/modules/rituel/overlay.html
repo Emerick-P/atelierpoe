@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Overlay Rituel PoE2</title><style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:"Segoe UI",system-ui,sans-serif}
+#z{position:absolute;left:0;top:0;transform-origin:0 0}
+.p{position:absolute;font-weight:700;font-size:15px;line-height:18px;padding:0 4px;border-radius:3px;background:rgb(8 12 12/.86);white-space:nowrap}
+.petit{font-size:13px;padding:0 2px}
+.d{color:#ffd37a}.e{color:#cfe3d6}.q{color:#a9b5b0}
+</style></head><body><div id="z"></div><script>
+const FRA=new URLSearchParams(location.search).get("app")!=="en",z=document.getElementById("z"),P=70;
+const nf=(x,n)=>x.toLocaleString(FRA?"fr-FR":"en-US",{maximumFractionDigits:n}),div=v=>nf(v,v<10?2:v<100?1:0),exa=v=>nf(v,v<10?1:0);
+const el=(c,t)=>{const e=document.createElement("div");e.className=c;e.textContent=t;return e};
+/* ≥ : plusieurs objets ont le même dessin, on donne le moins cher ; /u : prix à l'unité, la quantité n'a pas pu être lue */
+const texte=(p,ex)=>{const D=p.min>=1,a=D?div(p.min):exa(p.min*ex),b=D?div(p.max):exa(p.max*ex);return(p.rare?"⚠ ":"")+(a===b?"":"≥")+a+(D?"d":"ex")+(p.manque?"?":"")+(p.unite?"/u":"")};
+module_etabli.ecouter("overlay",x=>{
+  z.style.transform=`scale(${x.pas/P/devicePixelRatio})`;z.replaceChildren();
+  for(const o of x.objets){
+    const e=o.inconnu?el("p q","?"):!x.ex||!o.p?el("p q","–"):el("p "+(o.p.min>=1?"d":"e"),texte(o.p,x.ex));
+    if(o.w===1)e.classList.add("petit");e.style.left=o.c*P+3+"px";e.style.top=(o.l+o.h)*P-21+"px";
+    z.append(e);
+  }
+});
+</script></body></html>
