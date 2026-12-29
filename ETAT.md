@@ -53,8 +53,8 @@
 - Suivi : retrait, à la demande de l'utilisateur, de trois lignes d'Abandoned Prison (G4_5_1) : Veron, l'Armoury, Forgotten Cells.
 
 ## Version à télécharger
-- Fabriquée par `bureau/empaqueter.sh`, notice dans `bureau/LISEZMOI.txt`, publiée dans les Releases du dépôt. Première : 2.1.15.
-- Premier démarrage à neuf contrôlé sous Linux avec le contenu du paquet. Jamais lancée sous Windows depuis le zip.
+- Fabriquée par `bureau/empaqueter.sh`, notice dans `bureau/LISEZMOI.txt`, publiée dans les Releases du dépôt par `.github/workflows/publier.yml` à chaque nouvelle version. Première : 2.1.15.
+- Avant publication, le zip est lancé à neuf sur un Windows de GitHub : chaque module s'ouvre et le moteur calcule. Cela ne prouve rien pour l'overlay, les touches ou la lecture d'écran en jeu.
 - Suivi : le niveau et les phrases des personnages sont reconnus en anglais seulement.
 
 ## À faire

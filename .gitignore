@@ -5,3 +5,4 @@ node_modules/
 __pycache__/
 *.zip
 /engine/build/pob/s.lua
+/tests/electron/neuf-*.png

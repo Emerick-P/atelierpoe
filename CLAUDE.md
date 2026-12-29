@@ -24,7 +24,7 @@ bash installer.sh             # première fois : dépendances, liens, constructi
 bash installer.sh --moteur    # en plus : PoB d'origine et LuaJIT, pour la parité
 cd web && npx tsc -p . && node build.mjs     # -> dist/ (navigateur) et bureau/app/ (= resources/app)
 bash craft/construire.sh [--verifier]        # moteur du module Craft
-bash bureau/empaqueter.sh ~/paquet           # version Windows à télécharger (zip), après la construction ; se publie dans une Release vX.Y.Z
+bash bureau/empaqueter.sh ~/paquet           # version Windows à télécharger (zip), après la construction 
 ```
 Les tests utilisent des chemins fixes, que `installer.sh` relie : `/home/claude/{poelab,e2e,eltest,ref}`.
 ```bash
@@ -41,6 +41,9 @@ bash $R lj /tmp/par_lj.lua ; bash $R 52 /tmp/par_52.lua ; python3 /tmp/cmp.py   
 bash $R lj /home/claude/poelab/tests/extract.lua ; bash /home/claude/poelab/tests/check.sh   # attendu : 2 écarts connus (titan)
 ```
 Un seul test Electron à la fois sur une machine : ils partagent des ports et des dossiers de /tmp.
+
+## Publier une version Windows
+Pousser sur `main` une version augmentée dans `bureau/socle/package.json` : `.github/workflows/publier.yml` construit le zip, le lance sous Windows (`tests/electron/neuf.js`), puis crée la Release `vX.Y.Z`. Une version déjà publiée n'est jamais remplacée. Mettre à jour avant : `bureau/NOTES-VERSION.md` (texte de la Release, limites connues) et `bureau/LISEZMOI.txt`. Donc : n'augmenter la version que lorsque le travail est prêt pour les autres.
 
 ## Changer de version de Path of Building
 Cloner la nouvelle version dans `/home/claude/ref/pob`, lancer `python3 collect.py` depuis `engine/`, reconstruire, refaire toute la parité, puis revoir `families.lua`, `gamefr.json` (`web/i18n/gamedata.py`) et les builds préfaits.

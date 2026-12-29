@@ -1,0 +1,99 @@
+# Construit la version Windows, l'essaie, puis la publie dans une Release.
+# Part quand la version de bureau/socle/package.json change sur main, ou à la main (onglet Actions).
+name: Publier la version Windows
+on:
+  push:
+    branches: [main]
+    paths: [bureau/socle/package.json, .github/workflows/publier.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publier
+jobs:
+  construire:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      nouvelle: ${{ steps.v.outputs.nouvelle }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        name: Version, et déjà publiée ou non
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./bureau/socle/package.json').version")
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          N=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"v$V\")] | length")
+          if [ "$N" = 0 ]; then echo "nouvelle=oui" >> "$GITHUB_OUTPUT"; else echo "nouvelle=non" >> "$GITHUB_OUTPUT"; echo "v$V est déjà publiée : rien à faire."; fi
+      - uses: actions/setup-node@v7
+        if: steps.v.outputs.nouvelle == 'oui'
+        with:
+          node-version: 22
+      - name: Construire
+        if: steps.v.outputs.nouvelle == 'oui'
+        run: |
+          (cd web && npm ci --no-audit --no-fund && npx tsc -p . && node build.mjs)
+          (cd tests/electron && npm ci --no-audit --no-fund)
+          bash bureau/empaqueter.sh paquet
+      - uses: actions/upload-artifact@v7
+        if: steps.v.outputs.nouvelle == 'oui'
+        with:
+          name: paquet
+          path: paquet/*.zip
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  essayer:
+    needs: construire
+    if: needs.construire.outputs.nouvelle == 'oui'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: paquet
+          path: paquet
+      - name: Lancer l'app à neuf
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-ChildItem paquet/*.zip).FullName -DestinationPath essai
+          Set-Location tests/electron
+          npm ci --no-audit --no-fund --ignore-scripts
+          node neuf.js (Resolve-Path "../../essai/Etabli-PoE2/Etabli PoE2.exe").Path
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captures-windows
+          path: tests/electron/neuf-*.png
+          retention-days: 7
+
+  publier:
+    needs: [construire, essayer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: paquet
+          path: paquet
+      - name: Créer la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.construire.outputs.version }}
+        run: |
+          (cat bureau/NOTES-VERSION.md; printf '\nSHA-256 du zip : `%s`\n' "$(sha256sum paquet/*.zip | cut -d' ' -f1)") > notes.md
+          gh release create "v$V" "paquet/Etabli-PoE2-$V-windows.zip" --target "$GITHUB_SHA" --title "L'Établi $V" --notes-file notes.md --latest
