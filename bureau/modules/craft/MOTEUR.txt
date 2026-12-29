@@ -1,0 +1,16 @@
+MODULE CRAFT DE L'ÉTABLI : ORIGINE ET LICENCE
+
+moteur.js contient le moteur de POE2HTC (Path of Exile 2 How To Craft), de Dboire9 :
+  https://github.com/Dboire9/POE2_HTC, commit 5268259a4c71beac64317bdf3e8c52d13d53f5da (29 décembre 2026)
+donnees.js contient ses données du patch 1.0.0 : objets, affixes, poids et prix.
+POE2HTC est sous licence GNU AGPL, version 3 (LICENCE-AGPL.txt). Le module Craft suit donc cette licence.
+
+Ce qui vient de L'Établi :
+  guide.ts     l'ordre fixe (un affixe visé à la fois) et le découpage en étapes, par-dessus le moteur
+  index.html   la page
+
+Usage personnel : rien à faire. Si tu distribues ce module, ou si tu le mets en ligne, tu dois fournir
+son code source et garder cette licence.
+
+Reconstruire moteur.js : placer guide.ts à côté du dépôt POE2HTC, adapter le chemin de ses imports,
+puis le regrouper avec esbuild (format iife). moteur.js n'est pas compressé : il reste lisible.

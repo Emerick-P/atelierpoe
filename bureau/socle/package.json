@@ -1,0 +1,8 @@
+{
+  "name": "etabli-poe2",
+  "productName": "Etabli PoE2",
+  "version": "2.1.14",
+  "description": "L'Établi : comprendre, tester et suivre Path of Exile 2",
+  "main": "main.js",
+  "license": "MIT"
+}

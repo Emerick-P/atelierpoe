@@ -1,0 +1,2 @@
+import {packager} from '@electron/packager';
+console.log(await packager({dir:'/home/claude/poelab/bureau/app',out:'sortie',name:'Etabli PoE2',platform:'win32',arch:'x64',electronVersion:'45.8.2',electronZipDir:process.cwd(),asar:false,prune:false,icon:'/home/claude/poelab/bureau/icone.ico',appCopyright:'Liargo',win32metadata:{CompanyName:'Liargo',FileDescription:"L'Établi PoE2",ProductName:"L'Établi PoE2"},overwrite:true,quiet:true}));

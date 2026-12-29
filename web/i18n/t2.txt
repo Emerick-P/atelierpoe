@@ -1,0 +1,350 @@
+404§Enemy {armour}
+405§What slows down weak physical hits.§Le frein des petits coups physiques.
+406§reduction = {armour} / ( {armour} + 10 × physical damage of the hit )      75% cap for a monster§réduction = {armour} / ( {armour} + 10 × {physd} du coup )      plafond 75 % pour un monstre
+407§A big hit goes through {armour}, a flurry of small hits breaks its teeth on it. So a {crit} is reduced proportionally less than a normal hit.§Un gros coup traverse {le:armour}, une rafale de petits coups s'y casse les dents. Une {crit} est donc proportionnellement moins réduite qu'un coup normal.
+408§Big hits or small hits
+409§Physical damage per hit§{Physd} par coup
+410§Target {armour}
+411§Fully broken {armour}
+412§broken {armour}
+413§dealt
+414§physical damage of the hit§{physd} du coup
+415§<b>{Abreak}</b> removes {armour} on each hit. When it reaches zero, the target has <i>fully broken</i> {armour} for 15 s and takes 25% {increased} {physd} from hits (20% before 1.0). Tick the matching option in PoB's configuration to count it.§<b>{Le:abreak}</b> retire {de:armour} à chaque coup. Quand elle tombe à zéro, la cible a l'{armour} <i>entièrement brisée</i> pendant 15 s et subit 25 % « {increased} » de {physd} par les coups (20 % avant la 1.0). Coche l'option correspondante dans la configuration de PoB pour la compter.
+416§Damage taken by the target
+417§{Shock} and other ways to soften it.§{Shock} et autres fragilisations.
+418§Last link on the target's side. {Shock} and broken {armour} give {increased} damage taken: these effects add up together, then multiply your hit.§Dernier maillon côté cible. {Le:shock} et {le:armour} brisée donnent une « {increased} » des dégâts subis : ces effets s'additionnent entre eux, puis multiplient ton coup.
+419§final multiplier (Effective DPS Mod) = ( 1 − effective {res} ) × ( 1 + Σ {increased} taken ) × Π {more} taken§multiplicateur final (Effective DPS Mod) = ( 1 − {res} effective ) × ( 1 + Σ {increased} subis ) × Π {more} subis
+420§Soften the target
+421§Other {increased} damage taken§Autres « {increased} » des dégâts subis
+422§damage taken
+423§Base {shock} is worth {0}%. It benefits <b>all</b> your damage, not just {light}.§{Le:shock} de base vaut {0} %. Elle profite à <b>tous</b> tes dégâts, pas seulement à la {light}.
+424§PoB does not enable these effects by itself: tick "Is the enemy Shocked?" if you really keep the {shock} up.§PoB n'active pas ces effets seul : coche « Is the enemy Shocked? » si tu maintiens vraiment {le:shock}.
+425§{Bleed}, poison, {ignite}§{Bleed}, poison, {ignite}
+426§The {ailments} that hurt over time.§Les {ailments} qui blessent dans la durée.
+427§Comes from
+428§Damage per second
+429§Duration
+430§How to inflict it
+431§physical part of the hit§{phys} du coup
+432§30% (×2 if the target moves or if aggravated)
+433§explicit chance
+434§physical + chaos§{phys} + chaos
+435§20%, as chaos
+436§{fire}§{fire}
+437§20%, as {fire}
+438§depends on hit size, see below
+439§Durations against monsters, patch 1.0. Key points:
+440§The base is the hit <b>before</b> the target's defences, <b>{crits} included</b>.§La base est le coup <b>avant</b> les défenses de la cible, <b>{crits} comprises</b>.
+441§The {ailment} then faces the {res} of its type, <b>without your {pen}</b>. {Bleed} ignores {armour}.
+442§By default, <b>only one</b> instance of each is active: the strongest.
+443§{Bleed} and poison bypass {es}.
+444§DPS = source hit × rate × {mag} × damage speed × active count × target multiplier§DPS = coup source × taux × {mag} × vitesse des dégâts × nombre actif × multiplicateur de la cible
+445§Build an {ailment}
+446§{Ailment}§{Ailment}
+447§Source hit, minimum
+448§Source hit, maximum
+449§{Critb}§{Critb}
+450§Chance to inflict§Chances d'infliger
+451§{Increased} {mag}§{Increased} {du:mag}
+452§Maximum number of instances
+453§{Increased} duration§{Increased} de la durée
+454§Faster damage
+455§source hit
+456§roll at {0}%
+457§faster
+458§You inflict enough to maintain <b>{0}</b> instance{1} for {2} useful{3}. {4}§Tu infliges de quoi maintenir <b>{0}</b> instance{1} pour {2} utile{3}. {4}
+459§Above 1, only the best ones count. PoB therefore raises the roll and the share of {crits}.§Au-delà de 1, seules les meilleures comptent. PoB remonte donc le tirage et la part de {crits}.
+460§Below 1, the {ailment} is not permanent: chance, speed or duration will help.
+461§Chance to {ignitev}§Les chances {de:ignitev}
+462§Each {fire} hit applies <b>{Flam}</b>: 1% chance per 5% of the {ath} dealt as {fire}, before {ress}. {Flam} stacks for 8 s, which is why fast hits help.§Chaque coup de {fire} applique de l'<b>{Flam}</b> : 1 % de chances par tranche de 5 % du {ath} infligée en {fire}, avant {ress}. Elle se cumule pendant 8 s, d'où l'intérêt des coups rapides.
+463§{Fire} per hit
+464§Target {ath}§{Ath} de la cible
+465§{Increased} chance to inflict {ailments}§{Increased} des chances d'infliger des {ailments}
+466§Added chance§Chances ajoutées
+467§share of threshold
+468§added
+469§hits in 8 s
+470§chance to {ignitev}§chances {de:ignitev}
+471§Do not confuse
+472§{Increased} damage acts <b>once</b>, on the source hit, then the {ailment} inherits it. To strengthen the {ailment} alone, look for <b>{mag}</b>, <b>duration</b> and <b>faster damage</b>. The {dot} built into a skill ({Essence Drain}, ground effects) are not {ailments}: they have their own base and are never critical.§L'« {increased} » des dégâts agit <b>une fois</b>, sur le coup source, puis {le:ailment} en hérite. Pour muscler {le:ailment} seule, cherche <b>{mag}</b>, <b>durée</b> et <b>dégâts plus rapides</b>. Les {dot} propres à une compétence ({Essence Drain}, sols) ne sont pas des {ailments} : ils ont leur propre base et ne sont jamais critiques.
+473§Your {fire} hit has 40% {pen}, the target 50% {res}. The {ignite} faces…
+474§10% {res}
+475§50% {res}
+476§{Pen} only works for hits.
+477§{Shock}, {freeze} and {stun}§{Shock}, {freeze} et {stun}
+478§Weaken and immobilise.
+479§These effects are measured against a <b>threshold</b> on the target, far higher on a boss.
+480§Effect
+481§Rule
+482§Result
+483§25% chance when {light} dealt (after defences) reaches 100% of the threshold§25 % de chances quand {le:light} infligée (après défenses) atteint 100 % du seuil
+484§+20% damage taken, 8 s
+485§{Chill}§{Chill}
+486§automatic if {cold} exceeds 1% of the threshold
+487§slows by 30 to 50%
+488§{Freeze}§{Freeze}
+489§gauge filled by {cold}
+490§immobilises for 4 s
+491§{Elec}§{Elec}
+492§gauge, with the skills made for it
+493§immobilises for 5 s
+494§{Hstun}§{Hstun}
+495§gauge filled by all hits. Physical and melee have a bonus§jauge remplie par tous les coups. {Phys} et mêlée ont un bonus
+496§immobilises, enables some skills
+497§Chance to {shockv}§Chances {de:shockv}
+498§{Light} dealt per hit
+499§{Ath}§{Ath}
+500§{Increased} chance to {shockv}§{Increased} des chances {de:shockv}
+501§rule
+502§chance to {shockv}§chances {de:shockv}
+503§The threshold of a level 82 monster is {0}. A few big hits {shockv} better than many small ones.§Le seuil d'un monstre de niveau 82 est de {0}. Quelques gros coups valent mieux que beaucoup de petits.
+504§In PoB: <i>Non-Damaging Ailments</i>, with <i>Enemy Ail. Thresh.</i>, <i>Chance to Shock</i>, <i>Freeze Buildup</i> (share of the gauge filled per hit).
+505§Assembling total DPS
+506§Hit, {ailments}, duration: what PoB adds up.§Coup, {ailments}, durée : ce que PoB additionne.
+507§PoB shows several totals. Pick the one that matches how you play:
+508§PoB row
+509§Content
+511§average damage of a hit that lands, {crits} included§dégâts moyens d'un coup qui touche, {crits} incluses
+513§the same, multiplied by {hitc}§le même, multiplié par {le:hitc}
+515§Average Damage × hits per second × skill multiplier
+517§{dot} built into the skill
+519§hit + the matching {ailment}
+521§every skill you ticked "Include in Full DPS"
+522§What the number does not say
+523§It assumes all your expected projectiles hit, that you stand still, and that the boxes ticked in Configuration are true.
+524§It does not multiply projectiles: only one hits a lone target, unless the skill says otherwise.
+525§One big slow hit and a flurry can show the same DPS and play very differently against {armour}, for {life} {leech} or for {shock}.§Un gros coup lent et une rafale peuvent afficher le même DPS et se jouer très différemment face {au:armour}, pour {le:leech} de {life} ou pour {le:shock}.
+526§To try the whole thing with free values, open the <a class="ref" href="#/bac">sandbox</a>. For a real character, the <a class="ref" href="#/labo">lab</a>.
+527§Hit damage
+528§After {armour}
+529§After {res}
+530§One hit, step by step
+531§Take a hit, step by step
+532§your defences, against the {0} hit of the enemy in your settings.{1}
+533§{light}§de {light}
+534§{cold}§de {cold}
+535§{fire}§de {fire}
+536§chaos§de chaos
+537§ {Eternal Life} is taken into account: your {life} does not move while you have {es} left.§ {Eternal Life} est prise en compte : ta {life} ne bouge pas tant qu'il te reste {de:es}.
+538§Maximum hit of this type
+539§Hit type
+540§Hit size
+541§{Es}§{Es}
+542§{Mom}§{Mom}
+543§{Ward}§{Ward}
+544§{Armour} applied to elements§{Armour} appliquée aux éléments
+545§{0} {res}§{Res} {0}
+546§1. Reduce
+547§Your build also changes damage taken (type shifted, {more} or {less}): {0} left to pay.§Ton build modifie aussi les dégâts subis (type changé, {more} ou {less}) : il reste {0} à payer.
+548§2. Empty the pools
+549§chaos drains it twice as fast
+550§You survive with 
+551§ {life} left
+552§and <b>{0}</b> {es}
+553§This hit kills you, with <b>{0}</b> damage to spare.
+554§Largest hit you can take of this type: <b>{0}</b>.
+555§+10% {life}
+556§+2,000 {armour}§+2 000 {armour}
+557§+2,000 {eva}§+2 000 {eva}
+558§+300 {es}§+300 {es}
+559§+10% {block}
+560§+10% {cres}
+562§Compose your survival
+563§your defences against the enemy in your settings. For {eres}, the slider shows the lowest one.
+564§{Deflr}§{Deflr}
+565§{Eres}§{Eres}
+566§{Cres}§{Cres}
+567§hits taken
+568§chance to be hit
+569§raw damage per hit
+570§Against the enemy in your settings: {0} physical, {1} {fire}, {2} {cold}, {3} {light}, {4} chaos, one hit every {5} s.§Face à l'ennemi de tes réglages : {0} de {phys}, {1} de {fire}, {2} de {cold}, {3} de {light}, {4} de chaos, un coup toutes les {5} s.
+571§Against PoB's default pinnacle boss: {0} of each element and physical, {1} chaos, one hit every 0.7 s.§Face au boss de fin de jeu par défaut de PoB : {0} de chaque élément et de {phys}, {1} de chaos, un coup toutes les 0,7 s.
+572§ You last 
+573§ on average without recovery.
+574§What each addition brings here
+575§The path of a hit
+576§The order your defences act in.
+577§<b>Avoid.</b> [[evasion|{Eva}]], dodge roll. If the hit is avoided, the story ends there.
+578§<b>Shift type.</b> "X% of {physd} taken as {fire}": the shifted part faces the new type's defences.§<b>Changer de type.</b> « X % des {physd} subis en {fire} » : la part déplacée affronte les défenses du nouveau type.
+579§<b>Reduce.</b> [[armour|{Armour}]] and physical reduction, [[resist|{ress}]].§<b>Réduire.</b> [[armour|{Armour}]] et réduction {phys}, [[resist|{ress}]].
+580§<b>Modulate.</b> Damage taken {increased}, {reduced}, {more}, {less}, then [[deflection|{defl}]].§<b>Moduler.</b> Dégâts subis : {increased}, {reduced}, {more}, {less}, puis [[deflection|{defl}]].
+581§<b>Block.</b> A [[block|{block}]] cancels all of the hit's damage.
+582§<b>Pay.</b> {Es}, then mana if some damage is {mom}, then {life}. {Ward} steps in when {life} drops to 1.§<b>Payer.</b> {Es}, puis mana si des dégâts {mom2}, puis {life}. {Le:ward} intervient quand {le:life} tombe à 1.
+583§What does not follow this path
+584§<b>{Dot}</b> ignores {eva}, {block}, {defl} and {armour}. Only {ress}, damage taken modifiers and recovery help. {Bleed} and poison also go through {es}.§Les <b>{dot}</b> ignorent {le:eva}, {le:block}, {le:defl} et {le:armour}. Seules {le:ress}, les modificateurs de dégâts subis et la récupération aident. {Bleed} et poison traversent en plus {le:es}.
+585§{Life}, {es}, mana, {ward}§{Life}, {es}, mana, {ward}
+586§The pools that must be emptied to kill you.
+587§{life} = ( 16 + 12 × level + 2 × {Str} + added ) × ( 1 + {increased} ) × {more}\nmana = ( 30 +  4 × level + 2 × Intelligence + added ) × ( 1 + {increased} ) × {more}§{life} = ( 16 + 12 × niveau + 2 × {Str} + ajouts ) × ( 1 + {increased} ) × {more}\nmana = ( 30 +  4 × niveau + 2 × Intelligence + ajouts ) × ( 1 + {increased} ) × {more}
+588§Work out your {life}
+589§{Life} from gear
+590§{Increased} {life}§{Increased} {du:life}
+591§{More} {life}§{More} {de:life}
+592§gear
+593§{increased}§{increased}
+594§Here, 100 {life} on an item is worth <b>{0}</b> in total, and 5% {increased} {life} <b>{1}</b>.§Ici, 100 points de {life} sur un objet valent <b>{0}</b> au total, et 5 % « {increased} » {du:life} <b>{1}</b>.
+595§Drains before {life}. <b>Chaos removes twice as much</b>, {bleed} and poison go straight through.
+596§{Rech}s by 12.5% per second after 4 s without being hit. "Faster start of {rech}" shortens the delay.§Se recharge de 12,5 % par seconde après 4 s sans être touché. Un démarrage de {le:rech} plus rapide raccourcit le délai.
+597§As long as you have some, 50% chance to avoid {stun}.
+598§Mana before {life}
+599§With X% of damage {mom}, the useful pool is limited by the shorter of the two: you need <code>{life} × X / (100 − X)</code> of available mana to get the full benefit.§Avec X % des dégâts qui {mom2}, la réserve utile est limitée par la plus courte des deux : il te faut <code>{life} × X / (100 − X)</code> de mana disponible pour en tirer tout le bénéfice.
+600§Useful mana
+601§Available mana
+602§Taken from mana
+603§useful mana
+604§pool
+605§You have enough mana: {0} is needed. The rest does not protect you.
+606§You are <b>{0}</b> mana short of the full benefit.
+607§It protects at the very last moment, when {life} reaches 1. It regenerates 5% per second.§Elle protège au tout dernier moment, quand {le:life} atteint 1. Elle se régénère de 5 % par seconde.
+608§{Ress}§{Ress}
+609§The best value defence, up to the cap.
+610§damage taken = damage × ( 1 − {res} )      base cap 75%, hard cap 90%
+611§At the end of the campaign, you suffer a −60% penalty to the three {eres}. So you need 135% of each to reach 75%. Chaos does not have this penalty.§En fin de campagne, tu subis une pénalité de −60 % aux trois {eres}. Il faut donc trouver 135 % de chaque pour atteindre 75 %. Le chaos n'a pas cette pénalité.
+612§Why each point counts more and more
+613§Monster {pen}
+614§damage taken
+615§A pool of 1,000 is worth <b>{0}</b> against this type. One more point of {res} reduces damage taken by <b>{1}</b>.
+616§{res} (%)§{res} (%)
+617§survival multiplied by
+618§From 0 to 75%, your survival against this type is <b>multiplied by 4</b>.
+619§From 75 to 76% (maximum {res}), you still take 4% less.
+620§Above the cap, the excess only helps against {curses} and {expo} on you.
+621§Going from 75% to 80% reduces damage taken by…
+622§You go from taking 25% to taking 20%. 5/25 = 20% less.
+623§Excellent against small hits, weak against big ones.
+624§reduction = {armour} / ( {armour} + 10 × physical damage of the hit )      90% cap\n{armour} needed for R% = 10 × hit × R / ( 100 − R )§réduction = {armour} / ( {armour} + 10 × {physd} du coup )      plafond 90 %\n{armour} nécessaire pour R % = 10 × coup × R / ( 100 − R )
+625§{Armour} against hit size
+626§Default boss hit
+627§Physical damage of the hit§{Physd} du coup
+628§Additional physical reduction§Réduction {phys} supplémentaire
+629§{armour} + 10 × hit
+630§additional
+631§You take <b>{0}</b>. To shrug off half of this hit, you need {1} {armour}.§Tu reçois <b>{0}</b>. Pour encaisser la moitié de ce coup, il faut {1} {de:armour}.
+632§your {armour}
+633§twice as much
+634§hit size
+635§The character panel trap
+636§The percentage shown in game is for an average hit at your level. Against a boss attack, the real value is much lower. <b>Additional</b> {physd} reduction does not depend on hit size: it complements {armour} perfectly.§Le pourcentage affiché en jeu vise un coup moyen de ton niveau. Contre l'attaque d'un boss, la vraie valeur est bien plus basse. La réduction <b>supplémentaire</b> des {physd} ne dépend pas de la taille du coup : elle complète parfaitement {le:armour}.
+637§{Armour} protects neither from {bleed} nor from other {dot}.§{Le:armour} ne protège ni {du:bleed} ni des autres {dot}.
+638§10,000 {armour} against a physical hit of 1,000: reduction?§10 000 {de:armour} contre un coup {phys} de 1 000 : réduction ?
+639§{Armour} against elements§{Armour} contre les éléments
+640§"X% of {armour} also applies to…"
+641§These modifiers take a share of your {armour} and compare it to the <b>elemental</b> part of the hit, type by type. {Res} then applies separately: the two multiply.
+642§{Armour}, then {res}
+643§Elemental hit
+644§Share applied
+645§{0} useful {armour}§{0} {de:armour} utile
+646§taken
+647§Your pool is worth <b>{0}</b> times more against this hit than with {res} alone.
+648§{Armour} looks at the hit <b>before</b> {res}. A hit of 5,000 counts as 5,000, even if you only take a quarter of it.
+649§Not being hit at all.
+650§{eva} = 95% × {eva} / ( {eva} + 4 × monster {acc} )      95% cap
+651§{Evac}§{Evac}
+652§Level 65 monster
+653§{Evar}§{Evar}
+654§Monster {acc}
+655§{eva}§{eva}
+656§{eva} + 4 × {acc}§{eva} + 4 × {acc}
+657§{evac}§{evac}
+658§You take on average one hit in <b>{0}</b>. Your average survival is multiplied accordingly.
+659§{evar}§{evar}
+660§{Eva} works against all attacks, and also against spells in PoE 2.
+661§It does <b>not</b> reduce the hit that gets through. Too small a pool lets you die in one hit: that is what [[deflection|{defl}]] is for.
+662§The roll is not pure luck: the game spreads evades out, which avoids long unlucky streaks.
+663§<b>Beware of old guides.</b> Many still show 1 − 1.25·A / (A + 0.3·E). That formula was replaced on the monster side in patch 0.3.1. It remains valid for [[accuracy|your own {acc}]].§<b>Attention aux vieux guides.</b> Beaucoup affichent encore 1 − 1,25·P / (P + 0,3·E). Cette formule a été remplacée côté monstre au patch 0.3.1. Elle reste valable pour [[accuracy|{ta:acc}]].
+664§Reducing hits that get through by 40%.
+665§{Deflr} mostly comes from "gain {deflr} equal to X% of {eva}". A deflected hit loses <b>40%</b> of its damage, all types included.§{Le:deflr} vient surtout {de:eva} : « gagne X % de ton {evar} ». Un coup dévié perd <b>40 %</b> de ses dégâts, tous types confondus.
+666§chance = 150% × ( 1 − {acc} / ( {acc} + 0.12 × {deflr} ) )      95% cap§chances = 150 % × ( 1 − {acc} / ( {acc} + 0,12 × {deflr} ) )      plafond 95 %
+667§{Eva} and {defl} together
+668§Share gained as {defl}
+669§hits that get through
+670§{eva} {0}%
+671§hit damage
+672§{defl} {0}%
+673§average damage taken
+674§{defl}§{defl}
+675§For the <b>maximum hit</b>, PoB only counts {defl} if it is guaranteed. That makes sense: a hit that is not deflected can always happen.
+676§Cancelling everything, now and then.
+677§{block} = ( shield base + added ) × ( 1 + {increased} ) × {more}      base cap 50%, 90% at most§{block} = ( base du bouclier + ajouts ) × ( 1 + {increased} ) × {more}      plafond 50 % de base, 90 % au maximum
+678§A blocked hit deals <b>no</b> damage, unless a modifier says otherwise. Its side effects ({stun}) remain possible. By default, {block} covers attacks and spells, except hits announced as unblockable.
+679§What {block} is worth
+680§Shield base§Base du bouclier
+681§{Increased} {blockc}§{Increased} {du:blockc}
+682§Maximum {block}
+683§{increased}§{increased}
+684§Average survival × <b>{0}</b>. Like {eva}, it does not help against the one hit that gets through.
+685§Recovery
+686§{Regen}, {leech}, {recoup}, {rech}.§{Regen}, {leech}, {recoup}, {rech}.
+687§Mechanic
+688§How it works
+689§{Regen}§{Regen}
+690§permanent. Mana: 4% of maximum per second as a base
+691§12.5%/s after 4 s without damage
+692§{Leech}§{Leech}
+693§a share of <b>physical</b> attack damage, returned over 1 s. Only one instance acts at a time: the strongest§une part des {physd} d'attaque, rendue en 1 s. Une seule instance agit à la fois : la plus forte
+694§Gain on hit
+695§fixed, immediate amount on each hit
+696§{Recoup}§{Recoup}
+697§a share of damage taken, returned over several seconds
+698§{Life} {leech}§{Leech} de {life}
+699§Physical dealt per hit§{Phys} infligé par coup
+700§Leeched as {life}§Drainé en {life}
+701§Monster {leech} {res}§{Res} {au:leech} du monstre
+702§damage counted
+703§cap 40,000
+704§{life} per second
+705§High level monsters have strong {leech} {res}, which grows with their level. Beyond one hit per second, hitting faster does not raise {leech}. Hitting harder does.§Les monstres de haut niveau ont une forte {res} {au:leech}, qui croît avec leur niveau. Passé un coup par seconde, frapper plus vite n'augmente pas {le:leech}. Frapper plus fort, si.
+706§Always compare your recovery per second to the damage you take. PoB does it in <i>Total Net Recovery</i>.
+707§{Stun} and {ailments} on you§{Stun} et {ailments} subies
+708§Staying in control of your character.
+709§chance to {stunv} = 200% × damage taken / {sth}      ignored below 15%§chances {de:stunv} = 200 % × dégâts reçus / {sth}      ignorées sous 15 %
+710§Your {sth} equals your {life}, plus what is added, then {increased}. Physical and melee hits {stunv} more. A non-empty {es} gives 50% chance to avoid it.§Ton {sth} est égal à ta {life}, plus les ajouts, puis l'« {increased} ». Les coups de type {phys} et de mêlée étourdissent davantage. {Un:es} non vide donne 50 % de chances de l'éviter.
+711§{Sth}§{Sth}
+712§Added threshold
+713§{Increased} threshold§{Increased} du seuil
+714§Damage taken
+715§{life} + added
+716§Computed chance: {0}. {1}
+717§Below 15%, it is ignored: no {stun}.
+718§You risk being stunned. Below {0} damage taken, it becomes impossible.§Tu risques {le:stun}. Sous {0} dégâts reçus, ça devient impossible.
+719§Your <b>{ath}</b> is half of your {life}. It decides how easily you get frozen, shocked or ignited.§Ton <b>{ath}</b> vaut la moitié de ta {life}. Il décide de la facilité à te {freezev}, t'{shockv} ou t'{ignitev}.
+720§EHP and maximum hit
+721§Two different questions about your survival.
+722§<b>Effective Hit Pool (EHP)</b>: how much raw damage an enemy must send you <i>on average</i>. {Eva}, {block} and {defl} count.
+723§<b>Maximum Hit Taken</b>: the largest single hit you survive <i>when everything fails</i>. Only pools, {armour} and {ress} count.
+724§EHP measures how you hold against a crowd, maximum hit how you hold against a one-shot. An {eva} build can have 80,000 EHP and die to a hit of 3,000.§L'EHP mesure ta résistance à la foule, le coup maximal ta résistance au « one shot ». Un build {de:eva} peut avoir 80 000 d'EHP et mourir d'un coup de 3 000.
+725§<i>Damage Taken</i> section. "Hits before death" divided by the chance to be hit, multiplied by raw damage, gives "Effective Hit Pool". Change the enemy in Configuration: all these numbers depend on it. Only compare builds set up identically.
+726§You die in one hit, at full {life}, despite 60,000 EHP. What should you look at?
+727§{Eva} and {block}
+728§Maximum Hit Taken of the type involved
+729§EHP is an average. The maximum hit tells you if you survive the worst.
+730§Reset
+731§Back to my build's values
+732§At first, your build
+733§Your build
+734§{0} in PoB: {1}
+735§, same result here.
+736§, versus {0} here: {1} For your build, PoB is the reference.
+737§your build has a special effect that this demo simplifies.
+738§Check you have got it
+739§Guide
+740§Lab
+741§Sandbox
+742§Formulas
+743§Understand every number of your build
+744§A guide where every formula can be played with, and a lab that recalculates your real builds with Path of Building.
+745§Each link is a chapter. Click to open it.
+746§<a class="btn primary" href="#/guide/lire">Start the guide</a><a class="btn" href="#/labo">Analyse a build</a>
+747§Dealing damage
+748§Surviving
+749§Optimising
+750§<a href="#/labo/leviers">Rank your build's levers</a>
+751§<a href="#/labo/objets">Compare real affixes, tier by tier</a>
+752§Where the calculations come from
+753§The lab runs the code of <b>Path of Building Community for PoE 2, version 0.28.1</b> (patch 1.0.1), right inside the app. The guide and the sandbox use formulas rewritten to be readable, then checked against PoB. Nothing is sent over the Internet.
+754§PoB is still a model: it does not reproduce some of the game's effects, and it takes the boxes you tick in the settings as true.
+755§Fan-made tool, not affiliated with Grinding Gear Games. Path of Building is distributed under the MIT licence, see the LICENCES file.§Outil de fan, sans lien avec Grinding Gear Games. Path of Building est distribué sous licence MIT, voir le fichier LICENCES. Les termes français viennent des données officielles du jeu.
+756§L'Établi PoE 2
+757§Skip to content
+758§L'Établi§L'Établi
+759§Main
+760§Engine: {0}%

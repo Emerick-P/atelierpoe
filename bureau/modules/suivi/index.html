@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<title>Suivi Campagne PoE2</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="app">
+ <div id="handle"><span>Glisse ici pour déplacer, tire le coin en bas à droite pour redimensionner</span><button id="lock">Verrouiller</button></div>
+ <div class="bar noPip"><button id="ovBtn" class="main"></button><button id="editBtn"></button><span class="sp"></span><select id="who" aria-label="Personnage" hidden></select><button id="setBtn" aria-expanded="false">Réglages</button></div>
+ <p id="ovMsg" class="hint noPip" role="status"></p>
+ <div id="status" class="msg" role="status" hidden></div>
+ <section id="settings" class="noPip" hidden>
+  <h2>Overlay</h2>
+  <label class="set"><span>Opacité du fond</span><input type="range" id="opacity" min="20" max="100" step="5"><output></output></label>
+  <label class="set"><span>Taille du texte</span><input type="range" id="scale" min="70" max="160" step="5"><output></output></label>
+  <label class="chk"><input type="checkbox" id="autoHide">Masquer quand PoE2 n'est pas au premier plan</label>
+  <label class="chk"><input type="checkbox" id="showDone">Garder les lignes déjà cochées</label>
+  <label class="chk"><input type="checkbox" id="showSide">Récompenses facultatives : gemmes, orbes, idoles à vendre</label>
+  <label class="chk"><input type="checkbox" id="showLoot">Coffres et combats facultatifs</label>
+  <label class="chk"><input type="checkbox" id="showTroops">Ligue Conquerors : troupes et missions</label>
+  <label class="chk"><input type="checkbox" id="showNext">Bonus à venir dans l'acte</label>
+  <div class="bar"><button id="resetPos">Remettre l'overlay à sa place d'origine</button></div>
+  <h2>Raccourcis en jeu</h2>
+  <label class="set"><span>Afficher ou masquer</span><button class="key" id="keyToggle"></button></label>
+  <label class="set"><span>Déplacer et cocher</span><button class="key" id="keyEdit"></button></label>
+  <label class="set"><span>Cocher une ligne</span><select id="digits"><option value="F">Touches F1 à F9</option><option value="Alt">Alt + 1 à 9</option><option value="Control">Ctrl + 1 à 9</option><option value="off">Désactivé</option></select></label>
+  <p class="hint">Actives seulement en jeu, quand l'overlay est affiché. La même touche annule la coche.</p>
+  <p id="keyMsg" class="low"></p>
+  <h2>Fichiers</h2>
+  <div class="set"><span>Journal du jeu</span><code id="logPath"></code><button id="pickLog">Changer</button></div>
+  <p class="hint">Fermer cette fenêtre laisse l'overlay actif. L'icône près de l'horloge permet de la rouvrir ou de quitter.</p>
+  <div class="bar"><button id="dataDir">Ouvrir le dossier de sauvegarde</button><button id="quit">Quitter l'application</button></div>
+ </section>
+ <main id="view"></main>
+ <div id="more" hidden></div>
+</div>
+<div id="grip" aria-hidden="true"></div>
+<script src="pont.js"></script><script src="core.js"></script><script src="renderer.js"></script></body></html>

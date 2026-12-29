@@ -1,0 +1,199 @@
+Total Pool:§Réserve totale :
+Player modifiers§Modificateurs du joueur
+Enemy modifiers§Modificateurs de l'ennemi
+Main hand modifiers§Modificateurs de la main principale
+Enemy Evasion modifiers§Modificateurs {de:eva} de l'ennemi
+Such a hit would drain the following resources:§Un tel coup viderait ces ressources :
+This part of the hit drains the following resources:§Cette part du coup vide ces ressources :
+Mana through MoM:§Mana pris avant {le:life} :
+incoming damage§dégâts reçus
+Maximum hit damage breakdown§Décomposition du coup maximal
+damage mult§multiplicateur de dégâts
+(modifiers to enemy damage)§(modificateurs des dégâts ennemis)
+(enemy crit effect)§(effet {du:crits} ennemies)
+Conversions§Conversions
+from Default:§par défaut :
+Dot Damage Taken modifier:§Modificateur des {dot} subis :
+(used pool)§(réserve utilisée)
+Maximum hit is calculated in reverse -§Le coup maximal se calcule à l'envers,
+Total Effective Dot Pool:§Réserve effective contre la durée :
+from health pools, via damage reductions, to the max hit:§des réserves vers le coup maximal, à travers les réductions :
+DoT Multiplier:§Multiplicateur des {dot} :
+maximum survivable enemy damage§dégâts ennemis encaissables au maximum
+(approximate)§(approximatif)
+(modifiers to damage taken)§(modificateurs des dégâts subis)
+Non-bypassed Energy Shield:§{Es} non contourné :
+Resistance:§{Res} :
+Enemy Pen:§{Pen} ennemie :
+(cost multiplier)§(multiplicateur de coût)
+Generic Flask Charges/s§Charges de flacon par seconde
+rounded up to nearest server tick§arrondi au battement serveur suivant
+percent of Armour applies§{du:armour} s'appliquent
+(base from Life)§(base issue {du:life})
+(base from Item)§(base issue des objets)
+(base from Tree)§(base issue de l'arbre)
+(base mana cost)§(coût en mana de base)
+(base life cost)§(coût en {life} de base)
+Average enemy accuracy:§{Acc} moyenne de l'ennemi :
+Reduction from Armour:§Réduction par {le:armour} :
+Main Hand:§Main principale :
+Main Hand§Main principale
+min combined sources + (max combined sources - min combined sources) * average roll§minimum + (maximum - minimum) × tirage moyen
+Approximate deflect chance:§Chances de dévier, environ :
+Approximate evade chance:§{Evac}, environ :
+Effective Recharge rate:§{Rech} effective :
+(portion of damage from crits)§(part {du:crits})
+(portion of damage from non-crits)§(part des coups normaux)
+(damage from non-crits)§(part des coups normaux)
+(movement speed modifier)§(modificateur de vitesse de déplacement)
+(effective movement speed modifier)§(vitesse de déplacement effective)
+Regular Hit HeavyStun buildup§Accumulation {de:hstun}, coup normal
+Average HeavyStun buildup§Accumulation {de:hstun}, moyenne
+Crit HeavyStun buildup§Accumulation {de:hstun}, {crit}
+Mana Regeneration:§{Regen} du mana :
+Life Regeneration:§{Regen} {du:life} :
+Rage Regeneration:§{Regen} de la rage :
+Ward Regeneration:§{Regen} {du:ward} :
+Energy Shield Regeneration:§{Regen} {du:es} :
+Effective life:§{Life} effective :
+(block effect)§(effet {du:block})
+Total damage from the enemy§Dégâts totaux de l'ennemi
+Total damage taken from the enemy after taken as§Dégâts totaux après changement de type
+Total damage taken after mitigation§Dégâts totaux après atténuation
+(portion taken from mana)§(part prise sur le mana)
+(portion taken from life)§(part prise sur {le:life})
+(chance for evasion to fail)§(chances que {le:eva} échoue)
+(unreserved mana)§(mana non réservé)
+(of damage taken from an Average hit)§(des dégâts d'un coup moyen)
+(chance to be hit by an Average hit)§(chances d'être touché par un coup moyen)
+(effective enemy stun damage)§(dégâts comptant pour {le:stun})
+(stun multiplier)§(multiplicateur {de:stun})
+Final Physical Damage taken:§Dégâts finaux subis, {phys} :
+Final Cold Damage taken:§Dégâts finaux subis, {cold} :
+Final Fire Damage taken:§Dégâts finaux subis, {fire} :
+Final Lightning Damage taken:§Dégâts finaux subis, {light} :
+Final Chaos Damage taken:§Dégâts finaux subis, chaos :
+Total life protected:§{Life} protégée au total :
+(level from items)§(niveaux des objets)
+(level from gem)§(niveau de la gemme)
+(quality from gem)§(qualité de la gemme)
+(quality from global modifiers)§(qualité des modificateurs globaux)
+seconds (total time it would take to die)§secondes (temps avant la mort)
+Armour contributing to reduction:§{Armour} prise en compte :
+enemy attack/cast time§temps d'attaque de l'ennemi
+Enemy Hit Damage After Resistance:§Coup de l'ennemi après {le:res} :
+Enemy Hit Damage:§Coup de l'ennemi :
+(total incoming damage)§(dégâts bruts par coup)
+Crit Min:§{Crit}, minimum :
+Crit Avg:§{Crit}, moyenne :
+Crit Max:§{Crit}, maximum :
+Avg:§Moyenne :
+Enemy poise:§Jauge de l'ennemi :
+(mana cost conversion)§(conversion du coût en mana)
+casts per second§sorts par seconde
+bolts per second§carreaux par seconde
+paid for with life§payé avec {le:life}
+(attack speed)§({aspd})
+(cast speed)§(vitesse d'incantation)
+seconds per attack§secondes par attaque
+seconds per cast§secondes par incantation
+Damage from Crits:§Dégâts {du:crits} :
+Damage from Non-crits:§Dégâts des coups normaux :
+Chance on Crit:§Chances sur {crit} :
+Chance on Non-crit:§Chances sur coup normal :
+(physical damage reduction)§(réduction des {physd})
+Enemy physical damage reduction:§Réduction des {physd} de l'ennemi :
+(source damage from non-crits)§(coup source, coups normaux)
+(source damage from crits)§(coup source, {crits})
+Life change prevented by Eternal Life:§{Life} préservée par {Eternal Life} :
+(portion of instances created by crits)§(part des instances dues {au:crits})
+(portion of instances created by non-crits)§(part des instances dues aux coups normaux)
+Average Roll:§Tirage moyen :
+(movement speed penalty from using skill)§(pénalité de déplacement due à la compétence)
+(movement speed penalty)§(pénalité de vitesse de déplacement)
+- movement speed penalty)§- pénalité de vitesse de déplacement)
+DPS Range:§Fourchette de DPS :
+Energy Shield:§{Es} :
+(ailment magnitude effect)§({mag} {du:ailment})
+(increased/reduced life cost)§(« {increased} » du coût en {life})
+(increased/reduced mana cost)§(« {increased} » du coût en mana)
+(more/less penalty)§(pénalité, « {more} »)
+(increased/reduced penalty)§(pénalité, « {increased} »)
+Minimum Movement Speed while using this skill§Vitesse de déplacement minimale pendant cette compétence
+(This is the lowest movement speed you will reach while using this skill,§(C'est la vitesse la plus basse atteinte pendant cette compétence,
+subject to acceleration and deceleration)§selon l'accélération et le freinage)
+The percentage of your max stacks that are applied on average if you are attacking constantly§Part moyenne de tes instances maximales, en attaquant sans arrêt
+(movement speed while casting)§(vitesse de déplacement en incantant)
+of Maximum ailment DPS§du DPS maximal {du:ailment}
+(ailment DPS Range)§(fourchette de DPS {du:ailment})
+Increased Mana Recovery§{Increased} de la récupération de mana
+Increased Life Recovery§{Increased} de la récupération de {life}
+More Mana Recovery§{More} de récupération de mana
+of Energy Shield, rounded down)§{du:es}, arrondi en dessous)
+Uses a weighted average formula when stack potential is over§Moyenne pondérée quand le potentiel d'accumulation dépasse
+(max number of stacks)§(nombre maximal d'instances)
+If hitting constantly, your average strongest ailment currently achieves§En frappant sans arrêt, ta plus forte {ailment} atteint en moyenne
+of its max damage§de ses dégâts maximaux
+(ailment deals§({le:ailment} inflige
+Non-Crit Dmg Derivation:§Calcul, coups normaux :
+Crit Dmg Derivation:§Calcul, {crits} :
+(Duration / Attack Time)§(durée / temps d'attaque)
+This is the average roll of an ailment affecting the enemy if you are constantly attacking§Tirage moyen d'une {ailment} active sur l'ennemi, en attaquant sans arrêt
+(chance to apply)§(chances d'infliger)
+Total base DPS per Bleed:§DPS de base par {bleed} :
+Total base DPS per Poison:§DPS de base par poison :
+Total base DPS per Ignite:§DPS de base par {ignite} :
+Total base DPS per Shock:§Base par {shock} :
+Average DPS for all Bleeds:§DPS moyen, {bleed} :
+Average DPS for all Poisons:§DPS moyen, poison :
+Average DPS for all Ignites:§DPS moyen, {ignite} :
+NOTE: Having any energy shield when the hit occurs grants§Avoir {de:es} au moment du coup donne
+chance to avoid stun.§de chances d'éviter {le:stun}.
+- chance to avoid stun)§- chances d'éviter {le:stun})
+(duration modifier)§(modificateur de durée)
+POB only applies this modifier when ES > Total incoming damage.§PoB ne l'applique que si {le:es} dépasse les dégâts reçus.
+(burn rate modifier)§(vitesse des dégâts)
+(rate modifier)§(vitesse des dégâts)
+(increased threshold)§(« {increased} » du seuil)
+(base damage per second)§(dégâts de base par seconde)
+(base duration)§(durée de base)
+Note: modifiers to attack speed also affect reload speed§La {aspd} accélère aussi le rechargement
+(faster start)§(démarrage plus rapide)
+(eff. bolt count)§(carreaux effectifs)
+(eff. reload time)§(rechargement effectif)
+(eff. attack rate)§(cadence effective)
+(eff. attack time)§(temps d'attaque effectif)
+Note: Your hit chance can exceed§Les {hitc} peuvent dépasser
+Excess values are shown as (+x%)§Le surplus est affiché sous la forme (+x%)
+Combined chance:§Chances combinées :
+(chance from non-crits)§(coups normaux)
+(chance from crits)§({crits})
+(firing rate)§(cadence de tir)
+(time per bolt)§(temps par carreau)
+(total firing time)§(temps de tir total)
+(effective reload speed)§(vitesse de rechargement effective)
+(base reload rate)§(rechargement de base)
+(base reload time)§(rechargement de base)
+(reload rate)§(vitesse de rechargement)
+(reload time)§(temps de rechargement)
+(total attack time)§(temps d'attaque total)
+Ailment mode: Average Damage§Mode des {ailments} : dégâts moyens
+Ailment mode: Crits Only§Mode des {ailments} : {crits} seulement
+Resulting ailment effect§Effet obtenu
+breakpoint:§palier :
+Previous§Précédent,
+Next§Suivant,
+(degen)§(dégâts sur la durée)
+Physical Taken as§{Phys} subi en
+Taken as Lightning§Subi en {light}
+Taken as Fire§Subi en {fire}
+Taken as Cold§Subi en {cold}
+Taken as Chaos§Subi en chaos
+Portion of total damage:§Part du total :
+Life:§{Life} :
+Base damage:§Base :
+Taken§Subi
+Total:§Total :
+Base:§Base :
+Max:§Maximum :
+Min:§Minimum :

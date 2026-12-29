@@ -1,0 +1,27 @@
+guide-off.tsx: en
+guide-def.tsx: Tu survis avec
+guide-def.tsx: de vie
+guide-def.tsx: Tu tiens
+guide-def.tsx: en moyenne sans récupération.
+app.tsx: L'Établi
+lab.tsx: Ouvrir un fichier .xml
+lab.tsx: Essai en cours :
+lab.tsx: modificateur
+lab.tsx: du laboratoire.
+lab.tsx: Ce sont tes sbires qui frappent. PoB calcule
+lab.tsx: . Multiplie par leur nombre pour le total. Tes propres « dégâts augmentés » ne les aident pas : cherche les bo
+lab.tsx: Test
+lab.tsx: sur
+lab.tsx: », niveau
+lab.tsx: rang
+lab.tsx: . Fourchette :
+lab.tsx: Groupe de gemmes
+lab.tsx: Compétence du groupe
+lab.tsx: Partie de la compétence
+lab.tsx: Mode
+lab.tsx: Niveau
+lab.tsx: Qualité
+lab.tsx: Niveau
+sandbox.tsx: Type de base
+sandbox.tsx: Converti en
+sandbox.tsx: Gagné en

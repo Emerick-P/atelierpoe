@@ -1,0 +1,379 @@
+761§Overview
+762§Sliders
+763§Levers
+764§Items and tiers
+765§Calcs page
+766§Skill and settings
+767§The engine did not start.
+768§Retry
+769§A few seconds, once per session. The guide stays usable meanwhile.
+770§Import your build
+771§In Path of Building: <b>Import/Export Build</b> tab, <b>Generate</b> button, then <b>Copy</b>. Codes from poe.ninja work too.
+772§Path of Building code
+773§Paste the code here
+774§Imported build
+775§Importing…
+776§Import
+777§Open an .xml file
+778§Resume "{0}"
+779§Or start from a study build
+780§Level 90, roughly tier 3 items. They are made to learn from, not to copy: each one has flaws to find.
+781§<b>{0}</b><span>{1}</span><small>Look at: {2}</small>
+782§Calculating…
+783§{Fire} {res}§{Res} {au:fire}
+784§{Cold} {res}§{Res} {au:cold}
+785§{Light} {res}§{Res} {au:light}
+786§Chaos {res}§{Cres}
+787§Physical maximum hit§Coup maximal {phys}
+788§{Fire} maximum hit§Coup maximal de {fire}
+789§{Cold} maximum hit§Coup maximal de {cold}
+790§{Light} maximum hit§Coup maximal de {light}
+791§Chaos maximum hit§Coup maximal de chaos
+792§Average hit
+793§{Crit} multiplier§Multiplicateur {du:crits}
+794§{Bleed} DPS
+795§Poison DPS
+796§{Ignite} DPS
+797§{Dot} DPS§DPS sur la durée
+798§A real build, calculated by Path of Building. Change it and watch what moves.
+799§Back to "{0}"
+800§{0}{1}, level {2}
+801§Weakest maximum hit ({0})
+802§Change build
+803§Trial in progress: 
+804§ modifier
+805§ from the lab. 
+806§Remove all
+807§the skill's {dot}
+808§caustic ground
+809§burning ground
+810§decay
+811§culling
+812§reservation bonus
+813§From the hit to the {0}
+814§total per use
+815§DPS shown at the top
+816§Skill shown
+817§ ({0} support{1})
+818§ (disabled)
+819§Part of the hit
+820§Mode
+821§DPS of each skill
+822§Click a skill to show it everywhere in the lab. These DPS only add up if you can really use everything at once.
+823§Calculating each skill…
+824§No skill in this build deals damage in PoB.
+825§shown
+826§per use
+827§per {minion}§par {minion}
+828§{0} other{1} without damage (auras, movement, {curses}…).§{0} autre{1} sans dégâts (auras, déplacements, {curses}…).
+829§Code copied
+830§The browser refused to copy
+831§Copy PoB code
+832§Breaking down the calculation…
+833§Your {minions} do the hitting. PoB calculates §Ce sont tes {minions} qui frappent. PoB calcule 
+834§{0} DPS per {minion}§{0} DPS par {minion}
+835§, that is {0} per hit at {1} hits per second
+836§. Multiply by their number for the total. Your own {increased} damage does not help them: look for {minion} bonuses and gem level. §. Multiplie par leur nombre pour le total. Tes propres « {increased} » de dégâts ne les aident pas : cherche les bonus de {minion} et le niveau de gemme. 
+837§See their calculation
+838§This skill does not hit: it only deals {dot}, <b>{0} DPS</b>. Neither {crits} nor {acc} count. <a href="#/labo/calculs">See the calculation</a>§Cette compétence n'inflige pas de coup : elle ne fait que des {dot}, <b>{0} DPS</b>. Ni {crits} ni {acc} ne comptent. <a href="#/labo/calculs">Voir le calcul</a>
+839§This skill deals no damage. Pick another one in the "Skill shown" list, at the top.
+840§final base
+841§after conversion
+842§{Increased} maximum, {lucky} damage, double damage, empowered strikes§{Increased} du maximum, dégâts {lucky}, dégâts doublés, frappes renforcées
+843§enemy defences
+844§Where your DPS with {0} comes from{1}
+845§Click a link to open the chapter that explains it.
+846§Type
+847§Final base
+848§{Increased}§{Increased}
+849§{More}§{More}
+850§Target
+851§Share
+852§You miss {0} of your attacks. {Acc} is probably your best buy.
+853§{0} points of {1} {pen} do nothing: the target only has {2} {res}.
+854§The target absorbs {0} of your {1} damage. Look for {pen}, {expo} or {curse}.
+855§{0} {increased} damage: another 20% only brings {1}. Aim for {more}, extra damage gained, {crits} or speed instead.§{0} « {increased} » de dégâts : 20 % de plus n'apportent que {1}. Vise plutôt du « {more} », du gain, des {crits} ou de la vitesse.
+856§Your {critb} is {0}, but your {critc} is only {1}. {Critc} will pay more.§Ton {critb} est de {0}, mais tu n'as que {1} de {critc}. Augmenter ces chances rapportera davantage.
+857§{fire}§{au:fire}
+858§{cold}§{au:cold}
+859§{light}§{au:light}
+861§{0} {res} at {1}, below the 75% cap.§{Res} {0} à {1}, sous le plafond de 75 %.
+862§{0} points of excess {1} {res}: an affix to reinvest.§{0} points de {res} {1} en surplus : un affixe à réinvestir.
+863§Chaos {res} at {0}.§{Cres} à {0}.
+864§Weak point: {0}. A hit of {1} kills you, versus {2} for your best covered type.§Point faible : {0}. Un coup de {1} te tue, contre {2} pour ton type le mieux couvert.
+865§You spend {0} mana per second and only recover {1}. The DPS shown assumes you can keep up.
+870§You are {0} {1} short of equipping all your gear.
+871§What stands out
+872§Worth knowing
+873§Could improve
+874§To fix
+875§Understand
+876§<b>Nothing</b><span>No obvious flaw. Move on to levers.</span>
+877§<a class="ref" href="#/labo/leviers">Rank my levers</a>
+878§Family
+879§Reset everything
+880§Each slider adds a real modifier to your build, as if you equipped the stat. PoB recalculates everything.
+881§Free modifiers
+882§Worded as on items, in English or in French. One per line.§Écrits comme sur les objets, en français ou en anglais. Un par ligne.
+884§PoB does not recognise: {0}. These lines are ignored.
+885§Effect on your build
+886§Before
+887§After
+888§Modifiers applied
+889§What pays the most?
+890§Sort by
+891§Weakest maximum hit
+892§Each row is added alone to your build, then recalculated by PoB. The amounts tested are shown: compare them to what you can really get. For one affix against another, use <a href="#/labo/objets">Items and tiers</a>.
+893§Test 
+894§ of 
+u2§why
+896§Try
+897§{0} stats with no effect at all on this criterion
+898§Usual causes: a damage type you do not deal, a cap already reached, or a missing condition (for instance, no {bleed} to amplify).
+899§Weapon
+900§Off hand
+901§Helmet
+902§Body armour
+903§Gloves
+904§Boots
+905§Amulet
+906§Ring 1
+907§Ring 2
+908§Belt
+909§This build has no equipped item. Add one in PoB, then import again.
+910§{0} weapon DPS, {1} attacks/s, {2}% {crit}§{0} DPS d'arme, {1} attaques/s, {2} % de {critc}
+911§% {block}
+912§Replace this line
+913§<span>{0}% damage</span><span>{1}% EHP</span>
+914§The percentages show what you would lose without the line. Click a line to look for what to <b>replace</b> it with.
+915§Paste another item
+916§Item text
+917§Equip this item
+918§Cancel
+919§Copy an item in game with Ctrl+C (game client in English), then paste it here.§Copie un objet en jeu avec Ctrl+C (jeu en anglais), puis colle-le ici.
+920§What to replace "{0}" with?
+921§Which affix to add?
+922§Tier
+923§Damage
+924§Filter§Filtrer
+925§Filter affixes
+926§Roll position within the tier
+927§Item level
+928§Real affixes that can appear on "{0}", with their true ranges. T1 is the best tier allowed by the item level.{1}
+929§ A rare item carries at most three prefixes and three suffixes: if yours is full, pick a line to replace.
+930§Test {0} of {1}…
+931§Reading affixes…
+932§Prefix
+933§Suffix
+934§", level § », niveau 
+935§ tier
+936§. Range: 
+937§. Already on the item: compared to your current line
+938§not calculated
+939§Replace
+940§Add
+941§Building the page…
+942§Search a row
+943§Hide neutral rows
+944§French labels
+945§Show the {minion}§Afficher {le:minion}
+946§The same rows and the same values as PoB's Calcs tab. Click a value to read its explanation and the breakdown.
+947§chapter
+948§Detail
+949§Click a value in the table. You will see here what it means, its formula, then each step and each source, with your numbers.
+950§Start with <b>{0}</b>, and work your way up.§Commence par <b>{0}</b>, et remonte.
+951§In PoB: {0}
+u1§open
+u3§Open the chapter
+953§Reading the detail…
+954§PoB has no breakdown for this cell. Try a specific type's column, or the rows above.
+955§Step by step
+956§Sources
+957§Resistance penalty§Pénalité de {ress}
+958§Target type
+959§Target level
+960§Distance to target (10 = 1 m)
+961§Target {fire} {res}§{Res} {au:fire} de la cible
+962§Target {cold} {res}§{Res} {au:cold} de la cible
+963§Target {light} {res}§{Res} {au:light} de la cible
+964§Target chaos {res}§{Cres} de la cible
+965§Physical damage taken per hit§{Physd} reçus par coup
+966§{Fired} taken per hit§{Fired} reçus par coup
+967§{Coldd} taken per hit§{Coldd} reçus par coup
+968§{Lightd} taken per hit§{Lightd} reçus par coup
+969§Chaos damage taken per hit
+970§Enemy attack type
+971§Enemy attack time (ms)
+972§Enemy {critc}§{Critc} de l'ennemi
+973§Enemy {critb}§{Critb} de l'ennemi
+974§{Pcharges}§{Pcharges}
+975§{Fcharges}§{Fcharges}
+976§{Echarges}§{Echarges}
+977§{Onslaught}§{Onslaught}
+978§{Arcane Surge}§{Arcane Surge}
+979§Target is {shocked}§Cible {shocked}
+980§Target is {chilled}§Cible {chilled}
+981§Target is {frozen}§Cible {frozen}
+982§Target is {ignited}§Cible {ignited}
+983§Target is bleeding
+984§Target is poisoned
+985§Target {armour} is broken§{Armour} de la cible brisée
+986§Target is blinded
+987§Target is moving
+988§Low {life}
+989§Full {life}
+990§Sprinting
+991§EHP: simulated bad luck
+992§{Ailments} calculated on
+993§General
+994§Skill options
+995§In combat
+996§Target state
+997§Target stats
+998§Calculated skill
+999§Gem group
+1000§Skill of the group
+1001§Part of the skill
+1002§Gems
+1003§Disable a support to measure what it really brings.
+1004§Quality
+1005§Character
+1006§{0} notables and keystones, {1} points
+1007§Calculation assumptions
+1008§These come from PoB's Configuration tab. A DPS is only worth what they are worth.
+1009§Search a setting
+1010§Show all
+1011§Reading settings…
+1012§Added damage
+1013§Gem multiplier (attack)
+1014§Damage gained as extra
+1015§Multipliers
+1016§{Increased} damage, all types§{Increased} des dégâts, tous types
+1017§{Increased}, main type§{Increased}, type principal
+1018§{Crit}§{Crit}
+1019§Rate
+1020§Base hits per second
+1021§Against the target
+1022§{Acc} (attack)
+1023§{Res} reduction
+1024§Elemental {pen}
+1025§{Increased} damage taken ({shock}…)§{Increased} des dégâts subis ({shock}…)
+1026§Chance to inflict {bleed}§Chances d'infliger {le:bleed}
+1027§Chance to poison§Chances d'empoisonner
+1028§Pools
+1029§Applied to elements
+1030§Avoid
+1031§{Eva} gained as {defl}
+1032§{Light}§{Light}
+1034§{Less} damage taken§{Less} de dégâts subis
+1035§+20% {increased} damage§+20 % « {increased} » de dégâts
+1036§+50% {critc}§+50 % « {increased} » {du:critc}
+1037§+10% speed
+1038§+10 added damage
+1039§+10% gained as extra
+1040§+10% {pen}
+1041§+300 {acc}
+1042§+200 {life}
+1043§+300 {es}§+300 {es}
+1044§+10% as {defl}
+1045§+5% {block}
+1046§+10% chaos {res}§+10 % de {cres}
+1047§+20% {armour} to elements§+20 % {de:armour} aux éléments
+1048§+1% maximum {ress}
+1049§No build here: free values, with every step of the calculation visible. Ideal to check an intuition.
+1050§Side
+1051§Monster
+1052§Boss§Boss
+1053§Freeze as reference
+1054§Back to the reference
+1055§Attack
+1056§Spell
+1057§Base type
+1058§Converted to
+1059§Gained as
+1060§<span>Total DPS</span><b>{0}</b>{1}
+1061§{increased} × {more}§{increased} × {more}
+1062§Step by step
+1063§Hit
+1064§Defence
+1065§Taken
+1066§Normal hit, {crit}§Coup normal, {crit}
+1067§{Acc} at {0} m
+1068§{0}, that is {1}
+1069§{Critc} shown, confirmed§{Critc} : affichées, confirmées
+1070§{Ignite} ({0} chance)§{Ignite} ({0} de chances)
+1071§Your next best addition
+1072§A question about a link? [[dps|DPS at a glance]].
+1074§raw damage
+1075§Maximum hit per type
+1076§The target's typical hit
+1077§Sent
+1078§{Eva}, {defl}§{Eva}, {defl}
+1079§Survival without recovery
+1080§Your next best addition (EHP)
+1081§all types together
+1082§as {0}
+1083§the damage of {0}, {1}. "Effective {res}" also includes the target's {armour}.
+1084§the damage of {0}, {1}. What you add is already in the base, and all your {more} modifiers are merged into the first one.§les dégâts de {0}, {1}. Tes ajouts sont déjà dans la base, et tous tes « {more} » sont réunis dans le premier.
+1085§{0} is a spell: its base comes from the gem ({1} to {2}), not from the weapon. The demo keeps its example values.
+1086§your weapon and {0}, all types together, before conversion.
+1087§Average base
+1088§the final {0} base of {1}, your main type.
+1089§the rate of {0}.
+1090§ Base time is deduced from your real rate: it includes the skill's own rules (reload, gem speed, action speed).
+1091§{0}. The base includes what is added and any {more} {critc}.§{0}. La base contient les ajouts et les « {more} » de {critc}.
+1092§Effective chance
+1093§{0} is a spell: {acc} does not matter. The demo keeps its example values.
+1094§your {acc} with {0}, the distance and the enemy from your settings.
+1095§{0} is purely physical: no {res} to get through. {Armour} is what matters. The demo keeps its example values.§{0} ne fait que {du:phys} : aucune {res} à percer. C'est {le:armour} qui compte. La démonstration garde ses valeurs d'exemple.
+1096§the {0} part of {1} against the enemy in your settings.
+1097§{0} deals no physical: the target's {armour} does not slow it. The demo keeps its example values.§{0} n'inflige pas {de:phys} : {le:armour} de la cible ne le freine pas. La démonstration garde ses valeurs d'exemple.
+1098§the physical part of a non-critical hit of {0}.§la part {phys} d'un coup non critique de {0}.
+1099§the physical part of {0}. For this type, "{res}" means {armour} reduction.§la part {phys} de {0}. Pour ce type, « {res} » désigne la réduction {de:armour}.
+1100§the {0} part of {1}.
+1103§{0} inflicts neither {bleed}, nor poison, nor {ignite}. The demo keeps its example values.
+1104§the {0} from {1}.§{0}, avec {1}.
+1105§ A negative {res} reflects aggravated {bleed} or a softened target.§ {Un:res} négative traduit un {bleed} aggravé ou une cible fragilisée.
+1106§{0} deals no {fire}. The demo keeps its example values.
+1107§the {fire} part of {0}, before the target's defences.
+1108§Chance to {ignitev}§Chances {de:ignitev}
+1109§a rule of your skill or one of its supports prevents it from igniting.§une règle de ta compétence ou d'un de ses soutiens lui interdit {de:ignitev}.
+1110§{0} deals no {light}. The demo keeps its example values.
+1111§the {light} part of a non-critical hit of {0}, after defences.
+1112§a rule of your skill or one of its supports prevents it from shocking.§une règle de ta compétence ou d'un de ses soutiens lui interdit {de:shockv}.
+1113§your level and attributes.
+1114§your character.
+1115§{Chaos Inoculation} sets your {life} to 1.§{Chaos Inoculation} fixe ta {life} à 1.
+1116§your {life}, your unreserved mana and the share taken from mana.
+1117§your lowest {res} ({1}) against the enemy in your settings.§{ta:res} la plus basse ({1}), face à l'ennemi de tes réglages.
+1118§your {armour} against the physical hit of the enemy in your settings.§{ta:armour} face au coup {phys} de l'ennemi de tes réglages.
+1119§ Your build amplifies its effect: {0} {armour} acts like {1}.§ Ton build amplifie son effet : {0} {de:armour} agissent comme {1}.
+1120§Physical reduction§Réduction {phys}
+1121§{0}, against the enemy in your settings.
+1122§your build does not apply its {armour} to elements, hence the 0%. Raise the slider to see what it would change.
+1123§your {eva} against the enemy in your settings.
+1124§your {eva} and {deflr}.
+1125§your build has no {defl}, hence the 0%.
+1126§{Defl} chance§Chances {de:defl}
+1127§your shield and what you add.
+1128§your build does not block, hence the 0%.
+1129§the physical part of a non-critical hit of {0}.§{le:phys} d'un coup non critique de {0}.
+1130§{0} does not {leech} {life}, hence the 0%. Raise the slider to see what a little {leech} would bring.§{0} n'a pas de {leech} de {life}, d'où les 0 %. Monte le curseur pour voir ce qu'un peu de {leech} rapporterait.
+1131§your threshold, based on your {life} before {Chaos Inoculation}.§ton seuil, calculé sur ta {life} d'avant {Chaos Inoculation}.
+1132§your threshold.
+1133§ Damage taken stays an example.
+1240§Physical§{Phys}
+1241§, exact value
+1243§{0} by {1}
+1244§Damage per use
+1245§Paste a Path of Building code before importing.
+1246§This is a link, not a code. Open it, copy the export code (it often starts with "eN"), then paste it here.
+1247§This text is not a valid Path of Building code. Copy it in full from PoB: Import/Export Build, then Generate, then Copy.
+1248§Incomplete or damaged code. Copy it again in full from PoB.
+1249§This build comes from Path of Exile 1. This tool only calculates Path of Exile 2.
+1250§This file does not contain a Path of Building build for PoE 2.
+1251§File not found: {0}. Check that the app folder is complete.
+1252§Reading game data
+1253§Decompressing
+1254§The engine does not start.
+1255§Ready

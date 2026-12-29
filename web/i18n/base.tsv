@@ -1,0 +1,1255 @@
+t1	Commencer
+t2	Lire un modificateur
+t3	Les quatre mots qui commandent tous les calculs.
+t4	Presque toutes les statistiques suivent la même recette :
+t5	total = ( base + ajouts ) × ( 1 + somme des augmentés ) × produit des plus
+t6	En anglais
+t7	En jeu
+t8	Rôle
+t9	+X to…, adds X to Y
+t10	ajout
+t11	entre dans la base
+t12	X% increased / reduced
+t13	augmenté / réduit
+t14	s'additionne avec ses semblables
+t15	X% more / less
+t16	plus / moins
+t17	multiplie, seul
+t18	converted, gain as extra
+t19	converti, gagné en plus
+t20	déplace ou copie des dégâts
+t21	La recette universelle
+t22	Base
+t23	Ajouts
+t24	Somme des augmentés
+t25	Premier « plus »
+t26	Second « plus »
+t27	base + ajouts
+t28	augmentés
+t29	Un ajout de 10 à la base devient <b>{0}</b> au total : tout ce qui suit le multiplie.
+t30	Suite logique : [[increased-more|Augmentés et « plus »]], puis [[dps|Le DPS d'un coup d'œil]].
+t31	Base 100, 50 % augmentés + 50 % augmentés, puis 20 % plus. Total ?
+t32	Attributs et niveau
+t33	Ce que donnent Force, Dextérité, Intelligence.
+t34	Source
+t35	Apporte
+t36	1 Force
+t37	2 vie
+t38	1 Dextérité
+t39	6 précision
+t40	1 Intelligence
+t41	2 mana
+t42	1 niveau
+t43	12 vie, 4 mana, 6 précision
+t44	Les attributs servent aussi de <b>prérequis</b> d'objets et de gemmes. Dans PoB, un prérequis non rempli apparaît en rouge dans la section <i>Attributes</i>.
+t45	De quoi pars-tu ?
+t46	Niveau
+t47	Force
+t48	Dextérité
+t49	Intelligence
+t50	Vie de base
+t51	Mana de base
+t52	Précision de base
+t53	Méthode
+t54	Trouver tes leviers
+t55	Une démarche en cinq minutes pour n'importe quel build.
+t56	<b>Vérifie les hypothèses.</b> Configuration : type de boss, charges, choc, malédictions. Un DPS faux part presque toujours de là.
+t57	<b>Remonte la chaîne.</b> Chance de toucher à 100 % ? Résistance effective proche de 0 ? Pénétration gaspillée ? Ce sont les corrections les moins chères.
+t58	<b>Compte les familles.</b> Beaucoup d'« augmentés » et peu de « plus » : cherche des plus, du gain, du critique ou de la vitesse. Peu d'augmentés : l'inverse.
+t59	<b>Compare à prix égal.</b> 10 % de quelque chose ne veut rien dire. Compare <b>un affixe contre un affixe</b> : l'onglet Objets et tiers du laboratoire est fait pour ça.
+t60	<b>Équilibre la survie.</b> Résistances au plafond, puis le type le plus faible dans <i>Maximum Hit Taken</i>, puis l'EHP.
+t61	Diagnostics fréquents
+t62	Tu vois
+t63	Cherche plutôt
+t64	Total Increased au-dessus de 500 %
+t65	plus, gain, critique, vitesse, niveau de gemme
+t66	Effective DPS Mod sous 0,6
+t67	réduction de résistance, pénétration, bris d'armure
+t68	Chance de critique sous 20 % et gros bonus
+t69	chance de critique
+t70	Chance de toucher sous 95 %
+t71	précision, ou jouer plus près
+t72	EHP élevé mais coup maximal faible
+t73	réserves, armure, résistances
+t74	Coup maximal de chaos très bas
+t75	résistance au chaos
+t76	Le <a class="ref" href="#/labo/leviers">classement des leviers</a> automatise l'étape 3 : il ajoute chaque statistique à ton build dans PoB et mesure la différence.
+t77	Lire la page Calcs de PoB
+t78	Où se trouve chaque maillon.
+t79	La page Calcs montre des centaines de cases. Chacune répond à l'une de ces questions :
+t80	Section PoB
+t81	Question
+t82	Chapitre
+t83	Skill Hit Damage
+t84	Combien fait un coup, type par type ?
+t85	Attack/Cast Rate
+t86	À quelle cadence ?
+t87	Crits
+t88	Que rapportent les critiques ?
+t89	Accuracy
+t90	Est-ce que je touche ?
+t91	Bleed, Poison, Ignite
+t92	Que font mes altérations ?
+t93	Non-Damaging Ailments
+t94	Est-ce que je choque, gèle, étourdis ?
+t95	Leech & Gain on Hit
+t96	Combien je récupère en frappant ?
+t97	Life, Mana, Energy Shield, Runic Ward
+t98	Quelles réserves ?
+t99	Resists
+t100	Suis-je au plafond ? Le (+X %) est le surplus
+t101	Armour
+t102	Quelle réduction contre le coup configuré ?
+t103	Evasion
+t104	Quelle chance d'éviter ?
+t105	Damage Avoidance
+t106	Blocage, déviation
+t107	Damage Taken
+t108	Survie globale, coup maximal
+t109	[[undefined|ouvrir]]
+t110	Le vocabulaire des détails
+t111	Quand tu cliques une case, PoB déroule le calcul. <b>base</b> est la somme des ajouts, <b>increased/reduced</b> le facteur (1 + somme), <b>more/less</b> le produit. Le tableau qui suit liste les sources : <i>Tree</i> (arbre), <i>Item</i>, <i>Skill</i>, <i>Base</i> (règle du jeu), <i>Config</i>.
+t112	<b>MH</b> et <b>OH</b> désignent la main principale et la main secondaire.
+t113	La <a class="ref" href="#/labo/calculs">page Calculs du laboratoire</a> reprend cette page, avec les mêmes valeurs et une explication en français pour chaque ligne.
+t114	Les démonstrations utilisent des valeurs d'exemple.
+t115	Les démonstrations utilisent les valeurs de <b>{0}</b>, avec {1}{2}.
+t116	, essai en cours compris
+t117	Lecture de ton build…
+t118	Valeurs
+t119	Mon build
+t120	Exemple
+t121	Retour au laboratoire
+t122	Chapitres
+t123	Chercher un chapitre
+t124	Référence
+t125	Toutes les formules
+t126	Lexique anglais-français
+t127	<small>Précédent</small>{0}
+t128	<small>Suivant</small>{0}
+t129	Règle générale
+t130	Toute statistique
+t131	(base + ajouts) × (1 + Σ augmentés) × Π plus
+t132	Offensif
+t133	Base d'un type
+t134	(source + ajouts) × multiplicateur de gemme
+t135	Conversion
+t136	compétence, puis globale, puis gain. Chaque étape ramenée à 100 % au plus
+t137	Dégâts d'un type
+t138	arrondi(base finale × (1 + Σ augmentés) × Π plus)
+t139	Chance de critique
+t140	min(base × (1 + Σ) × Π ; 100 %) × chance de toucher (attaques)
+t141	Effet critique
+t142	1 + chance × bonus. Bonus de base 100 %
+t143	Chance de toucher
+t144	1,25 × P / (P + 0,3 × E), entre 5 et 100 %
+t145	Précision à distance
+t146	P × (1 − 0,9 × (d − 2) / 7), d de 2 à 9 m
+t147	Coups par seconde
+t148	base × arrondi((1 + Σ) × Π, 2). Plafond ≈ 30,3
+t149	Résistance effective
+t150	max(résistance réduite − pénétration ; 0) si positive
+t151	Armure du monstre
+t152	A / (A + 10 × coup), plafond 75 %
+t153	Effective DPS Mod
+t154	(1 − résistance) × (1 + Σ subis) × Π subis
+t155	DPS des coups
+t156	coup moyen × toucher × coups/s × multiplicateur
+t157	Altérations
+t158	Saignement
+t159	30 % du physique /s, 8 s, ×2 si mouvement ou aggravé
+t160	Poison
+t161	20 % du physique + chaos /s, 4 s
+t162	Embrasement
+t163	20 % du feu /s, 5 s
+t164	Inflammabilité
+t165	20 % × feu / seuil, cumulée sur 8 s
+t166	Chance de choc
+t167	25 % × foudre après défenses / seuil
+t168	Choc
+t169	+20 % de dégâts subis, 8 s
+t170	Défensif
+t171	Vie
+t172	(16 + 12 × niveau + 2 × Force + ajouts) × (1 + Σ) × Π
+t173	Mana
+t174	(30 + 4 × niveau + 2 × Int + ajouts) × (1 + Σ) × Π
+t175	Résistance
+t176	reçus = dégâts × (1 − R). Plafond 75 %, absolu 90 %
+t177	Armure
+t178	A / (A + 10 × coup), plafond 90 %
+t179	Évasion
+t180	95 % × E / (E + 4 × P), plafond 95 %
+t181	Déviation
+t182	150 % × (1 − P / (P + 0,12 × D)), plafond 95 %. Coup réduit de 40 %
+t183	Blocage
+t184	(base + ajouts) × (1 + Σ) × Π, plafond 50 à 90 %
+t185	Recharge du bouclier
+t186	12,5 % /s après 4 s
+t187	Étourdissement
+t188	200 % × reçus / seuil, ignoré sous 15 %
+t189	coups encaissés / (1 − évasion) × dégâts bruts
+t190	P : précision, E : évasion, A : armure, D : indice de déviation, Σ : somme, Π : produit. Valeurs de la version 1.0.
+t191	[[undefined|chapitre]]
+t192	Lexique
+t193	Les termes anglais de PoB et du jeu, en clair.
+t194	Chercher un terme
+t195	Physical
+t196	Lightning
+t197	Cold
+t198	All
+t199	Fire
+t200	Étape 1, la compétence
+t201	Étape 2, l'équipement et l'arbre
+t202	Étape 3, le gain
+t203	ajoute en plus
+t204	les dégâts moyens de {0}, avec toutes ses conversions et tous ses gains.
+t205	Base finale totale
+t206	{0} n'inflige pas de coup. La démonstration garde ses valeurs d'exemple.
+t207	Suis les dégâts à travers la conversion
+t208	Base {0}
+t209	Rien à cette étape.
+t210	depuis
+t211	Tous
+t212	 en 
+t213	vers
+t214	Retirer
+t215	Dégâts supplémentaires
+t216	Part convertie
+t217	Ajouter une ligne
+t218	D'où viennent les dégâts de chaque type
+t219	Vers
+t220	Origine
+t221	Montant
+t222	reste non converti
+t223	gagné sur
+t224	converti depuis
+t225	Base finale par type, celle qui recevra les « augmentés »
+t226	Total : <b>{0}</b> avant, <b>{1}</b> après. La conversion déplace des dégâts sans en créer. Seul le gain en ajoute ({2} %).
+t227	Le DPS d'un coup d'œil
+t228	Les maillons qui se multiplient pour faire ton DPS.
+t229	Un DPS, c'est une <b>multiplication en chaîne</b>. Chaque maillon a sa propre famille de modificateurs. Deux conséquences guident tout le reste :
+t230	un maillon <b>faible</b> est souvent celui qui rapporte le plus à améliorer ;
+t231	un maillon à zéro (0 % de toucher, par exemple) annule tous les autres.
+t232	Monte ta chaîne
+t233	Dégâts de base (moyenne)
+t234	Somme des « augmentés »
+t235	Produit des « plus »
+t236	Bonus de dégâts critiques
+t237	Résistance effective de la cible
+t238	Autres effets du build
+t239	+20 points « augmentés »
+t240	+10 % « plus »
+t241	+20 points de bonus critique
+t242	+5 points de chance de critique
+t243	+10 points de pénétration
+t244	+10 points de toucher
+t245	effet critique
+t246	résistance
+t247	coups / s
+t248	autres effets
+t249	Dégâts chanceux, multiplicateur de la compétence, armure ennemie moins efficace contre un critique…
+t250	Ce que rapporterait un petit gain, avec tes réglages
+t251	Où le lire dans PoB
+t252	Dans l'onglet Calcs, la section <b>Skill Hit Damage</b> suit exactement cet ordre : <i>Added Min/Max</i>, <i>Total Increased</i>, <i>Total More</i>, <i>Effective DPS Mod</i>, <i>Hit Damage</i>, <i>Average Hit</i>, <i>Skill DPS</i>. Le laboratoire te montre cette chaîne pour ton propre build.
+t253	Tu as 400 % de dégâts augmentés. Que rapportent 20 % augmentés de plus ?
+t254	20 % de DPS
+t255	4 % de DPS
+t256	80 % de DPS
+t257	On passe de ×5,0 à ×5,2, soit +4 %. Plus la somme est grande, moins chaque point compte.
+t258	Augmentés et « plus »
+t259	La différence qui explique la moitié des surprises.
+t260	Le jeu distingue deux familles :
+t261	<b>Augmentés / réduits</b> (<i>increased / reduced</i>) : on les <b>additionne tous</b>, puis on multiplie une seule fois.
+t262	<b>Plus / moins</b> (<i>more / less</i>) : chacun <b>multiplie</b> séparément.
+t263	Même pourcentage, effet différent
+t264	Augmentés déjà en place
+t265	Le modificateur que tu ajoutes
+t266	« Plus » déjà en place
+t267	Ajouté en « augmentés » : {0} %
+t268	dégâts
+t269	Ajouté en « plus » : {0} %
+t270	en augmentés
+t271	en plus
+t272	augmentés déjà en place (%)
+t273	gain réel
+t274	Quels « augmentés » comptent pour moi ?
+t275	Un modificateur ne s'applique que si la compétence porte <b>toutes</b> ses étiquettes. « Dégâts d'attaque au corps à corps augmentés » ignore un arc. Pour les dégâts, le calcul se fait <b>type par type</b> : le feu prend « dégâts », « dégâts de feu » et « dégâts élémentaires », jamais « dégâts physiques ».
+t276	Local ou global
+t277	Sur une <b>arme</b>, « dégâts physiques augmentés », « ajoute X à Y dégâts », « vitesse d'attaque » et « chance de critique » modifient l'arme elle-même : ils sont <b>locaux</b> et changent la base. La qualité est un multiplicateur séparé.
+t278	physique de l'arme = arrondi( (base + ajouts de l'arme) × (1 + augmentés de l'arme) × (1 + qualité) )
+t279	De même, « armure augmentée » sur un plastron ne gonfle que ce plastron, avant les augmentations globales de l'arbre.
+t280	Dans PoB
+t281	<i>Total Increased</i> est la somme, <i>Total More</i> le produit. Clique une case du tableau Calcs du laboratoire pour voir la liste des sources.
+t282	Deux gemmes donnent « 20 % plus » et « 25 % plus ». Ensemble ?
+t283	Tu convertis 100 % du physique en feu. « 40 % dégâts physiques augmentés » (sur un anneau) sert-il au coup ?
+t284	Oui
+t285	Non
+t286	Dans PoE 2, seuls les augmentés du type final comptent. Le coup est de feu.
+t287	Dégâts de base
+t288	L'arme pour les attaques, la gemme pour les sorts.
+t289	Tout part de la base, et tout la multiplie. C'est pourquoi l'arme (attaques) et le niveau de gemme (sorts) pèsent si lourd.
+t290	base d'un type = ( dégâts source + dégâts ajoutés ) × multiplicateur de la gemme
+t291	<b>Attaque</b> : la source est l'arme. La gemme apporte un pourcentage (« Attack Damage: 180 % ») qui monte avec son niveau.
+t292	<b>Sort</b> : la source est la gemme. L'arme n'apporte que ses modificateurs, comme « +X au niveau des sorts ».
+t293	<b>Ajouts</b> (<i>added damage</i>) : « ajoute X à Y dégâts aux attaques » entre dans la parenthèse. Il profite donc du multiplicateur de la gemme.
+t294	La base d'une attaque
+t295	Minimum de l'arme
+t296	Maximum de l'arme
+t297	Ajout moyen des anneaux et gants
+t298	Multiplicateur de la gemme
+t299	arme (moyenne)
+t300	Ici, 10 points de dégâts ajoutés apportent <b>{0}</b> de dégâts. Sur une arme faible, les ajouts valent de l'or. Sur une très bonne arme, ils se noient.
+t301	Minimum, maximum, chance
+t302	Le jeu tire une valeur entre le minimum et le maximum. En moyenne : (min + max) / 2. Des dégâts <b>chanceux</b> (<i>lucky</i>) tirent deux fois et gardent le meilleur, d'où une moyenne de min/3 + 2·max/3. La foudre, à l'écart min-max énorme, en profite le plus.
+t303	Dégâts chanceux
+t304	Minimum
+t305	Maximum
+t306	Moyenne normale
+t307	Moyenne chanceuse
+t308	Gain : <b>{0} %</b>. Le plafond théorique est +33,3 %, avec un minimum de zéro.
+t309	Conversion et gain
+t310	Changer de type de dégâts, ou en ajouter.
+t311	Trois étapes, toujours dans cet ordre :
+t312	<b>Conversion de la compétence</b> : inscrite sur la gemme (Lightning Arrow convertit une part du physique en foudre).
+t313	<b>Conversion globale</b> : équipement, arbre, soutiens. Elle s'applique au résultat de l'étape 1.
+t314	<b>Gain</b> (« gagne X % des dégâts en supplémentaires ») : une copie qui s'ajoute, sans rien retirer.
+t315	Si une étape dépasse 100 %, le jeu la ramène proportionnellement à 100 %.
+t316	Pourquoi c'est si important
+t317	Les augmentés s'appliquent <b>après</b>, au type final uniquement. Tout convertir vers un seul type permet de concentrer son investissement.
+t318	Un « gain de 25 % en feu » se comporte presque comme un multiplicateur de 1,25, à condition que le feu profite d'augmentés comparables et que la cible n'y résiste pas trop.
+t319	L'armure d'un boss ne réduit que le physique. Convertir contourne cette défense mais expose aux [[resist-enemy|résistances]].
+t320	Clique la case d'un type sur la ligne <i>Hit Damage</i> : tu y lis « x converted to other damage types », « + damage converted from », « + damage gained from ».
+t321	100 % physique → feu (compétence) et 100 % feu → froid (anneau). Quel type à la fin ?
+t322	Feu
+t323	Froid
+t324	Moitié-moitié
+t325	La conversion globale agit sur ce que la compétence a déjà converti. Tout finit en froid.
+t326	Vitesse d'attaque et d'incantation
+t327	Combien de coups par seconde.
+t328	coups par seconde = vitesse de base × arrondi( (1 + augmentés) × plus , 2 décimales ) × vitesse d'action
+t329	<b>Attaque</b> : base = attaques par seconde de l'arme × multiplicateur de vitesse de la gemme.
+t330	<b>Sort</b> : base = 1 / temps d'incantation.
+t331	Du temps au DPS
+t332	Temps d'incantation ou d'attaque de base
+t333	Vitesse augmentée
+t334	« Plus » de vitesse
+t335	Temps de recharge (0 = aucun)
+t336	base / s
+t337	Le temps de recharge limite la cadence. Ta vitesse ne sert plus à rien ici : cherche de la récupération de recharge.
+t338	Le serveur calcule environ {0} fois par seconde : c'est la cadence maximale.
+t339	Un coup toutes les <b>{0} s</b>.
+t340	vitesse augmentée (%)
+t341	coups par seconde
+t342	Cas particuliers
+t343	<b>Arbalètes</b> : la cadence réelle inclut le rechargement. PoB calcule : 1 / ((temps de tir de tous les carreaux + rechargement) / nombre de carreaux).
+t344	<b>Coût</b> : attaquer plus vite consomme plus de mana par seconde. C'est la ligne <i>Mana per second</i>.
+t345	<b>Altérations</b> : la vitesse n'augmente pas un poison ou un embrasement pris seul. Elle aide à l'entretenir et à tirer un meilleur jet.
+t346	Coups critiques
+t347	Chance, bonus, et pourquoi il faut les deux.
+t348	chance = (base + ajouts) × (1 + augmentés) × plus       plafond 100 %\nmultiplicateur = 1 + bonus de dégâts critiques            bonus de base : +100 %\neffet moyen = 1 + chance × bonus
+t349	La chance de base vient de l'arme (attaques) ou de la gemme (sorts). Un coup critique sans investissement inflige donc le <b>double</b>.
+t350	Rentabilité du critique
+t351	Chance de base
+t352	Chance augmentée
+t353	Chance de toucher (100 pour un sort)
+t354	chance effective
+t355	Effet critique moyen
+t356	Meilleur achat maintenant
+t357	+50 % de chance augmentée
+t358	+25 % de bonus critique
+t359	chance de critique augmentée (%)
+t360	multiplicateur moyen
+t361	Le détail qui surprend
+t362	Pour une attaque, le critique doit être <b>confirmé</b> par un second test de précision. À 80 % de toucher, 50 % de critique deviennent 40 % effectifs. PoB affiche les deux valeurs.
+t363	<b>Règle pratique.</b> Augmente d'abord la chance tant que ta base est faible, puis équilibre. L'apport du bonus est proportionnel à ta chance, et réciproquement.
+t364	40 % de chance, +150 % de bonus. Effet moyen ?
+t365	Précision
+t366	Toucher, seulement pour les attaques.
+t367	Les sorts ne ratent pas à cause de la précision. Les attaques, si.
+t368	toucher = 1,25 × précision / ( précision + 0,3 × évasion de la cible )      entre 5 % et 100 %\nprécision à distance = précision × ( 1 − 0,9 × (distance − 2 m) / 7 m )     de 2 à 9 m
+t369	À 9 mètres et plus, il ne reste que 10 % de ta précision. C'est le piège des archers.
+t370	Touches-tu le boss ?
+t371	Boss de fin de jeu
+t372	Monstre niveau 82
+t373	Distance
+t374	Évasion de la cible
+t375	précision
+t376	précision utile
+t377	Chance de toucher : <b>{0}</b>.
+t378	chance de toucher
+t379	Sources : {0} par niveau, {1} par point de Dextérité, l'équipement et l'arbre. Une fois à 100 % à ta distance de jeu, la précision ne rapporte plus rien. Dans PoB, règle <i>Distance to enemy</i> dans Configuration.
+t380	Résistances et pénétration
+t381	Ce que la cible enlève, ce que tu ignores.
+t382	PoB suppose 30 % de résistances élémentaires sur un boss standard et 50 % sur un boss de fin de jeu. Deux façons d'agir :
+t383	<b>Réduire</b> la résistance (malédictions, exposition) : la valeur change vraiment et <b>peut devenir négative</b>, jusqu'à −200 %.
+t384	<b>Pénétrer</b> : ton coup ignore une part de la résistance, mais <b>jamais sous 0 %</b>.
+t385	La réduction se calcule en premier. Les boss uniques divisent par deux l'effet des malédictions et de l'exposition.
+t386	Réduction puis pénétration
+t387	Boss standard
+t388	Résistance de la cible
+t389	Réduction (malédiction + exposition)
+t390	Pénétration
+t391	réduction
+t392	pénétration
+t393	{0} points perdus
+t394	résistance effective
+t395	Dégâts × <b>{0}</b>, soit <b>{1} %</b> par rapport à la résistance de départ.
+t396	pénétration (%)
+t397	multiplicateur de dégâts
+t398	Trois conséquences
+t399	La pénétration au-delà de la résistance restante est <b>gaspillée</b>. Le build archer préconstruit en est un exemple volontaire : ouvre-le dans le laboratoire.
+t400	Plus la cible résiste, plus chaque point compte. De 75 à 65 %, on gagne 40 %. De 10 à 0 %, 11 %.
+t401	La pénétration n'aide que les <b>coups</b>. Embrasement et autres dégâts sur la durée affrontent la résistance entière.
+t402	Cible à 30 % de résistance, 40 % de pénétration. Résistance effective ?
+t403	La pénétration s'arrête à 0 %. Pour descendre en négatif, il faut réduire la résistance.
+t404	Armure de l'ennemi
+t405	Le frein des coups physiques faibles.
+t406	réduction = armure / ( armure + 10 × dégâts physiques du coup )      plafond 75 % pour un monstre
+t407	Un gros coup traverse l'armure, une rafale de petits coups s'y casse les dents. Un critique est donc proportionnellement moins réduit qu'un coup normal.
+t408	Gros coups ou petits coups
+t409	Dégâts physiques par coup
+t410	Armure de la cible
+t411	Armure entièrement brisée
+t412	armure brisée
+t413	infligés
+t414	dégâts physiques du coup
+t415	<b>Briser l'armure</b> retire de l'armure à chaque coup. Quand elle tombe à zéro, la cible a l'armure <i>entièrement brisée</i> pendant 15 s et subit 25 % de dégâts physiques augmentés par les coups (20 % avant la 1.0). Coche l'option correspondante dans la configuration de PoB pour la compter.
+t416	Dégâts subis par la cible
+t417	Choc et autres fragilisations.
+t418	Dernier maillon côté cible. Le <b>choc</b> et l'armure brisée font subir des dégâts <b>augmentés</b> : ces effets s'additionnent entre eux, puis multiplient ton coup.
+t419	multiplicateur final (Effective DPS Mod) = ( 1 − résistance effective ) × ( 1 + Σ subis augmentés ) × Π subis plus
+t420	Fragiliser la cible
+t421	Autres dégâts subis augmentés
+t422	dégâts subis
+t423	Le choc de base vaut {0} %. Il profite à <b>tous</b> tes dégâts, pas seulement à la foudre.
+t424	PoB n'active pas ces effets seul : coche « Is the enemy Shocked? » si tu maintiens vraiment le choc.
+t425	Saignement, poison, embrasement
+t426	Les altérations qui blessent dans la durée.
+t427	Vient de
+t428	Dégâts par seconde
+t429	Durée
+t430	Comment l'infliger
+t431	physique du coup
+t432	30 % (×2 si la cible bouge ou si aggravé)
+t433	chance explicite
+t434	physique + chaos
+t435	20 %, en chaos
+t436	feu
+t437	20 %, en feu
+t438	selon la taille du coup, voir plus bas
+t439	Durées contre les monstres, patch 1.0. Points clés :
+t440	La base est le coup <b>avant</b> les défenses de la cible, <b>critique compris</b>.
+t441	L'altération affronte ensuite la résistance de son type, <b>sans ta pénétration</b>. Le saignement ignore l'armure.
+t442	Par défaut, <b>une seule</b> instance de chaque agit : la plus forte.
+t443	Saignement et poison contournent le bouclier d'énergie.
+t444	DPS = coup source × taux × magnitude × vitesse des dégâts × nombre actif × multiplicateur de la cible
+t445	Construis une altération
+t446	Altération
+t447	Coup source, minimum
+t448	Coup source, maximum
+t449	Bonus critique
+t450	Chance d'infliger
+t451	Magnitude augmentée
+t452	Nombre maximal d'instances
+t453	Durée augmentée
+t454	Dégâts plus rapides
+t455	coup source
+t456	tirage au {0} %
+t457	plus rapides
+t458	Tu infliges de quoi maintenir <b>{0}</b> instance{1} pour {2} utile{3}. {4}
+t459	Au-delà de 1, seules les meilleures comptent. PoB remonte donc le tirage et la part de critiques.
+t460	En dessous de 1, l'altération n'est pas permanente : chance, vitesse ou durée aideront.
+t461	La chance d'embraser
+t462	Chaque coup de feu applique une <b>Inflammabilité</b> : 1 % de chance par tranche de 5 % du seuil d'altération infligée en feu, avant résistances. Les Inflammabilités s'additionnent pendant 8 s, d'où l'intérêt des coups rapides.
+t463	Feu par coup
+t464	Seuil d'altération de la cible
+t465	Chance d'altération augmentée
+t466	Chance ajoutée
+t467	part du seuil
+t468	ajoutée
+t469	coups en 8 s
+t470	chance d'embraser
+t471	Ne confonds pas
+t472	« Dégâts augmentés » agit <b>une fois</b>, sur le coup source, puis l'altération en hérite. Pour muscler l'altération seule, cherche <b>magnitude</b>, <b>durée</b> et <b>dégâts plus rapides</b>. Les dégâts sur la durée propres à une compétence (Essence Drain, sols) ne sont pas des altérations : ils ont leur propre base et ne sont jamais critiques.
+t473	Ton coup de feu a 40 % de pénétration, la cible 50 % de résistance. L'embrasement subit…
+t474	10 % de résistance
+t475	50 % de résistance
+t476	La pénétration ne vaut que pour les coups.
+t477	Choc, gel et étourdissement
+t478	Affaiblir et immobiliser.
+t479	Ces effets se mesurent à un <b>seuil</b> de la cible, bien plus haut chez un boss.
+t480	Effet
+t481	Règle
+t482	Résultat
+t483	25 % de chance quand la foudre infligée (après défenses) atteint 100 % du seuil
+t484	+20 % de dégâts subis, 8 s
+t485	Givre
+t486	automatique si le froid dépasse 1 % du seuil
+t487	ralentit de 30 à 50 %
+t488	Gel
+t489	jauge remplie par le froid
+t490	immobilise 4 s
+t491	Électrocution
+t492	jauge, avec les compétences prévues
+t493	immobilise 5 s
+t494	Étourdissement lourd
+t495	jauge remplie par tous les coups. Physique et mêlée ont un bonus
+t496	immobilise, ouvre des compétences
+t497	Chance de choquer
+t498	Foudre infligée par coup
+t499	Seuil d'altération
+t500	Chance de choc augmentée
+t501	règle
+t502	chance de choc
+t503	Le seuil d'un monstre de niveau 82 est de {0}. Quelques gros coups choquent mieux que beaucoup de petits.
+t504	Dans PoB : <i>Non-Damaging Ailments</i>, avec <i>Enemy Ail. Thresh.</i>, <i>Chance to Shock</i>, <i>Freeze Buildup</i> (part de la jauge remplie par coup).
+t505	Assembler le DPS total
+t506	Coup, altérations, durée : ce que PoB additionne.
+t507	PoB présente plusieurs totaux. Choisis celui qui correspond à ton jeu :
+t508	Ligne PoB
+t509	Contenu
+t510	Average Hit
+t511	dégâts moyens d'un coup qui touche, critiques inclus
+t512	Average Damage
+t513	le même, multiplié par la chance de toucher
+t514	Hit DPS (Skill DPS)
+t515	Average Damage × coups par seconde × multiplicateur de la compétence
+t516	DoT DPS
+t517	dégâts sur la durée propres à la compétence
+t518	Total DPS inc. Bleed / Poison / Ignite
+t519	coup + l'altération correspondante
+t520	Full DPS
+t521	toutes les compétences que tu as cochées « Include in Full DPS »
+t522	Ce que le chiffre ne dit pas
+t523	Il suppose que tous tes projectiles prévus touchent, que tu ne bouges pas, et que les cases cochées dans Configuration sont vraies.
+t524	Il ne multiplie pas les projectiles : un seul touche une cible isolée, sauf règle contraire de la compétence.
+t525	Un gros coup lent et une rafale peuvent afficher le même DPS et se jouer très différemment face à l'armure, au vol de vie ou au choc.
+t526	Pour essayer l'ensemble avec des valeurs libres, ouvre le <a class="ref" href="#/bac">bac à sable</a>. Pour un vrai personnage, le <a class="ref" href="#/labo">laboratoire</a>.
+t527	Dégâts du coup
+t528	Après l'armure
+t529	Après la résistance
+t530	Un coup, étape par étape
+t531	Encaisse un coup, étape par étape
+t532	tes défenses, face au coup {0} de l'ennemi de tes réglages.{1}
+t533	de foudre
+t534	de froid
+t535	de feu
+t536	de chaos
+t537	 Eternal Life est pris en compte : ta vie ne bouge pas tant qu'il te reste du bouclier.
+t538	Coup maximal de ce type
+t539	Type du coup
+t540	Taille du coup
+t541	Bouclier d'énergie
+t542	Pris sur le mana avant la vie
+t543	Ward runique
+t544	Armure appliquée aux éléments
+t545	Résistance {0}
+t546	1. Réduire
+t547	Ton build modifie aussi les dégâts subis (type changé, plus ou moins) : il reste {0} à payer.
+t548	2. Vider les réserves
+t549	le chaos en consomme le double
+t550	Tu survis avec 
+t551	 de vie
+t552	et <b>{0}</b> de bouclier
+t553	Ce coup te tue, avec <b>{0}</b> dégâts de trop.
+t554	Coup maximal que tu encaisses dans ce type : <b>{0}</b>.
+t555	+10 % de vie
+t556	+2 000 armure
+t557	+2 000 évasion
+t558	+300 bouclier
+t559	+10 % de blocage
+t560	+10 % de résistance au chaos
+t561	EHP
+t562	Compose ta survie
+t563	tes défenses face à l'ennemi de tes réglages. Pour les résistances élémentaires, le curseur montre la plus basse.
+t564	Indice de déviation
+t565	Résistances élémentaires
+t566	Résistance au chaos
+t567	coups encaissés
+t568	chance d'être touché
+t569	dégâts bruts par coup
+t570	Face à l'ennemi de tes réglages : {0} de physique, {1} de feu, {2} de froid, {3} de foudre, {4} de chaos, un coup toutes les {5} s.
+t571	Face au boss de fin de jeu par défaut de PoB : {0} de chaque élément et du physique, {1} de chaos, un coup toutes les 0,7 s.
+t572	 Tu tiens 
+t573	 en moyenne sans récupération.
+t574	Ce que chaque ajout rapporte ici
+t575	Le trajet d'un coup
+t576	Dans quel ordre agissent tes défenses.
+t577	<b>Éviter.</b> [[evasion|Évasion]], roulade. Coup évité, l'histoire s'arrête là.
+t578	<b>Changer de type.</b> « X % des dégâts physiques subis en feu » : la part déplacée affronte les défenses du nouveau type.
+t579	<b>Réduire.</b> [[armour|Armure]] et réduction physique, [[resist|résistances]].
+t580	<b>Moduler.</b> Dégâts subis augmentés, réduits, plus, moins, puis [[deflection|déviation]].
+t581	<b>Bloquer.</b> Un [[block|blocage]] annule tous les dégâts du coup.
+t582	<b>Payer.</b> Bouclier d'énergie, puis mana si tu as « pris sur le mana avant la vie », puis vie. Le Ward runique intervient quand la vie tombe à 1.
+t583	Ce qui ne suit pas ce trajet
+t584	Les <b>dégâts sur la durée</b> ignorent l'évasion, le blocage, la déviation et l'armure. Seules les résistances, les modificateurs de dégâts subis et la récupération aident. Saignement et poison traversent en plus le bouclier d'énergie.
+t585	Vie, bouclier, mana, Ward
+t586	Les réserves qu'il faut vider pour te tuer.
+t587	vie  = ( 16 + 12 × niveau + 2 × Force + ajouts ) × ( 1 + augmentés ) × plus\nmana = ( 30 +  4 × niveau + 2 × Intelligence + ajouts ) × ( 1 + augmentés ) × plus
+t588	Calcule ta vie
+t589	Vie de l'équipement
+t590	Vie augmentée
+t591	« Plus » de vie
+t592	équipement
+t593	augmentée
+t594	Ici, 100 points de vie sur un objet valent <b>{0}</b> au total, et 5 % de vie augmentée <b>{1}</b>.
+t595	Se vide avant la vie. Le <b>chaos en retire le double</b>, saignement et poison passent à travers.
+t596	Se recharge de 12,5 % par seconde après 4 s sans être touché. « Début de recharge plus rapide » raccourcit le délai.
+t597	Tant qu'il t'en reste, 50 % de chance d'éviter l'étourdissement.
+t598	Mana avant la vie
+t599	Avec X % « pris sur le mana avant la vie », la réserve utile est limitée par le plus court des deux : il te faut <code>vie × X / (100 − X)</code> de mana disponible pour en tirer tout le bénéfice.
+t600	Mana utile
+t601	Mana disponible
+t602	Pris sur le mana
+t603	mana utile
+t604	réserve
+t605	Tu as assez de mana : il en faut {0}. Le reste ne protège pas.
+t606	Il te manque <b>{0}</b> de mana pour en profiter entièrement.
+t607	Il protège au tout dernier moment, quand la vie atteint 1. Il se régénère de 5 % par seconde.
+t608	Résistances
+t609	La défense la plus rentable jusqu'au plafond.
+t610	dégâts reçus = dégâts × ( 1 − résistance )      plafond de base 75 %, absolu 90 %
+t611	En fin de campagne, tu subis une pénalité de −60 % aux trois résistances élémentaires. Il faut donc trouver 135 % de chaque pour atteindre 75 %. Le chaos n'a pas cette pénalité.
+t612	Pourquoi chaque point compte de plus en plus
+t613	Pénétration du monstre
+t614	dégâts reçus
+t615	Une réserve de 1 000 vaut <b>{0}</b> contre ce type. Un point de résistance de plus réduit les dégâts reçus de <b>{1}</b>.
+t616	résistance (%)
+t617	survie multipliée par
+t618	De 0 à 75 %, ta survie contre ce type est <b>multipliée par 4</b>.
+t619	De 75 à 76 % (résistance maximale), tu subis encore 4 % de moins.
+t620	Au-dessus du plafond, le surplus ne sert que contre les malédictions et l'exposition que tu subis.
+t621	Passer de 75 % à 80 % réduit les dégâts reçus de…
+t622	On passe de 25 % reçus à 20 % reçus. 5/25 = 20 % de moins.
+t623	Excellente contre les petits coups, faible contre les gros.
+t624	réduction = armure / ( armure + 10 × dégâts physiques du coup )      plafond 90 %\narmure nécessaire pour R % = 10 × coup × R / ( 100 − R )
+t625	Armure contre taille du coup
+t626	Coup de boss par défaut
+t627	Dégâts physiques du coup
+t628	Réduction physique supplémentaire
+t629	armure + 10 × coup
+t630	supplémentaire
+t631	Tu reçois <b>{0}</b>. Pour encaisser la moitié de ce coup, il faut {1} d'armure.
+t632	ton armure
+t633	deux fois plus
+t634	taille du coup
+t635	Le piège du panneau de personnage
+t636	Le pourcentage affiché en jeu vise un coup moyen de ton niveau. Contre l'attaque d'un boss, la vraie valeur est bien plus basse. La réduction <b>supplémentaire</b> (<i>additional Physical Damage Reduction</i>) ne dépend pas de la taille du coup : elle complète parfaitement l'armure.
+t637	L'armure ne protège ni du saignement ni des autres dégâts sur la durée.
+t638	10 000 d'armure contre un coup physique de 1 000 : réduction ?
+t639	Armure contre les éléments
+t640	« X % de l'armure s'applique aussi… »
+t641	Ces modificateurs prennent une part de ton armure et la comparent à la part <b>élémentaire</b> du coup, type par type. La résistance s'applique ensuite, à part : les deux se multiplient.
+t642	Armure puis résistance
+t643	Coup élémentaire
+t644	Part appliquée
+t645	{0} d'armure utile
+t646	reçus
+t647	Ta réserve vaut <b>{0}</b> fois plus contre ce coup qu'avec la résistance seule.
+t648	L'armure regarde le coup <b>avant</b> la résistance. Un coup de 5 000 compte donc pour 5 000, même si tu n'en subiras qu'un quart.
+t649	Ne pas être touché du tout.
+t650	évasion = 95 % × évasion / ( évasion + 4 × précision du monstre )      plafond 95 %
+t651	Chance d'éviter
+t652	Monstre niveau 65
+t653	Indice d'évasion
+t654	Précision du monstre
+t655	évasion
+t656	évasion + 4 × précision
+t657	chance d'éviter
+t658	Tu prends en moyenne un coup sur <b>{0}</b>. Ta survie moyenne est multipliée d'autant.
+t659	indice d'évasion
+t660	L'évasion fonctionne contre toutes les attaques, et aussi contre les sorts dans PoE 2.
+t661	Elle ne réduit <b>pas</b> le coup qui passe. Une réserve trop petite te laisse mourir en un coup : c'est la raison d'être de la [[deflection|déviation]].
+t662	Le tirage n'est pas du pur hasard : le jeu répartit les évasions, ce qui évite les longues séries malchanceuses.
+t663	<b>Attention aux vieux guides.</b> Beaucoup affichent encore 1 − 1,25·P / (P + 0,3·E). Cette formule a été remplacée côté monstre au patch 0.3.1. Elle reste valable pour [[accuracy|ta propre précision]].
+t664	Réduire de 40 % les coups qui passent.
+t665	L'indice de déviation vient surtout de « gagne X % de l'évasion en déviation ». Un coup dévié perd <b>40 %</b> de ses dégâts, tous types confondus.
+t666	chance = 150 % × ( 1 − précision / ( précision + 0,12 × indice ) )      plafond 95 %
+t667	Évasion et déviation ensemble
+t668	Part gagnée en déviation
+t669	coups qui passent
+t670	évasion {0} %
+t671	dégâts des coups
+t672	déviation {0} %
+t673	dégâts moyens reçus
+t674	déviation
+t675	Pour le <b>coup maximal</b>, PoB ne compte la déviation que si elle est garantie. C'est logique : un coup non dévié peut toujours arriver.
+t676	Tout annuler, de temps en temps.
+t677	blocage = ( base du bouclier + ajouts ) × ( 1 + augmentés ) × plus      plafond 50 % de base, 90 % au maximum
+t678	Un coup bloqué n'inflige <b>aucun</b> dégât, sauf modificateur contraire. Ses effets annexes (étourdissement) restent possibles. Par défaut, le blocage couvre les attaques et les sorts, sauf coups annoncés comme imblocables.
+t679	Valeur du blocage
+t680	Base du bouclier
+t681	Blocage augmenté
+t682	Blocage maximal
+t683	augmenté
+t684	Survie moyenne × <b>{0}</b>. Comme l'évasion, il n'aide pas contre le seul coup qui passe.
+t685	Récupération
+t686	Régénération, vol, récupération différée, recharge.
+t687	Mécanique
+t688	Fonctionnement
+t689	Régénération
+t690	permanente. Mana : 4 % du maximum par seconde de base
+t691	12,5 %/s après 4 s sans dégâts
+t692	Vol (<i>leech</i>)
+t693	une part des dégâts <b>physiques</b> d'attaque, rendue en 1 s. Une seule instance agit à la fois : la plus forte
+t694	Gain par coup
+t695	montant fixe et immédiat à chaque coup
+t696	Récupération différée (<i>recoup</i>)
+t697	une part des dégâts subis, rendue sur plusieurs secondes
+t698	Vol de vie
+t699	Physique infligé par coup
+t700	Volé en vie
+t701	Résistance au vol du monstre
+t702	dégâts pris en compte
+t703	plafond 40 000
+t704	vie par seconde
+t705	Les monstres de haut niveau ont une forte résistance au vol, qui croît avec leur niveau. Passé un coup par seconde, frapper plus vite n'augmente pas le vol. Frapper plus fort, si.
+t706	Compare toujours ta récupération par seconde aux dégâts reçus. PoB le fait dans <i>Total Net Recovery</i>.
+t707	Étourdissement et altérations subies
+t708	Garder le contrôle de ton personnage.
+t709	chance d'étourdir = 200 % × dégâts reçus / seuil d'étourdissement      ignorée sous 15 %
+t710	Ton seuil d'étourdissement est égal à ta vie, plus les ajouts, puis augmenté. Coups physiques et de mêlée étourdissent davantage. Un bouclier d'énergie non vide donne 50 % de chance d'éviter.
+t711	Seuil d'étourdissement
+t712	Seuil ajouté
+t713	Seuil augmenté
+t714	Dégâts reçus
+t715	vie + ajouts
+t716	Chance calculée : {0}. {1}
+t717	Sous 15 %, elle est ignorée : pas d'étourdissement.
+t718	Tu risques l'étourdissement. Sous {0} dégâts reçus, il devient impossible.
+t719	Ton <b>seuil d'altération</b> vaut la moitié de ta vie. Il décide de la facilité à te geler, te choquer ou t'embraser.
+t720	EHP et coup maximal
+t721	Deux questions différentes sur ta survie.
+t722	<b>Effective Hit Pool (EHP)</b> : combien de dégâts bruts un ennemi doit t'envoyer <i>en moyenne</i>. Évasion, blocage et déviation comptent.
+t723	<b>Maximum Hit Taken</b> : le plus gros coup unique que tu encaisses <i>quand tout échoue</i>. Seuls comptent réserves, armure, résistances.
+t724	L'EHP mesure ta résistance à la foule, le coup maximal ta résistance au « one shot ». Un build d'évasion peut avoir 80 000 d'EHP et mourir d'un coup de 3 000.
+t725	Section <i>Damage Taken</i>. « Hits before death » divisé par la chance d'être touché, multiplié par les dégâts bruts, donne « Effective Hit Pool ». Change l'ennemi dans Configuration : tous ces nombres en dépendent. Ne compare que des builds réglés à l'identique.
+t726	Tu meurs d'un coup, en pleine vie, malgré 60 000 d'EHP. Que regarder ?
+t727	Évasion et blocage
+t728	Maximum Hit Taken du type en cause
+t729	L'EHP est une moyenne. Le coup maximal dit si tu survis au pire.
+t730	Réinitialiser
+t731	Revenir aux valeurs de mon build
+t732	Au départ, ton build
+t733	Ton build
+t734	{0} dans PoB : {1}
+t735	, même résultat ici.
+t736	, contre {0} ici : {1} Pour ton build, c'est PoB qui fait foi.
+t737	ton build a un effet particulier que cette démonstration simplifie.
+t738	Vérifie que c'est acquis
+t739	Guide
+t740	Laboratoire
+t741	Bac à sable
+t742	Formules
+t743	Comprends chaque nombre de ton build
+t744	Un guide où chaque formule se manipule, et un laboratoire qui recalcule tes vrais builds avec Path of Building.
+t745	Chaque maillon est un chapitre. Clique pour l'ouvrir.
+t746	<a class="btn primary" href="#/guide/lire">Commencer le guide</a><a class="btn" href="#/labo">Analyser un build</a>
+t747	Faire mal
+t748	Survivre
+t749	Optimiser
+t750	<a href="#/labo/leviers">Classer les leviers de ton build</a>
+t751	<a href="#/labo/objets">Comparer de vrais affixes, rang par rang</a>
+t752	D'où viennent les calculs
+t753	Le laboratoire exécute le code de <b>Path of Building Community pour PoE 2, version 0.28.1</b> (patch 1.0.1), directement dans l'application. Le guide et le bac à sable utilisent des formules réécrites pour être lisibles, puis comparées à PoB. Rien n'est envoyé sur Internet.
+t754	PoB reste un modèle : il ne reproduit pas certains effets du jeu et suppose vraies les cases que tu coches dans les réglages.
+t755	Outil de fan, sans lien avec Grinding Gear Games. Path of Building est distribué sous licence MIT, voir le fichier LICENCES.
+t756	L'Établi PoE 2
+t757	Aller au contenu
+t758	L'Établi
+t759	Principal
+t760	Moteur : {0} %
+t761	Vue d'ensemble
+t762	Curseurs
+t763	Leviers
+t764	Objets et tiers
+t765	Page Calculs
+t766	Compétence et réglages
+t767	Le moteur n'a pas démarré.
+t768	Réessayer
+t769	Quelques secondes, une seule fois par ouverture. Le guide reste utilisable.
+t770	Importe ton build
+t771	Dans Path of Building : onglet <b>Import/Export Build</b>, bouton <b>Generate</b>, puis <b>Copy</b>. Les codes de poe.ninja conviennent aussi.
+t772	Code Path of Building
+t773	Colle le code ici
+t774	Build importé
+t775	Import en cours…
+t776	Importer
+t777	Ouvrir un fichier .xml
+t778	Reprendre « {0} »
+t779	Ou pars d'un build d'étude
+t780	Niveau 90, objets de rang 3 environ. Ils sont faits pour apprendre, pas pour copier : chacun a des défauts à trouver.
+t781	<b>{0}</b><span>{1}</span><small>À observer : {2}</small>
+t782	Calcul en cours…
+t783	Résistance feu
+t784	Résistance froid
+t785	Résistance foudre
+t786	Résistance chaos
+t787	Coup maximal physique
+t788	Coup maximal feu
+t789	Coup maximal froid
+t790	Coup maximal foudre
+t791	Coup maximal chaos
+t792	Coup moyen
+t793	Multiplicateur critique
+t794	DPS de saignement
+t795	DPS de poison
+t796	DPS d'embrasement
+t797	DPS sur la durée
+t798	Un vrai build, calculé par Path of Building. Modifie-le et regarde ce qui bouge.
+t799	Revenir à « {0} »
+t800	{0}{1}, niveau {2}
+t801	Coup maximal le plus faible ({0})
+t802	Changer de build
+t803	Essai en cours : 
+t804	 modificateur
+t805	 du laboratoire. 
+t806	Tout retirer
+t807	dégâts sur la durée de la compétence
+t808	sol caustique
+t809	sol brûlant
+t810	décomposition
+t811	achèvement (culling)
+t812	bonus de réservation
+t813	Du coup au {0}
+t814	total par utilisation
+t815	DPS affiché en haut
+t816	Compétence affichée
+t817	 ({0} soutien{1})
+t818	 (désactivé)
+t819	Partie du coup
+t820	Mode
+t821	DPS de chaque compétence
+t822	Clique une compétence pour l'afficher partout dans le laboratoire. Ces DPS ne s'additionnent que si tu peux vraiment tout utiliser en même temps.
+t823	Calcul de chaque compétence…
+t824	Aucune compétence de ce build n'inflige de dégâts dans PoB.
+t825	affichée
+t826	par utilisation
+t827	par sbire
+t828	{0} autre{1} sans dégâts (auras, déplacements, malédictions…).
+t829	Code copié
+t830	Copie refusée par le navigateur
+t831	Copier le code PoB
+t832	Décomposition du calcul…
+t833	Ce sont tes sbires qui frappent. PoB calcule 
+t834	{0} DPS par sbire
+t835	, soit {0} par coup à {1} coups par seconde
+t836	. Multiplie par leur nombre pour le total. Tes propres « dégâts augmentés » ne les aident pas : cherche les bonus de sbire et le niveau de gemme. 
+t837	Voir leur calcul
+t838	Cette compétence n'inflige pas de coup : elle ne fait que des dégâts sur la durée, <b>{0} DPS</b>. Ni critique ni précision ne comptent. <a href="#/labo/calculs">Voir le calcul</a>
+t839	Cette compétence n'inflige aucun dégât. Choisis-en une autre dans la liste « Compétence affichée », en haut.
+t840	base finale
+t841	après conversion
+t842	Maximum augmenté, dégâts chanceux, dégâts doublés, frappes renforcées
+t843	défenses ennemies
+t844	D'où vient ton DPS avec {0}{1}
+t845	Clique un maillon pour ouvrir le chapitre qui l'explique.
+t846	Type
+t847	Base finale
+t848	Augmentés
+t849	Plus
+t850	Cible
+t851	Part
+t852	Tu rates {0} de tes attaques. La précision est probablement ton achat le plus rentable.
+t853	{0} points de pénétration {1} ne servent à rien : la cible n'a que {2} de résistance.
+t854	La cible encaisse {0} de tes dégâts de {1}. Cherche pénétration, exposition ou malédiction.
+t855	{0} de dégâts augmentés : 20 % de plus n'apportent que {1}. Vise plutôt des « plus », du gain, du critique ou de la vitesse.
+t856	Ton bonus critique est de {0}, mais tu ne fais que {1} de critiques. La chance de critique rapportera davantage.
+t857	au feu
+t858	au froid
+t859	à la foudre
+t860	Resist
+t861	Résistance {0} à {1}, sous le plafond de 75 %.
+t862	{0} points de résistance {1} en surplus : un affixe à réinvestir.
+t863	Résistance au chaos à {0}.
+t864	Point faible : le {0}. Un coup de {1} te tue, contre {2} pour ton type le mieux couvert.
+t865	Tu dépenses {0} mana par seconde et n'en récupères que {1}. Le DPS affiché suppose que tu tiens la cadence.
+t866	Str
+t867	Dex
+t868	Int
+t869	Req
+t870	Il te manque {0} en {1} pour équiper tout ton matériel.
+t871	Ce qui saute aux yeux
+t872	À savoir
+t873	À améliorer
+t874	À corriger
+t875	Comprendre
+t876	<b>Rien</b><span>Aucun défaut évident. Passe aux leviers.</span>
+t877	<a class="ref" href="#/labo/leviers">Classer mes leviers</a>
+t878	Famille
+t879	Tout remettre à zéro
+t880	Chaque curseur ajoute un vrai modificateur à ton build, comme si tu équipais la statistique. PoB recalcule tout.
+t881	Modificateurs libres
+t882	En anglais, comme sur les objets ou dans PoB. Un par ligne.
+t883	30% increased Fire Damage\nGain 15% of Physical Damage as Extra Cold Damage
+t884	PoB ne reconnaît pas : {0}. Ces lignes sont ignorées.
+t885	Effet sur ton build
+t886	Avant
+t887	Après
+t888	Modificateurs appliqués
+t889	Qu'est-ce qui rapporte le plus ?
+t890	Trier selon
+t891	Coup maximal le plus faible
+t892	Chaque ligne est ajoutée seule à ton build, puis recalculée par PoB. Les quantités testées sont indiquées : compare-les à ce que tu peux réellement obtenir. Pour un affixe contre un affixe, utilise <a href="#/labo/objets">Objets et tiers</a>.
+t893	Test 
+t894	 sur 
+t895	, [[undefined|pourquoi]]
+t896	Essayer
+t897	{0} statistiques sans aucun effet sur ce critère
+t898	Causes habituelles : type de dégâts que tu n'infliges pas, plafond déjà atteint, ou condition absente (par exemple aucun saignement à amplifier).
+t899	Arme
+t900	Main gauche
+t901	Casque
+t902	Torse
+t903	Gants
+t904	Bottes
+t905	Amulette
+t906	Anneau 1
+t907	Anneau 2
+t908	Ceinture
+t909	Ce build n'a pas d'objet équipé. Colles-en un dans PoB puis réimporte.
+t910	{0} DPS d'arme, {1} attaques/s, {2} % critique
+t911	% blocage
+t912	Remplacer cette ligne
+t913	<span>{0} % dégâts</span><span>{1} % EHP</span>
+t914	Les pourcentages indiquent ce que tu perdrais sans la ligne. Clique une ligne pour chercher par quoi la <b>remplacer</b>.
+t915	Coller un autre objet
+t916	Texte de l'objet
+t917	Équiper cet objet
+t918	Annuler
+t919	Copie un objet en jeu avec Ctrl+C (client en anglais), puis colle-le ici.
+t920	Par quoi remplacer « {0} » ?
+t921	Quel affixe ajouter ?
+t922	Rang
+t923	Dégâts
+t924	Filtrer (anglais)
+t925	Filtrer les affixes
+t926	Position du tirage dans le rang
+t927	Niveau d'objet
+t928	Affixes réels qui peuvent apparaître sur « {0} », avec leurs vraies fourchettes. T1 est le meilleur rang permis par le niveau d'objet.{1}
+t929	 Un objet rare porte trois préfixes et trois suffixes au plus : si le tien est plein, choisis une ligne à remplacer.
+t930	Test {0} sur {1}…
+t931	Lecture des affixes…
+t932	Préfixe
+t933	Suffixe
+t934	 », niveau 
+t935	 rang
+t936	. Fourchette : 
+t937	. Déjà sur l'objet : comparé à ta ligne actuelle
+t938	non calculé
+t939	Remplacer
+t940	Ajouter
+t941	Construction de la page…
+t942	Chercher une ligne
+t943	Masquer les lignes neutres
+t944	Libellés en français
+t945	Afficher le sbire
+t946	Les mêmes lignes et les mêmes valeurs que l'onglet Calcs de PoB. Clique une valeur pour lire son explication et le détail du calcul.
+t947	chapitre
+t948	Détail
+t949	Clique une valeur du tableau. Tu verras ici ce qu'elle signifie, sa formule, puis chaque étape et chaque source, avec tes nombres.
+t950	Commence par <b>Skill DPS</b>, et remonte.
+t951	Dans PoB : {0}
+t952	[[undefined|Ouvrir le chapitre]]
+t953	Lecture du détail…
+t954	PoB n'a pas de détail pour cette case. Essaie la colonne d'un type précis, ou les lignes au-dessus.
+t955	Calcul pas à pas
+t956	Sources
+t957	Pénalité de résistances
+t958	Type de cible
+t959	Niveau de la cible
+t960	Distance de la cible (10 = 1 m)
+t961	Résistance feu de la cible
+t962	Résistance froid de la cible
+t963	Résistance foudre de la cible
+t964	Résistance chaos de la cible
+t965	Dégâts physiques reçus par coup
+t966	Dégâts de feu reçus par coup
+t967	Dégâts de froid reçus par coup
+t968	Dégâts de foudre reçus par coup
+t969	Dégâts de chaos reçus par coup
+t970	Type d'attaque de l'ennemi
+t971	Temps d'attaque de l'ennemi (ms)
+t972	Chance de critique de l'ennemi
+t973	Bonus critique de l'ennemi
+t974	Charges de puissance
+t975	Charges de frénésie
+t976	Charges d'endurance
+t977	Assaut (Onslaught)
+t978	Afflux arcanique (Arcane Surge)
+t979	Cible choquée
+t980	Cible givrée
+t981	Cible gelée
+t982	Cible embrasée
+t983	Cible qui saigne
+t984	Cible empoisonnée
+t985	Armure de la cible brisée
+t986	Cible aveuglée
+t987	Cible en mouvement
+t988	Vie basse
+t989	Vie pleine
+t990	En sprint
+t991	EHP : malchance simulée
+t992	Altérations calculées sur
+t993	Général
+t994	Options de compétence
+t995	En combat
+t996	État de la cible
+t997	Statistiques de la cible
+t998	Compétence calculée
+t999	Groupe de gemmes
+t1000	Compétence du groupe
+t1001	Partie de la compétence
+t1002	Gemmes
+t1003	Désactive un soutien pour mesurer ce qu'il apporte vraiment.
+t1004	Qualité
+t1005	Personnage
+t1006	{0} passifs majeurs et clés, {1} points
+t1007	Hypothèses de calcul
+t1008	Ce sont celles de l'onglet Configuration de PoB. Un DPS ne vaut que par elles.
+t1009	Chercher un réglage
+t1010	Tout afficher
+t1011	Lecture des réglages…
+t1012	Dégâts ajoutés
+t1013	Multiplicateur de la gemme (attaque)
+t1014	Dégâts gagnés en supplément
+t1015	Multiplicateurs
+t1016	Dégâts augmentés, tous types
+t1017	Augmentés du type principal
+t1018	Critique
+t1019	Cadence
+t1020	Coups par seconde de base
+t1021	Contre la cible
+t1022	Précision (attaque)
+t1023	Réduction de résistance
+t1024	Pénétration élémentaire
+t1025	Dégâts subis augmentés (choc…)
+t1026	Chance de faire saigner
+t1027	Chance d'empoisonner
+t1028	Réserves
+t1029	Appliquée aux éléments
+t1030	Éviter
+t1031	Évasion gagnée en déviation
+t1032	Foudre
+t1033	Chaos
+t1034	« Moins » de dégâts subis
+t1035	+20 % de dégâts augmentés
+t1036	+50 % de chance de critique
+t1037	+10 % de vitesse
+t1038	+10 dégâts ajoutés
+t1039	+10 % gagnés en supplément
+t1040	+10 % de pénétration
+t1041	+300 de précision
+t1042	+200 de vie
+t1043	+300 de bouclier
+t1044	+10 % en déviation
+t1045	+5 % de blocage
+t1046	+10 % résistance chaos
+t1047	+20 % armure aux éléments
+t1048	+1 % résistances maximales
+t1049	Aucun build ici : des valeurs libres, chaque étape du calcul visible. Idéal pour vérifier une intuition.
+t1050	Partie
+t1051	Monstre
+t1052	Boss
+t1053	Figer comme référence
+t1054	Revenir à la référence
+t1055	Attaque
+t1056	Sort
+t1057	Type de base
+t1058	Converti en
+t1059	Gagné en
+t1060	<span>DPS total</span><b>{0}</b>{1}
+t1061	augmentés × plus
+t1062	Étape par étape
+t1063	Coup
+t1064	Défense
+t1065	Reçu
+t1066	Coup normal, coup critique
+t1067	Précision à {0} m
+t1068	{0}, soit {1}
+t1069	Critique affiché, confirmé
+t1070	Embrasement ({0} de chance)
+t1071	Ton prochain meilleur ajout
+t1072	Une question sur un maillon ? [[dps|Le DPS d'un coup d'œil]].
+t1073	<span>EHP</span><b>{0}</b>{1}
+t1074	dégâts bruts
+t1075	Coup maximal par type
+t1076	Le coup type de la cible
+t1077	Envoyé
+t1078	Évasion, déviation
+t1079	Survie sans récupération
+t1080	Ton prochain meilleur ajout (EHP)
+t1081	tous types réunis
+t1082	en {0}
+t1083	les dégâts de {0}, {1}. La « résistance effective » compte aussi l'armure de la cible.
+t1084	les dégâts de {0}, {1}. Tes ajouts sont déjà dans la base, et tous tes « plus » sont réunis dans le premier.
+t1085	{0} est un sort : sa base vient de la gemme ({1} à {2}), pas de l'arme. La démonstration garde ses valeurs d'exemple.
+t1086	ton arme et {0}, tous types réunis, avant conversion.
+t1087	Base moyenne
+t1088	la base finale en {0} de {1}, ton type principal.
+t1089	la cadence de {0}.
+t1090	 Le temps de base est déduit de ta cadence réelle : il inclut les règles propres à la compétence (rechargement, vitesse de la gemme, vitesse d'action).
+t1091	{0}. La base contient les ajouts et les « plus » de chance de critique.
+t1092	Chance effective
+t1093	{0} est un sort : la précision ne compte pas. La démonstration garde ses valeurs d'exemple.
+t1094	ta précision avec {0}, la distance et l'ennemi de tes réglages.
+t1095	{0} ne fait que du physique : aucune résistance à percer. C'est l'armure qui compte. La démonstration garde ses valeurs d'exemple.
+t1096	la part en {0} de {1} contre l'ennemi de tes réglages.
+t1097	{0} n'inflige pas de physique : l'armure de la cible ne le freine pas. La démonstration garde ses valeurs d'exemple.
+t1098	la part physique d'un coup non critique de {0}.
+t1099	la part physique de {0}. Pour ce type, la « résistance » est la réduction d'armure.
+t1100	la part en {0} de {1}.
+t1101	Bleed
+t1102	Ignite
+t1103	{0} n'inflige ni saignement, ni poison, ni embrasement. La démonstration garde ses valeurs d'exemple.
+t1104	le {0} de {1}.
+t1105	 La résistance négative traduit un saignement aggravé ou une cible fragilisée.
+t1106	{0} n'inflige pas de feu. La démonstration garde ses valeurs d'exemple.
+t1107	la part de feu de {0}, avant les défenses de la cible.
+t1108	Chance d'embraser
+t1109	une règle de ta compétence ou d'un de ses soutiens lui interdit d'embraser.
+t1110	{0} n'inflige pas de foudre. La démonstration garde ses valeurs d'exemple.
+t1111	la part de foudre d'un coup non critique de {0}, après défenses.
+t1112	une règle de ta compétence ou d'un de ses soutiens lui interdit de choquer.
+t1113	ton niveau et tes attributs.
+t1114	ton personnage.
+t1115	Chaos Inoculation fixe ta vie à 1.
+t1116	ta vie, ton mana non réservé et ta part prise sur le mana.
+t1117	ta résistance la plus basse, {0} {1}, face à l'ennemi de tes réglages.
+t1118	ton armure face au coup physique de l'ennemi de tes réglages.
+t1119	 Ton build amplifie son effet : {0} d'armure agissent comme {1}.
+t1120	Réduction physique
+t1121	{0}, face à l'ennemi de tes réglages.
+t1122	ton build n'applique pas son armure aux éléments, d'où les 0 %. Monte le curseur pour voir ce que ça changerait.
+t1123	ton évasion face à l'ennemi de tes réglages.
+t1124	ton évasion et ton indice de déviation.
+t1125	ton build n'a pas de déviation, d'où les 0 %.
+t1126	Chance de déviation
+t1127	ton bouclier et tes ajouts.
+t1128	ton build ne bloque pas, d'où les 0 %.
+t1129	le physique d'un coup non critique de {0}.
+t1130	{0} ne vole pas de vie, d'où les 0 %. Monte le curseur pour voir ce que rapporterait un peu de vol.
+t1131	ton seuil, calculé sur ta vie d'avant Chaos Inoculation.
+t1132	ton seuil.
+t1133	 Les dégâts reçus restent un exemple.
+t1134	Dégâts augmentés
+t1135	Damage
+t1136	« Plus » de dégâts
+t1137	Dégâts physiques augmentés
+t1138	Physical Damage
+t1139	Dégâts élémentaires augmentés
+t1140	Elemental Damage
+t1141	Dégâts de chaos augmentés
+t1142	Chaos Damage
+t1143	Dégâts physiques ajoutés aux attaques
+t1144	Adds {0} to {1} Physical Damage to Attacks
+t1145	Dégâts de feu ajoutés aux sorts
+t1146	Adds {0} to {1} Fire Damage to Spells
+t1147	Niveau de toutes les compétences
+t1148	{0} to Level of all Skills
+t1149	Dégâts gagnés en dégâts de feu supplémentaires
+t1150	Gain {0}% of Damage as Extra Fire Damage
+t1151	Dégâts gagnés en dégâts de chaos supplémentaires
+t1152	Gain {0}% of Damage as Extra Chaos Damage
+t1153	Physique converti en feu
+t1154	{0}% of Physical Damage Converted to Fire Damage
+t1155	Chance de critique augmentée
+t1156	Critical Hit Chance
+t1157	Bonus de dégâts critiques (ajout)
+t1158	{0}% to Critical Damage Bonus
+t1159	Bonus de dégâts critiques augmenté
+t1160	Critical Damage Bonus
+t1161	Vitesse
+t1162	Vitesse d'attaque et d'incantation augmentée
+t1163	{0}% reduced Attack and Cast Speed
+t1164	{0}% increased Attack and Cast Speed
+t1165	Toucher
+t1166	Précision (ajout)
+t1167	{0} to Accuracy Rating
+t1168	Damage Penetrates {0}% Elemental Resistances
+t1169	{0}% chance to Poison on Hit
+t1170	{0}% chance to inflict Bleeding on Hit
+t1171	Magnitude des altérations augmentée
+t1172	Magnitude of Ailments you inflict
+t1173	Dégâts sur la durée augmentés
+t1174	Damage over Time
+t1175	Vie maximale (ajout)
+t1176	{0} to maximum Life
+t1177	Vie maximale augmentée
+t1178	maximum Life
+t1179	Bouclier d'énergie maximal (ajout)
+t1180	{0} to maximum Energy Shield
+t1181	Bouclier d'énergie augmenté
+t1182	maximum Energy Shield
+t1183	Mana maximal (ajout)
+t1184	{0} to maximum Mana
+t1185	Dégâts pris sur le mana avant la vie
+t1186	{0}% of Damage is taken from Mana before Life
+t1187	Armure (ajout)
+t1188	{0} to Armour
+t1189	Armure augmentée
+t1190	Armure appliquée aux dégâts élémentaires
+t1191	{0}% of Armour also applies to Elemental Damage
+t1192	{0}% additional Physical Damage Reduction
+t1193	Évasion (ajout)
+t1194	{0} to Evasion Rating
+t1195	Évasion augmentée
+t1196	Evasion Rating
+t1197	Déviation gagnée depuis l'évasion
+t1198	Gain Deflection Rating equal to {0}% of Evasion Rating
+t1199	Chance de bloquer (ajout)
+t1200	{0}% to Block chance
+t1201	Toutes les résistances élémentaires
+t1202	{0}% to all Elemental Resistances
+t1203	{0}% to Chaos Resistance
+t1204	Résistances élémentaires maximales
+t1205	{0}% to all maximum Elemental Resistances
+t1206	Dégâts subis
+t1207	{0}% less Damage taken
+t1208	Attributs
+t1209	{0} to Strength
+t1210	{0} to Dexterity
+t1211	{0} to Intelligence
+t1212	Archère foudre
+t1213	Ranger, Deadeye. Lightning Arrow
+t1214	Attaque à distance, évasion.
+t1215	Conversion, précision à distance, pénétration gaspillée
+t1216	Mage de foudre
+t1217	Sorceress, Stormweaver. Spark
+t1218	Sort rapide, bouclier d'énergie.
+t1219	Niveau de gemme, vitesse, grand écart min-max
+t1220	Guerrier au marteau
+t1221	Warrior, Titan. Boneshatter
+t1222	Gros coups physiques, armure.
+t1223	Armure, saignement, puissance de l'arme
+t1224	Moine de glace
+t1225	Monk, Invoker. Ice Strike
+t1226	Mêlée rapide, évasion et bouclier.
+t1227	Vitesse, défenses hybrides
+t1228	Liche du chaos
+t1229	Witch, Lich. Essence Drain
+t1230	Sort de chaos, bouclier.
+t1231	Dégâts de chaos, poison, produit des « plus »
+t1232	Lancière sanglante
+t1233	Huntress, Amazon. Rake
+t1234	Saignement, évasion et blocage.
+t1235	Altérations, dégâts par utilisation
+t1236	Arbalétrier
+t1237	Mercenary, Gemling Legionnaire. Explosive Shot
+t1238	Projectiles explosifs, armure et évasion.
+t1239	Rechargement, armure appliquée aux éléments
+t1240	Physique
+t1241	, valeur exacte
+t1242	 strong
+t1243	{0} selon {1}
+t1244	Dégâts par utilisation
+t1245	Colle un code Path of Building avant d'importer.
+t1246	C'est un lien, pas un code. Ouvre-le, copie le code d'export (il commence souvent par « eN »), puis colle-le ici.
+t1247	Ce texte n'est pas un code Path of Building valide. Copie-le en entier depuis PoB : Import/Export Build, puis Generate, puis Copy.
+t1248	Code incomplet ou abîmé. Recopie-le en entier depuis PoB.
+t1249	Ce build vient de Path of Exile 1. Cet outil ne calcule que Path of Exile 2.
+t1250	Ce fichier ne contient pas de build Path of Building pour PoE 2.
+t1251	Fichier introuvable : {0}. Vérifie que le dossier de l'application est complet.
+t1252	Lecture des données de jeu
+t1253	Décompression
+t1254	Le moteur ne démarre pas.
+t1255	Prêt

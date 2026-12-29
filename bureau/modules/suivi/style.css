@@ -1,0 +1,78 @@
+:root{--bg:#10161c;--panel:#18212a;--line:#2b3843;--txt:#e6edf2;--dim:#93a4b1;--ice:#7fd4f5;--ok:#7cc79a;--warn:#f0bd6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:16px}
+button,select,input[type=text]{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:var(--ice)}
+button.main{background:var(--ice);border-color:var(--ice);color:#06222e;font-weight:600}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar .sp{flex:1}
+h1{font-size:22px;margin:0;font-weight:600}h2{font-size:15px;margin:20px 0 6px;font-weight:600}
+.zone{margin:16px 0 4px}.zone .sub{color:var(--dim)}
+.low{color:var(--warn)}
+ul{list-style:none;margin:0;padding:0}
+li label{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}
+li input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--ice);flex:none}
+li .t{flex:1;min-width:0}li small{color:var(--dim);display:block}
+li.done .t b{color:var(--dim);font-weight:400;text-decoration:line-through}
+b{font-weight:600}
+.tag{font-size:12.5px;color:var(--ok);white-space:nowrap}.tag.p{color:var(--warn)}
+.x{border:0;background:none;padding:0 6px;color:var(--dim)}
+.empty{color:var(--dim);padding:6px 4px}
+details{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+summary{cursor:pointer}.zones{color:var(--dim);font-size:13.5px;margin:6px 0 8px}.zones .v{color:var(--ok)}.zones .c{color:var(--ice);font-weight:600}
+.msg{background:var(--panel);border-radius:6px;padding:12px 14px;margin:14px 0}
+form{display:flex;gap:8px;margin-top:8px}form input{flex:1;min-width:0}
+.tag.l{color:var(--ice)}
+.pip #app{padding:8px 10px}.pip .noPip,.pip details,.pip form{display:none}
+.pip{font-size:14px}.pip h1{font-size:17px}.pip .zone{margin:0 0 4px}.pip h2{margin:10px 0 2px}.pip li label{padding:4px 2px}
+
+[hidden]{display:none!important}
+.hint{color:var(--dim);font-size:13.5px;margin:8px 0}
+#settings{background:var(--panel);border-radius:8px;padding:2px 16px 14px;margin:12px 0}
+#settings button{background:var(--bg)}
+.set{display:flex;align-items:center;gap:12px;padding:6px 0}.set>span{flex:0 0 150px}.set input[type=range]{flex:1;min-width:0;accent-color:var(--ice)}
+.set output{width:48px;text-align:right}.set code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
+.chk{display:flex;gap:10px;padding:5px 0;cursor:pointer}.chk input{width:17px;height:17px;accent-color:var(--ice)}
+.key{min-width:170px}.key.rec{border-color:var(--ice);color:var(--ice)}
+#keyMsg:empty,#ovMsg:empty{display:none}
+#handle{display:none}
+/* overlay */
+html.ov,html.ov body{background:transparent;height:100%;overflow:hidden}
+html.ov #app{max-width:none;max-height:calc(100vh / var(--zoom,1));padding:8px 12px 10px;border-radius:8px;background:rgb(12 17 22/var(--op,.75));overflow:hidden;display:flex;flex-direction:column;border:1px solid transparent;zoom:var(--zoom,1)}
+html.ov #view{overflow:hidden;min-height:0;text-shadow:0 1px 2px #000}
+html.ov .sub,html.ov li small{color:#b4c2cd}
+html.ov li label{cursor:default;border-bottom-color:rgb(255 255 255/.09)}
+html.ov.edit #app{height:calc(100vh / var(--zoom,1));border:1px dashed var(--ice);background:rgb(12 17 22/.92)}
+html.ov.edit #view{overflow:auto}html.ov.edit li label{cursor:pointer}
+html.ov.edit #handle{display:flex;gap:10px;align-items:center;-webkit-app-region:drag;cursor:move;color:var(--ice);font-size:12.5px;padding-bottom:6px;flex:none}
+html.ov.edit #handle span{flex:1}html.ov.edit #handle button{-webkit-app-region:no-drag;padding:4px 10px}
+:root{color-scheme:dark}
+#grip{display:none;position:fixed;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--ice) 50%)}
+html.ov.edit #grip{display:block}
+.num{flex:none;min-width:24px;height:19px;border-radius:4px;background:var(--ice);color:#06222e;font-weight:700;font-size:13px;line-height:19px;text-align:center;text-shadow:none}
+li.done .num{background:#46545f;color:#c4d0d9}
+.hint+#keyMsg{margin-top:0}
+#more{flex:none;color:var(--warn);font-size:12.5px;padding-top:5px;text-shadow:0 1px 2px #000}
+.nb{border:0;background:none;padding:0 6px;color:var(--dim);font-size:13px;flex:none}.nb:hover{color:var(--ice)}.nb.on{color:var(--warn)}
+textarea.note{display:block;width:100%;font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;margin:6px 0 10px;resize:vertical}
+.nt{color:var(--warn);font-size:13.5px;margin:4px 4px 8px 31px;white-space:pre-wrap;overflow-wrap:anywhere}
+.zn select{max-width:100%}.nl{display:flex;align-items:flex-start;padding:7px 4px;border-bottom:1px solid var(--line)}.nl>div{flex:1;min-width:0}.nl .nt{margin:2px 0 0}
+/* objectif principal */
+h2.main{color:var(--ice)}.any{margin:0 0 2px;color:var(--dim);font-size:13px}html.ov .any{color:#b4c2cd}
+li.go>div{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:flex-start}.pip li.go>div{padding:4px 2px}html.ov li.go>div{border-bottom-color:rgb(255 255 255/.09)}
+.arrow{flex:none;min-width:17px;text-align:center;color:var(--ice);font-weight:700}.pip .arrow{min-width:24px}
+li.go .tag{color:var(--dim)}ul.wait .t b{color:var(--dim);font-weight:400}
+/* overlay compact : une ligne par objectif, le detail a la suite et tronque au besoin */
+html.ov #app{padding:6px 10px 7px}
+html.ov body{font-size:13px;line-height:1.3}
+html.ov .zone{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;margin:0}html.ov h1{font-size:15px}html.ov .sub{font-size:12px}html.ov .low{font-size:12px;width:100%}
+html.ov h2{margin:5px 0 0;font-size:12px;color:#b4c2cd}html.ov h2.main{color:var(--ice)}
+html.ov li label,html.ov li.go>div{padding:1px 0;gap:7px;border:0}
+html.ov li .t{display:flex;gap:7px;align-items:baseline}html.ov li .t b{flex:0 1 auto}
+html.ov li small{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+html.ov .num{height:16px;line-height:16px;font-size:11.5px;min-width:22px}html.ov .arrow{min-width:22px}
+html.ov li input{width:14px;height:14px;margin:1px 4px 0}html.ov .tag{font-size:11.5px}
+html.ov #more{font-size:12px;padding-top:2px}
+html.ov .next li{padding:1px 0}html.ov .next .t b{font-weight:400}
+html.ov .any{margin:0;font-size:12px}html.ov .next+.any{margin-top:4px}

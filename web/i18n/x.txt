@@ -1,0 +1,209 @@
+1§Minimum damage added by gear, tree and supports. It joins the base before the gem multiplier.
+2§Maximum damage added by gear, tree and supports.
+3§All {increased} modifiers that apply to this type. The "All" column counts for every type, the others add to it.§Somme des augmentations§Toutes les « {increased} » qui s'appliquent à ce type. La colonne « Tous » vaut pour tous les types, les autres s'y ajoutent.§1 + "All" column + type column§1 + colonne « Tous » + colonne du type
+4§All {more} modifiers multiplied together.§Produit des « davantage »§Tous les « {more} » multipliés entre eux.
+5§What the target lets through: {res} or {armour}, {pen}, {increased} damage taken. 1 = nothing lost.§§Ce que la cible laisse passer : {res} ou {armour}, {pen}, « {increased} » des dégâts subis. 1 = rien n'est perdu.§(1 − effective {res}) × (1 + Σ taken) × Π taken
+6§Range of a non-critical hit, after every step, against the configured target.§§§final base × {increased} × {more} × target multiplier§base finale × {increased} × {more} × multiplicateur contre la cible
+7§Range of a non-critical hit, after every step, against the configured target.§§§final base × {increased} × {more} × target multiplier§base finale × {increased} × {more} × multiplicateur contre la cible
+8§Average of a hit that lands, {crits} included.§§Moyenne d'un coup qui touche, {crits} comprises.§normal hit × (1 − chance) + critical hit × chance
+9§Average of a hit that lands, {crits} included.§§Moyenne d'un coup qui touche, {crits} comprises.§normal hit × (1 − chance) + critical hit × chance
+10§Average hit, misses included.§§§average hit × {hitc}§coup moyen × {hitc}
+11§{Acc} against {eva}, at the configured distance.§Chances de toucher§§1.25 × A / (A + 0.3 × E)
+12§Average damage multiplied by your rate. {Ailments} are not in it.§§§average damage × hits per second × multiplier
+13§Bonus specific to {dot}.
+14§Damage per second of the area or effect, by type.
+15§Total {dot} of the skill. No {crits}, no {pen}.§§Total des {dot} de la compétence. Sans {crits} ni {pen}.
+16§{Increased} modifiers that count for this skill's {dot}.§Somme des augmentations§« {Increased} » qui valent pour les {dot} de cette compétence.
+17§{More} modifiers that count for {dot}.§Produit des « davantage »§« {More} » qui valent pour les {dot}.
+18§Sum of {increased} speed.§Augmentation de la vitesse d'attaque§Somme des « {increased} » de vitesse.
+19§Product of {more} speed.§Davantage de vitesse d'attaque§Produit des « {more} » de vitesse.
+20§Weapon and gem speed, multiplied by your bonuses.§§§base × round((1 + Σ) × Π, 2)
+21§Final rate used for DPS.
+22§Duration of one attack: 1 / rate.
+23§Sum of {increased} speed.§Augmentation de la vitesse d'incantation§Somme des « {increased} » de vitesse.
+24§Product of {more} modifiers.§Davantage de vitesse d'incantation§Produit des « {more} ».
+25§Final rate.
+26§1 / rate.
+27§Real frequency of hits, when it differs from your rate.
+28§Bolts per second, reload excluded.
+29§Time to empty the magazine.
+30§Reload duration. {Aspd} speeds it up too.
+31§Reload time, taking instant reloads into account.
+32§Sum of reload speed bonuses.§Augmentation de la vitesse de rechargement
+33§Product of {more} modifiers.§Davantage de vitesse de rechargement§Produit des « {more} ».
+34§Time for a complete channel.
+35§Maximum rate allowed by cooldowns.
+36§Real rate of the triggered skill.
+37§Energy to build up in order to trigger.
+38§Fill rate.
+39§Frequency of the action that triggers.
+40§Sum of {increased} {critc}.§Augmentation des chances de touche critique§Somme des « {increased} » {du:critc}.
+41§Effective chance, including the {acc} check for an attack.§Chances de touche critique§§base × (1 + Σ) × Π × {hitc}§base × (1 + Σ) × Π × {hitc}
+42§What a {crit} deals compared to a normal hit. ×2 with no investment.§Multiplicateur de touche critique§Ce qu'une {crit} inflige par rapport à un coup normal. ×2 sans investissement.§1 + {critb}§1 + {critb}
+43§Average gain brought by {crits} over all your hits.§Effet moyen des touches critiques§Gain moyen apporté par les {crits} sur tous tes coups.§1 − chance + chance × multiplier
+44§Second {crit} roll. Two successes stack their bonus.§§Second tirage de {crit}. Deux réussites cumulent leur bonus.
+45§Final level, "+X to level" bonuses included. It sets the base of spells and the multiplier of attacks.
+46§Final quality.
+47§Cost per use.
+48§Cost multiplied by your rate. Compare it to your recovery.
+49§Cost per use.
+50§Spirit reserved.
+51§Rage per use.
+52§Final cooldown. It can cap your rate.
+53§Number of uses that can be stored.
+54§Final duration of the main effect.
+55§Factor applied to durations.
+56§Duration of the skill's second effect.
+57§Share of the time the effect is active.
+58§Number of projectiles. PoB does not multiply DPS by this number.
+59§Targets gone through.§Transpercements
+60§Number of forks.§Scindements§Nombre de scindements.
+61§Maximum number of chains.
+62§Speed factor.
+63§Area factor. Radius follows the square root.§Modificateur de zone d'effet
+64§Final radius. +44% area gives +20% radius.§§§base radius × √(area modifier)
+65§Radius of the second effect.
+66§{Curses} at once on a target.
+67§Power factor of your {curses}.
+68§Power factor of marks.
+69§Extra hits per use, specific to the skill.
+70§Damage of a full burst.
+71§Strike distance.
+72§Enemies hit by a strike.
+73§Above 100%, several aftershocks.
+74§{Armour} removed from the target on each hit.
+75§Magazine size.
+76§Magazine, counting free shots.
+77§Power factor.
+78§Number of copies counted.
+79§Totems at once.
+80§{Minions} at once.§Limite de créatures§{Minions} simultanées.
+81§Raw rating, before the distance penalty.§Score de précision
+82§Chance to reach the target at the configured distance.§Chances de toucher§§1.25 × A / (A + 0.3 × E)
+83§{Ailments} you keep up, relative to the useful number. Above 1, only the best ones count.§§§to hit × chance × duration × rate / maximum
+84§Power factor of the {ailment}.§Amplitude
+85§Reference of the target. It depends on its level and rank.
+86§2 {life} per point.
+87§6 {acc} per point.
+88§2 mana per point.
+89§Factor applied to requirements.
+90§Factor applied to requirements.
+91§Factor applied to requirements.
+92§Fixed amounts from items.
+93§Share of {increased} that comes from passives.§Augmentation issue de l'arbre§Part des « {increased} » qui vient des passifs.
+94§Level, attributes and additions together.
+95§All {increased} modifiers added up.§Somme des augmentations§Toutes les « {increased} » additionnées.
+96§All {more} modifiers multiplied.§Produit des « davantage »§Tous les « {more} » multipliés.
+97§Value written on the pieces, local modifiers and quality included.
+98§Additions that do not come from armour pieces: rings, amulet, tree.§§Ajouts qui ne viennent pas des pièces d'équipement défensif : anneaux, amulette, arbre.
+99§Final value.§§§base × (1 + Σ {increased}) × Π {more}§base × (1 + Σ {increased}) × Π {more}
+100§Share locked by your persistent skills.
+101§What you have left.
+102§Maximum you can actually reach.
+103§Net gain per second, {leech} excluded.§§Gain net par seconde, hors {leech}.
+104§12.5% of maximum per second, multiplied by your bonuses.§§§maximum × 12.5% × (1 + Σ) × Π
+105§4 s without damage, shortened by delay bonuses.
+106§Share of damage taken returned afterwards.§Recouvrement
+107§A rule sets this value directly.
+108§Reduction against the configured enemy's physical hit. It changes with hit size.§Réduction des dégâts physiques§Réduction contre le coup {phys} de l'ennemi configuré. Elle change avec la taille du coup.§A / (A + 10 × hit) + additional reduction
+109§Bonus to {armour} at the time of the hit.
+110§Against the configured enemy's {acc}.§Chances d'éviter§§95% × E / (E + 4 × A)
+111§Chance against melee attacks.§§Chances contre les attaques de mêlée.
+112§Chance against projectiles.§§Chances contre les projectiles.
+113§Chance against spells.§§Chances contre les sorts.
+114§Chance against projectile spells.§§Chances contre les sorts à projectile.
+115§Power of blind on the target.
+116§In brackets, the excess above the cap.§Chances de bloquer
+117§Share taken from a blocked hit. 0%: everything is cancelled.
+118§Dodging attacks.§Chances d'esquiver
+119§Dodging spells.§Chances d'esquiver les sorts
+120§Share of {eva} added to {deflr}.§§Part {du:eva} ajoutée {au:deflr}.
+121§Share of {armour} added to {deflr}.§§Part {du:armour} ajoutée {au:deflr}.
+122§Total of all sources.§Score de déviation
+123§Reduction of the deflected hit. 40% as a base.
+124§Chance that a hit taken is deflected.§Chances de dévier§Chances qu'un coup reçu soit dévié.§150% × (1 − A / (A + 0.12 × D))
+125§Final factor.
+126§Factor.§Rayonnement lumineux
+127§Effect of the {curses} on you.
+128§Effect of the {expo} on you.
+129§Effect of withered on you.
+130§Duration of the swap.
+131§50% as long as {es} exceeds the hit.§§50 % tant que {le:es} dépasse le coup.
+132§Against the configured enemy's hit.§§§200% × damage / threshold, ignored below 15%
+133§Your {life}, plus additions, then {increased}.§§Ta {life}, plus les ajouts, puis l'« {increased} ».
+134§Factor applied to its threshold.
+135§Time during which you cannot act.
+136§On the target.
+137§Duration of the block animation.
+138§Half of your {life}, plus bonuses.
+139§Share of the enemy's critical bonus cancelled.§Réduction des touches critiques subies
+140§Duration factor on you.
+141§Hit sent by the configured enemy, average {crits} included. Everything else in the section follows from it.§§Coup envoyé par l'ennemi configuré, {crits} moyennes comprises. Tout le reste de la section en découle.
+142§The same hit, after "damage X taken as Y" effects.
+143§{Armour}, reduction, {res} and damage taken together.
+144§Damage that reaches your pools, without {eva} or {block}.
+145§Share that ignores your {es}.§Contourne le bouclier d'énergie
+146§Share taken from mana before {life}.§L'Esprit dépasse la Matière
+147§Number of direct hits you can take.
+148§On average, {eva} and {block} included.§§§mitigated hits / (1 − {evac})§coups atténués / (1 − {evac})
+149§What {block} and {defl} let through, on average.
+150§Hits taken with average {block} and {defl}.
+151§{Eva} and dodge, averaged over attack types.
+152§Average raw damage needed to kill you.§Réserve effective (EHP)§§hits before death × raw damage per hit
+153§Without recovery, under the configured enemy's hits.
+154§Largest single hit of this type you survive, without luck.
+155§{Res} and modifiers. {Armour} does not help.
+156§{Life}, useful mana, {es} and {ward} for this type.§§{Life}, mana utile, {es} et {ward} pour ce type.
+157§Pool divided by the share taken.
+158§Recovery minus {dot}.
+159§Maximum rate.§Recouvrement maximal
+160§Average rate.§Recouvrement moyen
+161§Per hit. A blinded target hits less and evades less.§Chances d'aveugler
+162§A dazed target builds up more {stun}.§Chances d'hébéter
+163§Amplifies your quiver's bonuses.§Augmentation de l'effet du carquois
+164§Time without gaining any before rage starts to drop.
+165§Rage lost per second after that delay.
+166§{Life} cost multiplied by your rate.
+167§Cost multiplied by your rate.§Bouclier d'énergie dépensé par seconde
+168§Cost per use.§Coût en bouclier d'énergie
+169§Amount inflicted per second.
+170§Sum of all your sources.
+171§Amount consumed by your effects.
+172§Share of the time the effect is active.
+173§Power factor of your {shock}. Base: 20% damage taken.§Amplitude de l'électrocution§Facteur de puissance {du:shock} que tu infliges. Base : 20 % de dégâts subis.
+174§Power factor of your slow.§Amplitude de la frigorification
+175§Slow inflicted, 50% at most.§Effet de la frigorification
+176§Cap of damage taken from {shock}.§Électrocution maximale§Plafond des dégâts subis par {shock}.
+177§Cap of the slow.§Frigorification maximale
+178§Value applied to the target in this calculation.§Électrocution actuelle
+179§Value applied to the target in this calculation.§Frigorification actuelle
+180§Extra chains off walls.
+181§Average number of effects active at once.
+182§Duration of the third effect.
+183§Share of the time.
+184§Radius of the third effect.
+185§Share of the time.
+186§Maximum number of copies.
+187§Number of repeats.
+188§Power factor.§Effet des cris de guerre
+189§Final {life} of each totem.
+190§Time before the explosion.§Temps de détonation
+191§Maximum number of charges.
+192§Charges assumed active. Enable them in the configuration.
+193§Charges available to a skill that spends them.
+194§Duration of the charges.
+195§Charm slots.
+196§Rage cap.
+197§Bonus brought by rage.
+198§Area where your presence effects act.
+199§Area where PoB counts enemies for "surrounded".
+200§Increase to rarity.§Rareté des objets
+201§Increase to quantity.§Quantité d'objets
+202§Execution threshold.
+203§Share of the gauge filled per hit.
+204§Share of the gauge filled per hit.§Accumulation de foudroiement
+205§Share of the gauge filled per hit.
+206§Share of the gauge filled per hit.§Accumulation de verrouillage
+207§DPS of the ground left by poison.
+208§DPS of the ground left by {ignite}.
+209§Movement speed kept during the action.

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Assistant de craft PoE2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="polices.css">
+<style>
+:root{--bg:#16201f;--pane:#1d2a29;--line:#3a4e4b;--ink:#e6e3d6;--dim:#a3b2ab;--gold:#d8a658;--rare:#f3e77a;--magic:#a3a6ff;--ok:#8fcf9a;--bad:#ef8a73;--sc:'Alegreya SC',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 520px at 50% -80px,#22312f,transparent 75%) no-repeat,var(--bg);color:var(--ink);color-scheme:dark;font:18px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--sc);line-height:1.1;margin:0;font-weight:700}
+h1{font-size:34px}h2{font-size:25px}h3{font-size:20px}p{margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit;background:#121a19;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 10px;width:100%}
+button{cursor:pointer;width:auto}button:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--rare);outline-offset:2px}
+label{color:var(--dim);font-size:15px;display:block}
+summary{cursor:pointer;color:var(--gold);padding:8px 0}
+a{color:var(--gold)}.dim{color:var(--dim)}.small{font-size:15px}.ok{color:var(--ok)}.bad{color:var(--bad)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:12px max(16px,3vw) 10px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line)}
+.presets button{display:flex;align-items:center;gap:8px}.presets .ic{width:30px;height:34px}.presets{display:flex;gap:8px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;max-width:1340px;margin:0 auto;padding:16px max(16px,3vw) 60px;align-items:start}
+main.shut{grid-template-columns:62px minmax(0,1fr);max-width:1720px;gap:22px}main.shut #setup{display:none}
+#dr{position:relative}#drb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px;background:none;color:var(--gold)}
+main.shut #drb{position:sticky;top:12px;flex-direction:column;gap:7px;padding:10px 4px 14px;background:linear-gradient(180deg,#1f2d2b,#18211f);min-height:300px;justify-content:flex-start}#drb .ic{width:44px;height:52px}#drb .vt{writing-mode:vertical-rl;font:700 16px/1 var(--sc);letter-spacing:.02em;text-orientation:sideways;margin-top:6px}#drb .bd{justify-self:center}
+.presets button{font-size:0;padding:6px 14px;flex:1;justify-content:center}.presets .ic{width:36px;height:42px}
+@media(max-width:860px){main,main.shut{grid-template-columns:minmax(0,1fr)}main.shut #drb{position:static;flex-direction:row;min-height:0;padding:6px 12px}#drb .vt{writing-mode:horizontal-tb;margin:0}}
+.item{--b:#d6a550;--o:#3a2a10;--tx:#ffff77;--cw:47px;--ch:58px;--k:rare;--l:url(cadre/h-rare-left.png);--m:url(cadre/h-rare-middle.png);--r:url(cadre/h-rare-right.png);--s:url(cadre/s-rare.png);position:relative;background:#000;border:2px solid var(--b);box-shadow:0 0 0 1px #0a0704,0 0 0 3px var(--o),0 14px 34px #0009;margin:3px;text-align:center;padding:0 0 16px;font-family:'Alegreya Sans',sans-serif}
+.item.magic{--b:#6f78b8;--o:#1b1f3d;--tx:#8f8fff;--cw:32px;--ch:38px;--l:url(cadre/h-magic-left.png);--m:url(cadre/h-magic-middle.png);--r:url(cadre/h-magic-right.png);--s:url(cadre/s-magic.png)}
+.item.white{--b:#8a8880;--o:#2b2a27;--tx:#d8d8d8;--cw:32px;--ch:38px;--l:url(cadre/h-white-left.png);--m:url(cadre/h-white-middle.png);--r:url(cadre/h-white-right.png);--s:url(cadre/s-white.png)}
+.item .nm{display:grid;align-content:center;height:var(--ch);padding:0 var(--cw);color:var(--tx);font:700 19px/1.15 var(--sc);text-shadow:0 1px 2px #000,0 0 6px #000;background:var(--l) left/var(--cw) var(--ch) no-repeat,var(--r) right/var(--cw) var(--ch) no-repeat,var(--m) var(--cw) 0/var(--cw) var(--ch) repeat-x}
+.item .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .art{display:grid;place-items:center;height:158px;margin:14px 12px 6px;filter:drop-shadow(0 6px 9px #000c)}.item .art img{max-height:158px;max-width:200px;display:block}.item .art svg{height:128px}
+.item .pr{color:#8f8b82;font-size:15px;line-height:1.35;padding:0 14px}.item .pr b{color:#e8e6df;font-weight:500}
+.item .imp{color:#8f8fff;padding:0 16px;line-height:1.3;white-space:pre-line}
+.item ul{list-style:none;margin:0;padding:0 12px}
+.item li{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:4px;padding:4px 0;color:#8f8fff;line-height:1.25}
+.item li .st{display:block;font-size:13px;font-style:italic;color:#97917f}
+.item li.fr{color:#d9c07a}.item li.free{color:#6d6759}.item li.free .st{color:#6d6759}.item li.now{color:#fff}.item li.now .st{color:var(--gold)}
+.bd{justify-self:start;font-size:12px;line-height:1;font-weight:700;padding:5px 0;width:32px;text-align:center;border-radius:2px;color:#a9b0ff;background:#171b33;border:1px solid #2c3462}.bd.s{color:#d0a9ff;background:#221633;border-color:#45305f}.free .bd,.bd.v{background:none;border-style:dashed;color:#7d7768;border-color:#4a463c}.fr .bd{color:#d9c07a;background:#2a2210;border-color:#5b4a20}.now .bd{border-color:var(--gold);color:#ffe2ae}
+.item .sep{height:16px;margin:4px 0;background:var(--s) center/min(364px,92%) 16px no-repeat}
+.item .pick{color:inherit;font-size:17px}.pick{position:relative;display:block;padding:4px 2px;border-radius:3px}.pick select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}.pick:hover{background:#ffffff0d}.pick:focus-within{outline:2px solid var(--rare)}.pick .st::after,.pick .tx::after{content:" ▾";color:#6d6759;font-style:normal;font-size:12px}
+.item li>button{min-height:34px;width:34px;padding:0;background:none;border-color:transparent;color:#7d7768;justify-self:end}.item li>button:hover{color:var(--bad);border-color:var(--line)}
+.ic{display:inline-grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;vertical-align:middle;overflow:hidden}.ic img,.ic svg{width:100%;height:100%;object-fit:contain;display:block}
+.coin{width:1.15em;height:1.15em;margin:-.15em .1em 0 .12em}.big .coin{width:.95em;height:.95em}
+.slots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;width:96px}.slot{position:relative;width:46px;height:46px;padding:3px;background:radial-gradient(circle,#1c1914,#0b0a08);border:1px solid #4b3d23;box-shadow:inset 0 0 0 1px #000;display:block}.slot .ic{width:100%;height:100%}.slot i{position:absolute;left:3px;top:0;font:700 13px/1.2 'Alegreya Sans',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+.tag{font-size:13px;color:var(--dim);margin-left:6px}
+.form{display:grid;gap:12px}.form .two{align-items:end}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prog{height:5px;background:#2b3b39;margin-top:10px;max-width:420px}.prog i{display:block;height:100%;background:var(--gold);width:0}
+</style>
+<header><div><h1>Assistant de craft</h1><p class="dim">Dis ce que tu veux, il cherche la façon la moins chère de l’obtenir.</p></div>
+</header>
+<main id="app">
+<aside id="dr"><button id="drb" aria-controls="setup"></button>
+<section class="form" id="setup" aria-label="Objet voulu">
+ <div class="item" id="want"></div><button id="addaff"></button>
+ <div class="two"><div><label for="base">Base</label><select id="base"></select></div><div><label for="ilvl">Niveau d’objet</label><input id="ilvl" type="number" inputmode="numeric" min="1" max="100"></div></div>
+ <div><label for="model">Modèle</label><select id="model"></select></div>
+ <div class="two"><div><label for="bprice">Prix de la base (ex)</label><input id="bprice" type="number" inputmode="decimal" min="0" step="any"></div><div><label for="budget">Budget (div, facultatif)</label><input id="budget" type="number" inputmode="decimal" min="0" step="any" placeholder="par ex. 20"></div></div>
+ <div><label for="maxb">Bases à acheter, au maximum</label><input id="maxb" type="number" inputmode="numeric" min="1" step="1" placeholder="sans limite"><p class="small dim" style="margin-top:4px">En moyenne pour un objet fini. Les bases s’achètent une par une : moins tu en acceptes, plus la recette répare au lieu de recommencer.</p></div>
+ <div><label for="clean">Les autres places</label><select id="clean"><option value="">Peu importe ce qu’il y a dessus</option><option value="1">Doivent rester vides</option></select></div>
+ <div><label for="tv">Ton temps vaut (div par heure)</label><input id="tv" type="number" inputmode="decimal" min="0" step="any"><p class="small dim" style="margin-top:4px">Plus c’est haut, moins la recette te fait jeter de bases et cliquer d’orbes. À 0, seul le prix compte.</p></div>
+ <p class="small dim" id="bnote"></p>
+ <details id="prices"><summary>Prix du marché</summary><p class="small dim" id="pdate"></p><button id="ninja" style="margin:8px 0">Actualiser depuis poe.ninja</button><p class="small" id="nmsg" role="status"></p><div id="plist"></div>
+  <p class="small dim" style="margin-top:12px">Pour tout actualiser, ouvre ces pages, copie leur contenu et colle-le ici, une à la fois : <span id="links"></span></p>
+  <textarea id="paste" rows="3" aria-label="Coller les données poe.ninja" placeholder="Colle ici le contenu de la page"></textarea><p class="small" id="pmsg" role="status"></p><button id="preset">Revenir aux prix d’origine</button></details>
+<div><p class="small dim" style="margin-bottom:6px">Essayer un exemple</p><div class="presets"><button id="p-sword"></button><button id="p-amulet"></button><button id="p-robe"></button></div></div>
+</section></aside>
+<style>
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:18px 0 18px}
+.tabs button{border:0;background:none;border-bottom:3px solid transparent;border-radius:0;font:700 19px/1.2 var(--sc);color:var(--dim);padding:8px 14px}
+.tabs button[aria-selected=true]{color:var(--rare);border-color:var(--gold)}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;align-items:center}
+.big{font:700 46px/1 var(--sc);color:var(--rare);white-space:nowrap}
+.phase{border-top:1px solid var(--line);padding:16px 0}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.bar{height:5px;background:#2b3b39;margin:8px 0 6px}.bar i{display:block;height:100%;background:var(--gold)}
+.case{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:var(--pane);margin-top:6px;padding:9px 12px}
+.case.here{border-color:var(--gold)}.case b{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{display:flex;gap:10px;align-items:center;text-align:left;background:var(--pane);line-height:1.25}.chip.here{border-color:var(--gold)}
+.card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;width:100%;text-align:left;background:linear-gradient(180deg,#1f2d2b,#1a2625);border:1px solid var(--line);border-radius:3px;padding:14px 16px 16px 12px;line-height:1.45;font-size:17px;margin-top:10px}.card:hover{border-color:#8a6a35}.card.here{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}.card h3{display:inline}.card .ph{margin-bottom:2px}
+.no{width:38px;height:38px;display:grid;place-items:center;font:700 19px/1 var(--sc);color:var(--rare);background:radial-gradient(circle,#4a3817,#1d160a);border:1px solid #8a6a35;transform:rotate(45deg);margin:7px 0 0 3px;width:30px;height:30px}.no span{transform:rotate(-45deg)}.card .ph b{white-space:nowrap;color:var(--rare)}
+.rows{display:grid;gap:10px;margin-top:12px}.rw{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:4px 14px;align-items:center}.rw .n{color:var(--dim);font-size:15px;white-space:nowrap}.rw .if{color:var(--gold)}.rw b{color:#fff;font-weight:700}
+.live .rw{padding:10px 0;border-bottom:1px solid #2b3b39}.live .rw b{font:700 20px/1.15 var(--sc)}.live .slot{width:46px;height:46px}
+.res .ic.nx{width:34px;height:34px;flex:none}.res button .tt{flex:1;min-width:0}
+@media(max-width:560px){.rw{grid-template-columns:96px minmax(0,1fr)}.rw .n{grid-column:2}.card{grid-template-columns:minmax(0,1fr)}.no{display:none}}
+
+.res button span:first-child{min-width:0}
+.orb{width:34px;height:34px;flex:none}
+.buy{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 28px;padding:0;margin:8px 0 0;list-style:none}
+.buy li span:last-child{white-space:nowrap}.buy li .ic,.px .ic{width:30px;height:30px;margin-right:8px;flex:none}.buy li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #2b3b39;padding:4px 0}
+.live{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.live{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:1fr}.case{grid-template-columns:34px minmax(0,1fr)}.case .n{grid-column:2}}
+.do{display:flex;gap:14px;align-items:center;margin-bottom:10px}.do .orb{width:58px;height:58px}
+.res{display:grid;gap:8px;margin:16px 0}
+.res button{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:var(--pane);min-height:52px;padding:8px 14px}
+.line{display:flex;gap:8px}.line button:first-child{flex:1}.res .ten{width:64px;flex:none;justify-content:center;color:var(--dim)}.res .win{border-color:#4d7a56}.res .lose{border-color:#7d4437}.res span:last-child{color:var(--dim);white-space:nowrap}
+.foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+ul.t{padding-left:20px;margin:6px 0}
+.mp{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);background:radial-gradient(#2a3a3855 1px,transparent 1.4px) 0 0/22px 22px,linear-gradient(180deg,#141d1c,#111918);scrollbar-color:#3a4e4b transparent}
+.mg{position:relative;display:grid;align-items:stretch;justify-content:start;width:max-content;min-width:100%;padding:20px 12px}
+.mg svg.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke-width:2.500;transition:opacity .2s,stroke-width .2s}.wires .fw{stroke:#7fae8a}.wires .al{stroke:#b9a2e6}.wires .rs{stroke:#d0634d}.wires .ls{stroke:#dc9a4b}.wires .flow{stroke-dasharray:3 12;stroke-linecap:round;stroke:#d9f2de;animation:fl 1.1s linear infinite;opacity:.75}
+@keyframes fl{to{stroke-dashoffset:-15}}.mg.sel .wires .rs:not(.hot),.mg.sel .wires .ls:not(.hot){opacity:.6}.wires .hot{stroke-width:3.500}
+.wl{position:absolute;transform:translate(-50%,-50%);font-size:14px;font-weight:700;line-height:1;padding:3px 6px;border-radius:9px;background:#141d1c;color:#ef8a73;border:1px solid currentColor;white-space:nowrap;pointer-events:none;transition:opacity .2s}.wl.ls{color:#e8b06a}.mg.sel .wl:not(.hot){opacity:.8}
+.nd{position:relative;align-self:center;z-index:1;width:var(--nw,142px);min-height:168px;padding:8px 5px 9px;background:#000;border:2px solid #d6a550;box-shadow:0 0 0 2px #3a2a10,0 8px 18px #0008;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .2s,box-shadow .2s}
+.nd.magic{border-color:#6f78b8;box-shadow:0 0 0 2px #1b1f3d,0 8px 18px #0008}.nd.white{border-color:#8a8880;box-shadow:0 0 0 2px #2b2a27,0 8px 18px #0008}.nd:hover{transform:translateY(-2px)}.nd.end{box-shadow:0 0 0 2px #3a2a10,0 0 26px #d6a55077}.nd.on{box-shadow:0 0 0 2px #3a2a10,0 0 0 4px #ffe9a8,0 0 24px #ffe9a866}
+.nd .ic{width:62px;height:66px}.nd .cp{font:700 15px/1.1 var(--sc);color:#d8d8d8}.nd.end .cp{color:#ffff77}
+.nd .hv{font-size:14px;line-height:1.15;color:#8f8fff;padding:1px 2px;width:100%}.nd .hv.s{color:#b79cf5}.nd .hv.fr{color:#d9c07a}.nd .hv.nw{color:#fff;background:linear-gradient(90deg,transparent,#d8a65855,transparent)}.nd .hv svg{width:10px;height:12px;vertical-align:-1px;margin-right:3px}
+.pp{display:flex;gap:3px;margin-top:auto;padding-top:3px}.pp i{width:12px;height:8px;border:1px dashed #4a463c}.pp i.x{background:#5b5a55;border:1px solid #77756e}.pp i.h{background:#6f78e8;border:1px solid #a9b0ff}.pp i.h.s{background:#7d4fc0;border-color:#c9a6ff}.pp i.f{background:#b08d3c;border:1px solid #f0d58a}.pp b{width:5px}
+.tr{position:relative;z-index:1;align-self:stretch;width:var(--tw,104px);padding:4px 2px;background:none;border:0;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:7px;justify-items:center;text-align:center;line-height:1.15}.tr .tl{align-self:end;font:700 14px/1.1 var(--sc);color:var(--ink)}.tr .ct{align-self:start;font-size:14px;color:var(--dim)}.tr .ct b{display:block;color:var(--rare);font-size:16px}.tr .ct em{display:block;font-style:normal;color:#ef8a73}
+.tr .im{display:grid;gap:5px;justify-items:center}.ob{position:relative;width:48px;height:48px;padding:4px;border-radius:50%;background:radial-gradient(circle,#26211a,#0c0b09);border:1px solid #6b5630;transition:transform .15s,border-color .15s}.ob>.ic{width:100%;height:100%}.ob .xs{position:absolute;right:-13px;bottom:-5px;display:flex}.ob .xs .ic{width:23px;height:23px;margin-left:-8px;background:#0c0b09;border-radius:50%;border:1px solid #6b5630}
+.ob.lp::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px dashed #7fae8a99;animation:sp 14s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}.tr:hover .ob,.tr[aria-pressed=true] .ob{border-color:var(--rare)}.tr[aria-pressed=true]{background:linear-gradient(180deg,transparent,#d8a6581f 30%,#d8a6581f 70%,transparent)}.tr[aria-pressed=true] .tl{color:var(--rare)}
+.tr.go .ob{animation:sk .16s linear infinite;border-color:#fff}@keyframes sk{25%{transform:translate(-2px,1px) rotate(-5deg)}75%{transform:translate(2px,-1px) rotate(5deg)}}
+.lane2>*{margin-top:18px}.lane2 .nd{min-height:0;border-width:1px}.lane2 .nd .ic{width:38px;height:40px}.lane2{display:contents}.mg:not(.open) .lane2{display:none}
+.stub{margin:10px 0 0;text-align:left;font-size:15px;min-height:38px;border-color:#5f4f86;color:#d3c2f5;display:flex;gap:8px;align-items:center}
+.tok{position:absolute;z-index:4;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;padding:6px;background:radial-gradient(circle,#4a3817,#000);border:2px solid #ffe9a8;box-shadow:0 0 18px #ffe9a8aa;pointer-events:none}.tok .ic{width:100%;height:100%}.tok i{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font:700 15px/1 'Alegreya Sans',sans-serif;background:#000d;color:#fff;padding:4px 7px;border-radius:8px;white-space:nowrap}.tok.bad{border-color:#ef8a73;box-shadow:0 0 18px #ef8a73aa}.tok.win{border-color:#8fcf9a;box-shadow:0 0 22px #8fcf9a}
+.mbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-bottom:10px}.mbar .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--dim)}.lg i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:4px;margin-right:6px}.mbar .pl{display:flex;gap:8px;align-items:center}.mbar .pl .goon{border-color:var(--gold);color:var(--rare)}
+#runmsg{min-height:27px;font-size:16px}
+.dt{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,290px);gap:22px;align-items:start;margin-top:18px}.dt .ov{font:700 16px/1 var(--sc);color:var(--dim);margin:0 0 8px 6px}.dt .art{height:104px;margin:8px}.dt .art img{max-height:104px}.dt .art svg{height:92px}
+.mid h2{display:flex;gap:10px;align-items:center;justify-content:space-between}.mid .nav{display:flex;gap:6px;flex:none}.mid .nav button{width:44px;padding:0}
+.sb{display:flex;height:14px;margin:16px 0 8px;gap:2px}.sb i{min-width:3px;background:#5d6f6b}.sb i.win,.sk i.win{background:#7fbf8b}.sb i.lose,.sk i.lose{background:#d0634d}.sb i.back,.sk i.back{background:#dc9a4b}.sk{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:16px}.sk li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:9px;align-items:baseline}.sk i{width:12px;height:12px;background:#5d6f6b}
+.item li.new{color:#fff;background:linear-gradient(90deg,transparent,#d8a65844,transparent)}.item li.new .st{color:var(--gold)}
+.dt.in .item,.dt.in .mid{animation:up .28s ease-out both}.dt.in .aft .item{animation-delay:.12s}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+#dt{container-type:inline-size}@container(max-width:960px){.dt{grid-template-columns:minmax(0,340px) minmax(0,340px);justify-content:space-evenly}.dt .mid{grid-column:1/-1;grid-row:1}}@container(max-width:560px){.dt{grid-template-columns:minmax(0,1fr)}.dt .mid{grid-row:auto}}
+/* Lignes d'affixe comme en jeu : Prefix ou Suffix à gauche, tier à droite, doré = fracturé, bande verte = abysses. */
+.item ul.gm{padding:0}.item .gm li{grid-template-columns:46px minmax(0,1fr) 34px;gap:2px;padding:3px 6px;color:#8787fe;font:500 16.5px/1.25 var(--sc);border:1px solid transparent}.item .gm small{font:400 12.5px/1 var(--sc);color:#a9a9a9;justify-self:start;align-self:start;padding-top:4px}.item .gm small:last-child{justify-self:end}
+.item .gm li.fr{color:#b8a56c}.item .gm li.junk{color:#7f7f7f}.item .gm li.new{border-color:#d8a65877;background:none}.item .gm li.ab{background:linear-gradient(90deg,#2b3512,#12170a 30%,#12170a 70%,#2b3512)}.item .gm li.ab small:last-child{color:#a7d853}
+.nd .hv.s,.nd .hv,.nd .hv.nw{color:#8787fe}.nd .hv.fr,.nd .hv.fr.nw{color:#b8a56c}.nd .hv.nw{background:none;outline:1px solid #d8a65877;outline-offset:-1px}.nd .hv.ab{background:linear-gradient(90deg,#2b3512,#161c0b 50%,#2b3512)}.pp i.a{background:#7fa53a;border:1px solid #bfe678}
+#offers button{min-height:0;padding:3px 9px;margin:4px 0 0 6px;font-size:14px;color:var(--gold)}.redo{margin-top:14px;color:#c9c3b0;border-left:2px solid var(--gold);padding-left:10px}
+/* Taille des vignettes : --z suit la place disponible. */
+.nd{min-height:calc(168px*var(--z,1))}.nd .ic{width:calc(62px*var(--z,1));height:calc(66px*var(--z,1))}.nd .cp{font-size:calc(15px*var(--z,1))}.nd .hv{font-size:calc(14px*var(--z,1))}.lane2 .nd{min-height:0}.lane2 .nd .ic{width:calc(38px*var(--z,1));height:calc(40px*var(--z,1))}
+.tr .tl{font-size:calc(14px*var(--z,1))}.tr .ct{font-size:calc(14px*var(--z,1))}.tr .ct b{font-size:calc(16px*var(--z,1))}.ob{width:calc(48px*var(--z,1));height:calc(48px*var(--z,1))}.ob .xs .ic{width:calc(23px*var(--z,1));height:calc(23px*var(--z,1))}
+.mbar #runmsg{flex:1 1 300px}.rb{min-width:0}
+@container(min-width:1360px){.dt{grid-template-columns:356px minmax(0,1fr) 356px;gap:28px;max-width:1440px;margin-inline:auto}}
+@media(min-width:1200px){
+ header{padding:10px 28px;justify-content:flex-start}header>div{display:flex;gap:4px 18px;align-items:baseline;flex-wrap:wrap}h1{font-size:30px}
+ main,main.shut{max-width:none;margin:0;padding:0;gap:0;align-items:stretch;min-height:calc(100vh - 60px)}main{grid-template-columns:410px minmax(0,1fr)}main.shut{grid-template-columns:84px minmax(0,1fr)}
+ #dr{border-right:1px solid var(--line);background:#131c1b;padding:14px 16px 40px}main.shut #dr{padding:0}main.shut #drb{top:0;min-height:min(420px,100vh);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 4px 22px;margin:0}main.shut #drb .ic{width:54px;height:62px}main.shut #drb:hover{background:#22312f}
+ main>section{padding:14px 28px 40px}
+ #result{display:grid;grid-template-columns:auto minmax(0,1fr)}#result>*{grid-column:1/-1}#result>.sum{grid-column:1;padding:0 40px 12px 0;border-bottom:1px solid var(--line);margin-bottom:16px}#result>.tabs{grid-column:2;margin:0 0 16px;align-items:end;justify-content:flex-end}
+ .mg{justify-content:center}.tabs button{white-space:nowrap}
+ .live{grid-template-columns:360px minmax(0,1fr);gap:32px}.live .rows{grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:10px 36px;align-items:start}.live .foot{justify-content:flex-start;gap:8px 40px}.live>div>.res{grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px 16px}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(620px,1fr));gap:0 16px;margin-bottom:22px;align-items:stretch}.cards>div{display:flex;flex-direction:column}.cards>div>.card{flex:1;align-content:start}
+}
+</style>
+<section aria-label="Recette"><div id="status" role="status" class="dim">Calcul de la recette…</div><div class="prog" id="prog"><i></i></div>
+ <div id="result" hidden>
+  <div class="sum"><div class="big" id="total"></div><div><p id="luck"></p><p class="dim small" id="simple"></p><p id="offers" class="small dim"></p><p id="bud"></p></div></div>
+  <div class="tabs" role="tablist"><button role="tab" id="t-map" aria-controls="map">Schéma</button><button role="tab" id="t-full" aria-controls="full">Liste</button><button role="tab" id="t-live" aria-controls="live">Étape par étape</button></div>
+  <div id="map" role="tabpanel" aria-labelledby="t-map"></div><div id="full" role="tabpanel" aria-labelledby="t-full"></div><div id="live" role="tabpanel" aria-labelledby="t-live"></div>
+ </div>
+ <details style="margin-top:26px"><summary>Limites actuelles</summary><ul class="t small dim" id="limits"></ul></details>
+</section>
+</main>
+<script src="donnees.js"></script><script src="objets.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),D=self.CRAFT_DONNEES,KEY='craft-poe2-v2',MOD=new Map(D.mods.mods.map(m=>[m.id,m])),BASE=new Map(D.bases.items.map(b=>[b.id,b]));
+const A='Amulets/',W='TwoHand_Swords/',R='Body_Armours_int/';
+const top=(id,t)=>[id,Math.max(0,MOD.get(id).tiers.length-t)];
+const PRE={sword:{base:'TwoHand_Swords',ilvl:82,aff:[top(W+'LocalPhysicalDamagePercent',3),top(W+'LocalPhysicalDamage',3),top(W+'LocalIncreasedAttackSpeed',3)],bprice:5,bset:false},
+ amulet:{base:'Amulets',ilvl:82,aff:[top(A+'GlobalIncreaseMeleeSkillGemLevel',1),top(A+'BaseSpirit',1),top(A+'IncreasedLife',3),top(A+'LightningResistance',3)],bprice:1,bset:false},
+ robe:{base:'Body_Armours_int',ilvl:82,aff:[top(R+'BaseSpirit',2),top(R+'LocalEnergyShieldPercent',2),top(R+'LocalEnergyShield',2)],bprice:20,bset:false}};
+const def=()=>({...JSON.parse(JSON.stringify(PRE.sword)),budget:'',tv:5,px:{},rate:D.sheet.prices.divine,tab:'map',dr:0,v:2});
+let S=def(),plan=null,pos=null,hist=[],n=0,wk=null,timer=0,spent=0,orbs=0;
+// Le calcul tourne en arrière-plan ; s'il ne peut pas démarrer ainsi, il se fait dans la page.
+let code=null;const codeURL=async()=>{if(!code){const t=await(await fetch('moteur.js')).text();code=URL.createObjectURL(new Blob([t],{type:'text/javascript'}))}return code};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const B=()=>BASE.get(S.base),grp=id=>MOD.get(id);
+// ---- noms
+const CLS={Amulets:'Amulet',Belts:'Belt',Rings:'Ring',Body_Armours:'Body Armour',Boots:'Boots',Gloves:'Gloves',Helmets:'Helmet',Bows:'Bow',Crossbows:'Crossbow',Quivers:'Quiver',Daggers:'Dagger',Foci:'Focus',Sceptres:'Sceptre',Spears:'Spear',Staves:'Staff',Wands:'Wand',Quarterstaves:'Quarterstaff',OneHand_Maces:'One Hand Mace',TwoHand_Maces:'Two Hand Mace',OneHand_Swords:'One Hand Sword',TwoHand_Swords:'Two Hand Sword',Bucklers:'Buckler (Evasion)',Tower_Shields:'Shield (Armour)',Targes:'Shield (Armour / Evasion)',Crest_Shields:'Shield (Armour / ES)'};
+const SUF={str:'Armour',dex:'Evasion',int:'ES',str_dex:'Armour / Evasion',str_int:'Armour / ES',dex_int:'Evasion / ES',chaos:'Chaos',cold:'Cold',fire:'Fire',lightning:'Lightning',physical:'Physical'};
+const bname=id=>{if(CLS[id])return CLS[id]+(/^(Staves|Wands)$/.test(id)?' (tous sorts)':'');const k=Object.keys(CLS).find(k=>id.startsWith(k+'_')),x=id.slice(k.length+1);return CLS[k]+' ('+(SUF[x]||x)+')'};
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const rng=r=>r[0]===r[1]?String(r[0]):r[0]+'–'+r[1];
+const fill=(m,r)=>{let i=0;return m.text.replace(/#/g,()=>r[i]?rng(r[i++]):'…').replace(/\n/g,' + ')};
+const line=(m,t)=>fill(m,m.tiers[t].ranges||[]);
+const clean=t=>t.split('\n').map(x=>x.replace(/^\W*(Adds|Gain|Leeches|Leech|Regenerate)?[\s+#%–-]*(to #)?\s*(increased|reduced|to|of)?\s*/i,'')).join(' + ')||t;
+const list0=()=>{const p=B().pools,L=(q,k)=>q.map(id=>MOD.get(id)).filter(m=>m&&k(m)&&!m.id.includes('Rune_'));
+ return [['Préfixes',L(p.normal.prefixes,()=>1)],['Suffixes',L(p.normal.suffixes,()=>1)],['Désécration, préfixes',L(p.desecrated.prefixes,()=>1)],['Désécration, suffixes',L(p.desecrated.suffixes,()=>1)],['Perfect Essence ou Alloy, préfixes',L(p.essence.prefixes,m=>m.source==='perfect_essence')],['Perfect Essence ou Alloy, suffixes',L(p.essence.suffixes,m=>m.source==='perfect_essence')]]};
+let cache={};const mods=()=>cache[S.base]||(cache[S.base]=list0());
+const shorts={};const pctOf=/^#% increased (Armour|Evasion|Energy Shield|maximum|Physical)/;const sname=m=>{const k=S.base;if(!shorts[k]){const c={};mods().forEach(([,L])=>L.forEach(m=>{const s=clean(m.text);c[s]=(c[s]||0)+1}));shorts[k]=c}const s=clean(m.text);return pctOf.test(m.text)?'% '+s:shorts[k][s]>1?(/^#%/.test(m.text)?'% ':/^(Adds|\+#(?!%))/.test(m.text)?'flat ':'')+s:s};
+const sh=i=>sname(grp(S.aff[i][0]));
+const tn=(m,t)=>m.tiers.length-t,best1=m=>m.tiers.length===1;
+const tag1=(m,t)=>best1(m)?(m.source==='desecrated'?'désécré':m.source==='perfect_essence'?m.tiers[0].name:''):'T'+tn(m,t)+(tn(m,t)>1?' ou mieux':'');
+const goal=i=>{const[id,t]=S.aff[i],m=grp(id);return esc(line(m,t))+(tn(m,t)>1&&!best1(m)?' ou mieux':'')};
+// ---- prix : clés de la feuille, en Exalted Orbs
+const sheet=()=>{const s={...D.sheet,prices:{...D.sheet.prices},omens:{...D.sheet.omens},bones:{...D.sheet.bones}};for(const[k,v]of Object.entries(S.px)){if(k.startsWith('Omen'))s.omens[k]=v;else if(k in s.bones)s.bones[k]=v;else s.prices[k]=v}s.prices.exalt=1;return s};
+const pkey=k=>{if(k!=='desecrate'&&k!=='desecrate_ancient')return k;const c=B().category,b=/^(Amulets|Rings|Belts)$/.test(c)?'collarbone':/^(Bows|Crossbows|Quivers|Daggers|Sceptres|Spears|Staves|Wands|Quarterstaves|OneHand|TwoHand)/.test(c)?'jawbone':'rib';return b+(k==='desecrate_ancient'?'_ancient':'')};
+const nf=(x,d)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d});
+const money=x=>x>=S.rate?nf(x/S.rate,x/S.rate<10?1:0)+' div':nf(x,x<10?1:0)+' ex';
+const pct=p=>p>=1-1e-9?'à chaque fois':p>=.995?nf(Math.floor(p*1000)/10,1)+' %':p<.02?'1 sur '+nf(1/p,0):nf(p*100,0)+' %';
+const dur=x=>x<1/12?'5 min':x<1?nf(Math.round(x*12)*5,0)+' min':Math.floor(x)+' h'+(x<10&&Math.round(x%1*60)>4?' '+String(Math.round(x%1*60)).padStart(2,'0'):'');
+const num=x=>nf(x,x<10?1:0);
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a.at(-1);
+
+const COL={trans:['#7fa8ff','#22345f'],aug:['#6fc3e8','#1c4152'],regal:['#ffd977','#6b4a12'],ess:['#ff8d7a','#6a1f1a'],pess:['#ff6f8f','#5d1730'],exalt:['#ffe9a8','#80621c'],chaos:['#d6b98c','#4e3a22'],annul:['#e9e9f2','#55566a'],frac:['#b5f0dd','#22584c'],bone:['#c9e69a','#3c4d1f'],alch:['#e8c15f','#5a3f10']};
+const orb=k=>{const[c,d]=COL[k]||COL.annul;return `<svg class="orb" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${d}"/><path d="M20 3a17 17 0 0 1 0 34c7-5 9-12 6-19S14 9 9 9a17 17 0 0 1 11-6z" fill="${c}" opacity=".55"/><circle cx="16" cy="15" r="6" fill="${c}"/><circle cx="14" cy="13" r="2" fill="#fff" opacity=".8"/><circle cx="20" cy="20" r="17" fill="none" stroke="${c}" stroke-width="1.5"/></svg>`};
+// Dessins simples, un par famille d'objets : ombre, lumière, un accent.
+const a='#8f99a3',l='#c9d2d8',g='#8c6a2c',y='#d0a750',w='#4a2b1d',r='#a3322a',art=(b,vb='0 0 120 170')=>`<svg class="art" viewBox="${vb}" aria-hidden="true">${b}</svg>`;
+const blade=(x)=>`<path d="M60 4l${x} 16v106H${60-x}V20z" fill="${a}"/><path d="M60 4l${x} 16v106H60z" fill="${l}"/><path d="M28 124h64l-5 13H33z" fill="${g}"/><path d="M60 126h31l-4 11H60z" fill="${y}"/><path d="M54 137h12v24H54z" fill="${w}"/><circle cx="60" cy="163" r="6" fill="${y}"/>`;
+const pole=(t)=>`<path d="M56 40h8v124h-8z" fill="${w}"/><path d="M60 40h4v124h-4z" fill="#7a4b31"/>${t}`;
+const DR={
+ Sword:blade(9),Dagger:`<g transform="translate(0 34) scale(1 .8)">${blade(7)}</g>`,
+ Spear:pole(`<path d="M60 2l13 34-13 12-13-12z" fill="${a}"/><path d="M60 2l13 34-13 12z" fill="${l}"/><path d="M52 48h16v8H52z" fill="${y}"/>`),
+ Mace:pole(`<path d="M34 16h52v34H34z" fill="${a}"/><path d="M60 16h26v34H60z" fill="${l}"/><path d="M26 22h8v22h-8zM86 22h8v22h-8z" fill="${y}"/>`),
+ Staff:pole(`<path d="M40 40c-14-22 6-38 20-36 14-2 34 14 20 36l-10-6c6-12-2-20-10-20s-16 8-10 20z" fill="${y}"/><circle cx="60" cy="30" r="9" fill="#5fa8d3"/>`),
+ Quarterstaff:`<path d="M55 6h10v158H55z" fill="${w}"/><path d="M60 6h5v158h-5z" fill="#7a4b31"/><path d="M52 6h16v16H52zM52 148h16v16H52zM52 78h16v16H52z" fill="${y}"/>`,
+ Wand:`<path d="M56 60l4 104 4-104z" fill="${w}"/><path d="M44 34l16-28 16 28-16 30z" fill="#7f6fd0"/><path d="M60 6l16 28-16 30z" fill="#b1a5f0"/><path d="M50 60h20v8H50z" fill="${y}"/>`,
+ Sceptre:pole(`<circle cx="60" cy="26" r="20" fill="${g}"/><path d="M60 6a20 20 0 0 1 0 40z" fill="${y}"/><circle cx="60" cy="26" r="8" fill="${r}"/>`),
+ Focus:`<circle cx="60" cy="80" r="44" fill="#2f4f66"/><path d="M60 36a44 44 0 0 1 0 88z" fill="#5fa8d3"/><circle cx="60" cy="80" r="16" fill="#e6f3fb"/><path d="M24 128h72l-10 16H34z" fill="${y}"/>`,
+ Bow:`<path d="M44 6c52 34 52 124 0 158l-6-6c40-36 40-110 0-146z" fill="${w}"/><path d="M44 6c52 34 52 124 0 158l-2-3c46-38 46-114 0-152z" fill="${y}"/><path d="M41 10v150" stroke="${l}" stroke-width="2"/>`,
+ Crossbow:`<path d="M54 24h12v140H54z" fill="${w}"/><path d="M12 62c20-34 76-34 96 0l-6 6c-20-24-64-24-84 0z" fill="${a}"/><path d="M60 37c20 0 38 8 48 25l-6 6c-10-12-24-18-42-18z" fill="${l}"/><path d="M15 66l45 26 45-26" stroke="${l}" stroke-width="2" fill="none"/>`,
+ Quiver:`<path d="M38 44h44l-7 118H45z" fill="${w}"/><path d="M60 44h22l-7 118H60z" fill="#7a4b31"/><path d="M36 44h48v12H36z" fill="${y}"/><path d="M46 44V8M60 44V2M74 44V8" stroke="${l}" stroke-width="4"/>`,
+ Amulet:`<path d="M20 6c0 44 18 62 40 68 22-6 40-24 40-68" fill="none" stroke="${y}" stroke-width="4" stroke-dasharray="7 4"/><circle cx="60" cy="112" r="40" fill="#7a5a20"/><path d="M60 72a40 40 0 0 1 0 80z" fill="#c1953d"/><circle cx="60" cy="112" r="28" fill="#33240f"/><path d="M60 87l7 17 18 1-14 11 5 18-16-10-16 10 5-18-14-11 18-1z" fill="#e2bd62"/><circle cx="60" cy="113" r="8" fill="${r}"/>`,
+ Ring:`<circle cx="60" cy="104" r="38" fill="none" stroke="${g}" stroke-width="13"/><path d="M60 66a38 38 0 0 1 0 76" fill="none" stroke="${y}" stroke-width="13"/><path d="M40 50l20-24 20 24-20 22z" fill="#4f8f86"/><path d="M60 26l20 24-20 22z" fill="#8fd3dc"/>`,
+ Belt:`<path d="M4 66h112v36H4z" fill="${w}"/><path d="M4 66h112v10H4z" fill="#7a4b31"/><path d="M40 56h40v56H40z" fill="${g}"/><path d="M60 56h20v56H60z" fill="${y}"/><path d="M50 68h20v32H50z" fill="#080706"/>`,
+ Body:`<path d="M34 22l16-10h20l16 10 24 22-14 22-10-8v96H34V58l-10 8-14-22z" fill="${a}"/><path d="M60 12h10l16 10 24 22-14 22-10-8v96H60z" fill="${l}"/><path d="M48 12c4 14 20 14 24 0z" fill="#080706"/><path d="M34 112h52v12H34z" fill="${y}"/>`,
+ Helmet:`<path d="M20 92c0-90 80-90 80 0v44H78V96H42v40H20z" fill="${a}"/><path d="M60 24c22 0 40 22 40 68v44H78V96H60z" fill="${l}"/><path d="M55 14h10v82H55z" fill="${y}"/>`,
+ Gloves:`<path d="M34 80V34c0-8 10-8 10 0v-8c0-8 11-8 11 0v-2c0-8 11-8 11 0v6c0-7 10-7 10 0v36l8-10c6-6 13 0 9 7L76 96v20H40z" fill="${a}"/><path d="M60 20c3 0 6 2 6 6v4c0-7 10-7 10 0v36l8-10c6-6 13 0 9 7L76 96v20H60z" fill="${l}"/><path d="M36 116h44l6 36H30z" fill="${g}"/><path d="M60 116h20l6 36H60z" fill="${y}"/>`,
+ Boots:`<path d="M36 14h38v86c0 12 30 14 34 34v14H36z" fill="${w}"/><path d="M56 14h18v86c0 12 30 14 34 34H56z" fill="#7a4b31"/><path d="M34 14h42v14H34zM36 144h72v10H36z" fill="${y}"/>`,
+ Shield:`<path d="M60 10l44 16v50c0 40-24 64-44 78-20-14-44-38-44-78V26z" fill="${g}"/><path d="M60 10l44 16v50c0 40-24 64-44 78z" fill="${y}"/><path d="M60 28l28 10v36c0 28-14 46-28 58-14-12-28-30-28-58V38z" fill="${a}"/><path d="M60 28l28 10v36c0 28-14 46-28 58z" fill="${l}"/><circle cx="60" cy="76" r="10" fill="${r}"/>`};
+const pic=()=>{const c=bname(S.base),k=/Buckler|Shield/.test(c)?'Shield':Object.keys(DR).sort((x,y)=>y.length-x.length).find(k=>c.includes(k));return art(DR[k]||DR.Amulet)};
+
+// ---- images du jeu : chargées une fois depuis RePoE, puis gardées sur le PC. En attendant, le dessin reste.
+const OBJ=self.CRAFT_OBJETS,SRC='https://repoe-fork.github.io/poe2/',ART='Art/2DItems/',pics=new Map(),tables=new Map();
+const FILE={Amulets:'Amulet',Belts:'Belt',Rings:'Ring',Body_Armours:'Body Armour',Boots:'Boots',Gloves:'Gloves',Helmets:'Helmet',Bows:'Bow',Crossbows:'Crossbow',Quivers:'Quiver',Daggers:'Dagger',Foci:'Focus',Sceptres:'Sceptre',Spears:'Spear',Staves:'Staff',Wands:'Wand',Quarterstaves:'Warstaff',OneHand_Maces:'One Hand Mace',TwoHand_Maces:'Two Hand Mace',OneHand_Swords:'One Hand Sword',TwoHand_Swords:'Two Hand Sword',Bucklers:'Buckler',Tower_Shields:'TowerShield',Targes:'Targe',Crest_Shields:'CrestShield'};
+const fileOf=id=>FILE[Object.keys(FILE).find(k=>id===k||id.startsWith(k+'_'))];
+// Les données du moteur ajoutent « Perfect » à des essences qui n'ont qu'un seul rang en jeu.
+const nice=n=>{if(OBJ.art[n])return n;const s=n.replace(/^Perfect (?=Essence)/,'');return OBJ.art[s]?s:n.replace(/Runebinders/,'Runebinder’s').replace(/Runefathers/,'Runefather’s')};
+const db=new Promise(ok=>{try{const q=indexedDB.open('craft-images',1);q.onupgradeneeded=()=>q.result.createObjectStore('i');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch(e){ok(null)}});
+const lire=async k=>{const d=await db;return d?new Promise(ok=>{const q=d.transaction('i').objectStore('i').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()}):undefined};
+const ecrire=async(k,v)=>{try{(await db)?.transaction('i','readwrite').objectStore('i').put(v,k)}catch(e){}};
+const cherche=async u=>{const r=await fetch(SRC+encodeURI(u));if(!r.ok)throw Error(r.status);return r};
+const table=f=>{if(!tables.has(f))tables.set(f,(async()=>{let t=await lire('t:'+f);if(!t){t={};for(const b of Object.values(await(await cherche(`base_items/${f}.min.json`)).json()))if(b.visual_identity?.dds_file)t[b.name]=b.visual_identity.dds_file.replace(/\.dds$/,'');ecrire('t:'+f,t)}return t})());return tables.get(f)};
+async function charge(n,f){const b=Object.values(OBJ.bases).flat().find(b=>b[0]===n)?.[4],p=OBJ.art[n]||b,path=p?ART+p:(await table(f||'StackableCurrency'))[n];if(!path)throw Error(n);
+ let x=await lire(path);if(!x){x=await(await cherche(path+'.png')).blob();if(!/^image\//.test(x.type))throw Error(x.type);ecrire(path,x)}return URL.createObjectURL(x)}
+const poser=(n,u)=>document.querySelectorAll('[data-a]').forEach(e=>{if(e.dataset.a===n){e.innerHTML=`<img src="${u}" alt="">`;delete e.dataset.a}});
+const scan=()=>document.querySelectorAll('[data-a]').forEach(e=>{const n=e.dataset.a,u=pics.get(n);if(u)return typeof u==='string'?poser(n,u):0;if(pics.has(n))return;const p=charge(n,e.dataset.f).then(u=>{pics.set(n,u);poser(n,u)}).catch(()=>pics.set(n,0));pics.set(n,p)});
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+const qt=t=>esc(t).replace(/"/g,'&quot;');
+const ico=(n,alt,c='',f='')=>{const u=pics.get(n);return typeof u==='string'?`<span class="ic ${c}"><img src="${u}" alt=""></span>`:`<span class="ic ${c}" data-a="${qt(n)}" data-f="${f}">${alt||orb('annul')}</span>`};
+const modelsOf=id=>OBJ.bases[id]||[],defModel=id=>id==='Amulets'?'Gold Amulet':(modelsOf(id).find(b=>b[1]<=S.ilvl)||modelsOf(id)[0]||[bname(id)])[0];
+const model=()=>modelsOf(S.base).find(b=>b[0]===S.model)||modelsOf(S.base).find(b=>b[0]===defModel(S.base))||[bname(S.base),1,'',[],''];
+const baseIco=(c='')=>ico(model()[0],pic(),c,fileOf(S.base));
+const coin=x=>x>=S.rate?ico('Divine Orb',orb('exalt'),'coin'):ico('Exalted Orb',orb('exalt'),'coin');
+const cash=x=>money(x)+coin(x);
+const kindOf=(n,k)=>/^Omen/.test(n)?'bone':/Catalyst/.test(n)?'aug':k;
+const slots=q=>`<span class="slots">${q.use.map(u=>`<span class="slot" title="${qt(nice(u.name))}">${ico(nice(u.name),orb(kindOf(u.name,q.kind)))}${u.n>1.5?`<i>${nf(u.n,0)}</i>`:''}</span>`).join('')}</span>`;
+// ---- fenêtre d'objet
+const bdg=(m,t)=>`<span class="bd ${m.type==='suffix'?'s':''}">${m.type==='prefix'?'P':'S'}${m.source==='desecrated'?'D':m.source==='perfect_essence'?'E':tn(m,t)}</span>`;
+const count=L=>{const c=d=>L.filter(i=>grp(S.aff[i][0]).type===d).length;return `Préfixes ${c('prefix')} sur 3 · Suffixes ${c('suffix')} sur 3`};
+const frame=(cls,ttl,line2,body)=>`<div class="nm">${ttl?`<span>${ttl}</span>`:''}<span>${line2}</span></div><div class="art">${baseIco()}</div>${body}`;
+const head=L=>{const b=model();return `<div class="pr">${b[3].map(([k,v])=>`${k} : <b>${v}</b>`).join('<br>')}${b[3].length?'<br>':''}Niveau d’objet : <b>${+S.ilvl||'?'}</b><br>${count(L)}</div>${b[2]?`<div class="sep"></div><div class="imp">${esc(b[2])}</div>`:''}<div class="sep"></div>`};
+function want(){const P=[],X=[];S.aff.forEach(([id,t],i)=>{const m=grp(id),ok=x=>x.tiers.some(t=>t.ilvl<=S.ilvl);
+  const Q=m.type==='prefix'?P:X;Q.push(`<li class="${m.source==='desecrated'?'ab':''}"><small>${Q.length?'':Q===P?'Prefix':'Suffix'}</small><div><label class="pick"><span class="tx">${esc(line(m,t))}</span><select id="g${i}" data-g="${i}" aria-label="Affixe ${i+1}">${mods().map(([n,L])=>{const q=L.filter(ok);return q.length?`<optgroup label="${n}">${q.map(x=>`<option value="${x.id}" ${x.id===id?'selected':''} ${x.id!==id&&!fits(x,i)?'disabled':''}>${esc(best1(x)?line(x,0):x.text.replace(/#/g,'…').replace(/\n/g,' + '))}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>${best1(m)?`<span class="st">${esc(nice(tag1(m,t)))}</span>`:`<label class="pick"><span class="st">${tn(m,t)>1?`palier ${tn(m,t)} ou mieux`:'meilleur palier'}</span><select id="l${i}" data-l="${i}" aria-label="Palier minimum de ${qt(sname(m))}">${m.tiers.map((x,k)=>[x,k]).reverse().map(([x,k])=>x.ilvl>S.ilvl?'':`<option value="${k}" ${k===t?'selected':''}>T${tn(m,k)}${tn(m,k)>1?' ou mieux':''} : ${(x.ranges||[]).map(rng).join(' / ')}</option>`).join('')}</select></label>`}</div><button data-x="${i}" aria-label="Retirer ${qt(sname(m))}">✕</button></li>`)});
+ const fr=(n,d,s)=>n?`<li class="free"><small>${n>2?s:''}</small><span class="st">${n>1?n+' '+d+'s libres':d+' libre'}</span></li>`:'';
+ $('want').innerHTML=frame('','Ton objectif',esc(model()[0]),head(S.aff.map((_,i)=>i))+`<ul class="gm">${P.join('')}${fr(3-P.length,'préfixe','Prefix')}${X.join('')}${fr(3-X.length,'suffixe','Suffix')}</ul>`)}
+
+function form(){
+ $('base').innerHTML=[...BASE.keys()].map(k=>[bname(k),k]).sort((x,y)=>x[0]<y[0]?-1:1).map(([t,k])=>`<option value="${k}">${t}</option>`).join('');$('base').value=S.base;
+ $('ilvl').value=S.ilvl;$('bprice').value=S.bprice;$('budget').value=S.budget;$('tv').value=S.tv;$('clean').value=S.clean?'1':'';$('maxb').value=maxb()||'';
+ const ML=modelsOf(S.base);$('model').innerHTML=ML.map(b=>`<option value="${qt(b[0])}">${esc(b[0])} · niveau ${b[1]}</option>`).join('');$('model').value=model()[0];$('model').parentNode.hidden=!ML.length;want();volet();
+ $('bnote').innerHTML=S.bset?'':'<span class="bad">Prix de base à vérifier :</span> cette valeur est une supposition, et elle change la recette. Mets ce que tu paies vraiment.';
+ $('addaff').disabled=S.aff.length>=MAX||!first();$('addaff').textContent=S.aff.length>=MAX?MAX+' affixes au maximum':'Ajouter un affixe';
+ $('pdate').textContent=`Prix poe.ninja du ${new Date(S.pxAt||D.sheet.updatedAt).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}${Object.keys(S.px).length&&!S.pxAt?', certains modifiés par toi':''}, en Exalted Orbs. 1 div = ${nf(S.rate,0)} ex.`;
+ prices();
+ $('limits').innerHTML=['Les règles, les poids et les probabilités viennent de POE2HTC, un outil libre (AGPL-3.0). Les poids sont des mesures de la communauté, pas des chiffres officiels.','La recette vise un affixe à la fois et regroupe les cas rares, pour rester simple à suivre. Un plan qui change d’avis à chaque orbe coûterait un peu moins cher, mais serait illisible.','Le temps est estimé : 1,5 seconde par orbe et 30 secondes par base achetée.','Omen of Whittling ne sert que pour retirer un affixe sorti trop faible. Pas pris en compte : omens d’Erasure, Forgemarks et runes.','Les images du jeu appartiennent à Grinding Gear Games. Elles sont téléchargées une fois depuis RePoE, puis gardées sur ton PC. Sans connexion, un dessin les remplace.','Les poids des affixes désécrés sont une supposition de POE2HTC, faute de mesure.','Quatre affixes au maximum pour l’instant : au-delà, le calcul demande trop de temps et de mémoire.'].map(x=>`<li>${x}</li>`).join('');
+}
+const MAX=4;
+// Les prix à corriger : d'abord ce que la recette achète.
+function prices(){const P=sheet(),val=k=>k.startsWith('Omen')?P.omens[k]:k in P.bones?P.bones[k]:P.prices[k],seen=new Map();
+ (plan?.steps||[]).flatMap(s=>s.rows).forEach(s=>s.use.forEach(u=>{const k=pkey(u.id);if(k!=='exalt'&&!seen.has(k))seen.set(k,u.name)}));
+ $('plist').innerHTML=seen.size?'<p class="small">Ce que la recette utilise :</p>'+[...seen].map(([k,t],i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-top:6px"><label class="px" style="display:flex;align-items:center" for="px-${i}">${ico(nice(t),orb('annul'))}${esc(nice(t))}</label><input id="px-${i}" data-p="${esc(k)}" type="number" min="0" step="any" value="${+(+val(k)||0).toPrecision(4)}"></div>`).join(''):''}
+function fits(m,i){const o=S.aff.filter((_,k)=>k!==i).map(a=>grp(a[0]));const f=x=>[x.family,...(x.families||[])];
+ return !o.some(x=>x.id===m.id||f(x).some(y=>y&&f(m).includes(y)))&&o.filter(x=>x.type===m.type).length<3&&!(m.source!=='normal'&&o.some(x=>x.source===m.source))}
+const pickTier=m=>{const L=m.tiers.map((t,k)=>k).filter(k=>m.tiers[k].ilvl<=S.ilvl);return L[Math.max(0,L.length-3)]??0};
+const first=()=>mods().slice(0,2).flatMap(x=>x[1]).find(m=>fits(m,-1)&&m.tiers.some(t=>t.ilvl<=S.ilvl));
+
+let pret=false;
+function run(now){save();clearTimeout(timer);timer=setTimeout(async()=>{
+ const stop=t=>{n++;if(wk){wk.terminate();wk=null}$('result').hidden=true;$('prog').hidden=true;$('status').innerHTML=t};
+ if(!S.aff.length)return stop('Ajoute au moins un affixe pour obtenir une recette.');
+ if(!(S.bprice>0))return stop('<span class="bad">Indique le prix d’une base blanche.</span> Même une base ramassée a une valeur, et à 0 l’outil en gaspillerait des centaines.');
+ const cfg={base:S.base,ilvl:S.ilvl,cost:+S.bprice,tick:S.tv*S.rate/3600,maxBases:maxb(),clean:!!S.clean,targets:S.aff.map(([modId,minTierIndex])=>({modId,minTierIndex}))},id=++n,msg={donnees:{mods:D.mods,bases:D.bases},sheet:sheet(),cfg};
+ const done=r=>{if(id===n){$('prog').hidden=true;show(r)}};
+ $('status').textContent=S.aff.length>3?'Calcul de la recette… Avec 4 affixes, compte de 30 secondes à 1 min 30.':'Calcul de la recette…';$('prog').hidden=false;$('prog').firstChild.style.width='4%';$('result').style.opacity=.45;$('live').inert=$('full').inert=true;
+ if(wk)wk.terminate();wk=null;
+ const local=()=>{const go=()=>setTimeout(()=>{if(id!==n)return;let r;try{r=CRAFT_CALCUL(msg)}catch(e){r={error:String(e.message||e)}}done(r)},30);if(self.CRAFT_CALCUL)return go();const s=document.createElement('script');s.src='moteur.js';s.onload=go;s.onerror=()=>done({error:'Le fichier moteur.js est introuvable.'});document.head.append(s)};
+ try{const u=await codeURL();if(id!==n)return;const k=wk=new Worker(u);k.onmessage=e=>{if(id!==n)return;if(e.data.r)done(e.data.r);else $('prog').firstChild.style.width=Math.max(4,e.data.f*100)+'%'};k.onerror=e=>{e.preventDefault();k.terminate();if(id===n){wk=null;local()}};k.postMessage(msg)}catch(e){if(id===n)local()}
+},now?0:350)}
+
+function show(r){halt();sel=null;
+ $('result').style.opacity=1;$('live').inert=$('full').inert=false;
+ if(r.error){$('result').hidden=true;$('status').innerHTML='<span class="bad">Aucune recette trouvée.</span> Essaie un palier plus bas, un niveau d’objet plus haut ou un affixe de moins.<br><span class="small">Raison donnée par le moteur : '+esc(r.error)+'</span>';return}
+ buildView(r);$('status').textContent='';$('result').hidden=false;
+ const q=p=>r.luck[Math.min(r.luck.length-1,Math.floor(r.luck.length*p))];
+ $('total').innerHTML='≈ '+cash(r.total);
+ $('luck').innerHTML=`en moyenne. Une fois sur deux sous <b>${money(q(.5))}</b>, neuf fois sur dix sous <b>${money(q(.9))}</b>.`;
+ $('simple').textContent=`En moyenne : ${num(r.bases)} base${r.bases>=2?'s':''}, ${nf(r.clicks,0)} orbes, environ ${dur(r.hours)} de manipulation, achat des bases compris.`;
+ const F=(r.offers||[]).filter(o=>o.total<r.total*.95);$('offers').innerHTML=F.length?`Moins cher avec plus de bases : ${F.map(o=>{const b=o.bases>=100?Math.ceil(o.bases/50)*50:Math.ceil(o.bases/5)*5;return `<button data-b="${b}">${nf(b,0)} bases, environ ${money(o.total)}</button>`}).join('')}`:'';
+ budget();prices();reset();restore();tab(S.tab);
+}
+function budget(){const b=+S.budget*S.rate;if(!plan||!(b>0)){$('bud').innerHTML='';return}const k=plan.luck.filter(x=>x<=b).length/plan.luck.length;$('bud').innerHTML=`Avec ${nf(+S.budget,2)} div, tu finis l’objet <b class="${k>.7?'ok':k<.4?'bad':''}">${k<.01?'moins d’1 fois':nf(k*100,0)+' fois'} sur 100</b>.`}
+const maxb=()=>S.maxb??50;
+const sig=()=>JSON.stringify([3,S.base,S.ilvl,S.aff,S.bprice,S.px,S.tv,maxb(),...(S.clean?['vide']:[])]);
+const keep=()=>{S.prog={sig:sig(),pos,spent,orbs};save()};
+function restore(){const p=S.prog;if(p&&p.sig===sig()&&p.pos&&(p.pos.done||plan.steps[p.pos.k])){({pos,spent,orbs}=p)}}
+const first0=()=>ST().findIndex(s=>s.start);
+// Deux niveaux : `plan.steps` suit chaque situation (étape par étape), `plan.view` regroupe celles qui bouclent entre elles (schéma et liste).
+let fin=0;const ST=()=>fin?plan.steps:plan.view,fine=f=>{const o=fin;fin=1;try{return f()}finally{fin=o}};
+const viewOf=k=>plan.view.findIndex(v=>v.src.includes(k));
+function buildView(P){const T=P.steps,n=T.length,all=S.aff.map((_,i)=>i),E=T.map((s,k)=>s.out.filter(o=>typeof o.to==='number'&&o.to!==k&&!T[o.to].start&&o.p>=(o.loss.length?.15:.002)*(1-s.stay)).map(o=>o.to));
+ const go=k=>{const Z=new Set([k]),q=[k];while(q.length)for(const j of E[q.pop()])if(!Z.has(j)){Z.add(j);q.push(j)}return Z},R=T.map((_,k)=>go(k)),id=T.map(()=>-1),V=[];
+ T.forEach((_,k)=>{if(id[k]<0){const L=T.map((_,j)=>j).filter(j=>j===k||!T[k].start&&!T[j].start&&R[k].has(j)&&R[j].has(k)&&T[j].have.length===T[k].have.length&&T[j].f===T[k].f);L.forEach(j=>id[j]=V.length);V.push(L)}});
+ const act=q=>q.use.map(u=>u.name).join('+'),top=k=>act(T[k].rows.slice().sort((a,b)=>b.uses-a.uses)[0]);
+ T.forEach((s,k)=>{if(s.start||!s.have.length||V[id[k]].length<1)return;const j=T.findIndex((t,j)=>j!==k&&!t.start&&t.f===s.f&&t.have.length<s.have.length&&t.have.every(i=>s.have.includes(i))&&R[k].has(j)&&R[j].has(k)&&s.rows.every(q=>act(q)===top(j)));if(j>=0&&id[j]!==id[k]){V[id[k]]=V[id[k]].filter(x=>x!==k);V[id[j]].push(k);id[k]=id[j]}});
+ {const keep=V.map((L,i)=>[L,i]).filter(([L])=>L.length);keep.forEach(([L],i)=>L.forEach(k=>id[k]=i));V.splice(0,V.length,...keep.map(z=>z[0]))}
+ const uniq=L=>{const m=new Map();for(const o of L){const k=[o.to,o.gain,o.loss,o.fr].join('|'),q=m.get(k);if(!q)m.set(k,{...o});else{for(const f of['low','full','four'])q[f]=(q[f]*q.p+o[f]*o.p)/(q.p+o.p);q.p+=o.p}}return[...m.values()].sort((a,b)=>b.p-a.p)},to=t=>typeof t==='number'?id[t]:t;
+ plan=P;P.view=V.map(L=>{if(L.length===1){const s=T[L[0]];return{...s,src:L,out:uniq(s.out.map(o=>({...o,to:to(o.to)})))}}
+  const U=L.reduce((a,k)=>a+T[k].uses,0),inn=(k,f)=>T.reduce((a,s,j)=>a+(L.includes(j)?0:s.out.reduce((b,o)=>b+(o.to===k&&(f||!o.loss.length)?o.p*s.uses:0),0)),0),e=L.slice().sort((a,b)=>inn(b)-inn(a)||inn(b,1)-inn(a,1)||T[b].uses-T[a].uses)[0],have=T[e].have.filter(i=>L.every(k=>T[k].have.includes(i)||T[k].uses<.005*U));
+  const out=uniq(L.flatMap(k=>T[k].out.filter(o=>!L.includes(o.to)).map(o=>({...o,to:to(o.to),p:o.p*T[k].uses/U}))));
+  const m=new Map();for(const k of L)T[k].rows.forEach((q,i)=>{const w=fine(()=>when(T[k],i)),h=T[k].have.filter(x=>!have.includes(x)),key=q.use.map(u=>u.name).join('+')+'|'+w,z=m.get(key);if(z){z.uses+=q.uses;z.spend+=q.spend;if(!z.held.some(x=>x.join()===h.join()))z.held.push(h)}else m.set(key,{...q,held:[h],w,part:k})});
+  const rows=[...m.values()].map(q=>({...q,cost:q.spend/q.uses})).sort((a,b)=>Math.min(...a.held.map(h=>h.length))-Math.min(...b.held.map(h=>h.length))||b.uses-a.uses),stay=1-out.reduce((a,o)=>a+o.p,0),end=L.slice().sort((a,b)=>{const f=k=>T[k].uses*T[k].out.reduce((x,o)=>x+(o.to==='done'?o.p:0),0);return f(b)-f(a)})[0];
+  const gn=new Map();out.forEach(o=>o.gain.forEach(g=>gn.set(g,(gn.get(g)||0)+o.p)));
+  return{...T[e],src:[e,...L.filter(k=>k!==e)],loop:1,ah:T[e].have,have,rows,out,uses:U,spend:L.reduce((a,k)=>a+T[k].spend,0),stay,back:0,end:T[end].end,aim:[...gn].sort((a,b)=>b[1]-a[1])[0]?.[0]??T[e].aim}});
+ // Chemin dessiné : à chaque étape, la suite que suivent vraiment le plus de crafts.
+ const seen=[];let k=P.view.findIndex(s=>s.start);while(typeof k==='number'&&k>=0&&!seen.includes(k)){seen.push(k);k=nextOf(P.view[k],seen)}
+ P.view.forEach((s,i)=>s.main=seen.includes(i));P.line=seen}
+const nextOf=(s,seen)=>s.out.filter(o=>o.to==='done'||typeof o.to==='number'&&!seen.includes(o.to)&&!(o.fr>S.aff.length)).map(o=>[o.to,o.p*(o.loss.length?.001:1)]).sort((a,b)=>Math.abs(a[1]-b[1])<.1*Math.max(a[1],b[1])?(ST()[a[0]]?.left??0)-(ST()[b[0]]?.left??0):b[1]-a[1])[0]?.[0];
+function reset(){hist=[];spent=+S.bprice;orbs=0;pos={k:fine(first0)}}
+
+// ---- mots
+const useName=s=>{const N=s.use.map(u=>(u.n>1.5?nf(u.n,0)+' × ':'')+nice(u.name)),m=N.pop();return `<b>${esc(m)}</b>${N.length?`<br><span class="small">avec ${esc(list(N))}</span>`:''}`};
+const names=L=>esc(list(L.filter(i=>i>=0).map(sh))),or=L=>esc(L.map(sh).join(' ou '));
+const sd=i=>i<0?'affixe':grp(S.aff[i][0]).type==='prefix'?'préfixe':'suffixe',miss=s=>S.aff.map((_,i)=>i).filter(i=>!s.have.includes(i));
+const keepF=s=>{const L=[...new Set(s.out.filter(o=>o.fr&&typeof o.to==='number'&&s.have.includes(o.fr-1)).map(o=>o.fr-1))];return L.length?L:s.have};
+const isF=s=>s.rows.some(r=>r.kind==='frac');
+// Ce que l'étape rapporte vraiment : la réussite la plus fréquente.
+const wins=s=>s.out.filter(o=>o.gain.length&&!o.loss.length).sort((a,b)=>b.p-a.p);
+const goals=s=>{if(s.aim<0)return[];const w=wins(s);if(!w.length||!s.have.length)return[s.aim];const c=new Map();w.forEach(o=>o.gain.forEach(g=>c.set(g,(c.get(g)||0)+o.p)));const m=Math.max(...c.values()),L=[...c].filter(([,p])=>p>=m*.25).map(z=>z[0]);return L.includes(s.aim)?[s.aim,...L.filter(x=>x!==s.aim)]:L};
+const sure=s=>!s.loop&&s.stay<1e-6&&wins(s).reduce((a,o)=>a+o.p,0)>.999;
+// Part des sorties d'une étape qui donnent un affixe voulu : au-delà de la moitié, on le cherche vraiment.
+const seeks=s=>{const L=s.out.filter(o=>o.to!=='restart'),t=L.reduce((a,o)=>a+o.p,0);return t>0&&L.reduce((a,o)=>a+(o.gain.length?o.p:0),0)>.5*t};
+const prep=s=>!s.loop&&!isF(s)&&!seeks(s)&&(s.start&&s.stay<.01||s.r2<2&&!s.start&&!sure(s)||!s.f&&s.have.length>0&&s.out.some(o=>!o.gain.length&&!o.loss.length&&typeof o.to==='number'&&ST()[o.to].have.join()===s.have.join()&&o.p>.3*(1-s.stay)));
+// Ce qu'une étape à plusieurs situations rapporte, du plus fréquent au plus rare.
+const loopGoals=s=>{const c=new Map();let t=0;wins(s).forEach(o=>{t+=o.p;o.gain.length<3&&o.gain.forEach(g=>c.set(g,(c.get(g)||0)+o.p))});const L=[...c].filter(z=>z[1]>.1*t).sort((a,b)=>b[1]-a[1]).map(z=>z[0]);return L.length?L:[s.aim]};
+function title(s){
+ if(s.aim<0)return 'Retirer les affixes en trop';
+ if(s.loop)return'Obtenir '+or(loopGoals(s));
+ if(isF(s))return `Fracturer ${or(keepF(s))}`;
+ if(prep(s))return s.r<2?`Passer l’objet en ${ST()[s.out.filter(o=>typeof o.to==='number').sort((a,b)=>b.p-a.p)[0]?.to]?.arr.r===1?'magique':'rare'}`:'Compléter à 4 affixes';
+ const g=goals(s);return (s.start||s.r2===2&&!s.have.length?'Trouver ':'Obtenir ')+(g.length>1&&g.includes(s.aim)&&s.out.some(o=>o.gain.length===1&&o.gain[0]===s.aim)&&!s.out.some(o=>o.gain.length===1&&o.gain[0]!==s.aim)?names([s.aim]):s.out.some(o=>o.gain.length===1)?or(g):names(g))}
+// Quand utiliser quel orbe, avec ce qui se lit sur l'objet.
+const heldText=(s,r)=>{const H=r.held.slice().sort((a,b)=>a.length-b.length),one=H.filter(h=>h.length===1).map(h=>h[0]),two=H.filter(h=>h.length>1),z=[];if(H.some(h=>!h.length))z.push('aucun autre affixe voulu');if(one.length)z.push(or(one)+(one.length>1?' seul':''));if(two.length)z.push(two.map(names).join(', ou '));return z.join(', ou ')};
+function when(s,i){const L=s.rows,r=L[i];if(s.loop){const t=heldText(s,r),w=r.w;return`<b>${t[0].toUpperCase()+t.slice(1)}</b>${w?' · '+w[0].toLowerCase()+w.slice(1):''}`}if(L.length<2)return'';if(r.sweep)return'S’il y a plus d’un affixe inutile';if(s.aim<0)return r.side?`S’il y a un ${r.side==='prefix'?'préfixe':'suffixe'} en trop`:'Sinon';if(r.kind==='chaos'&&L.length===2&&L.some(q=>q.sweep))return'Quand il n’en reste qu’un';const weak=`${names([s.aim])} sorti trop faible`;if(r.whittle)return weak[0].toUpperCase()+weak.slice(1);if(r.light)return`Si l’affixe désécré n’est pas le bon${L.some(q=>q!==r&&q.when.length&&q.when.every(w=>w.flag&&w.room))?` et qu’il n’y a plus de ${sd(s.aim)} libre`:''}`;const all=(k,v,q=r)=>q.when.every(w=>w[k]===v),same=L.filter(q=>q!==r&&q.when.some(w=>r.when.some(x=>x.r===w.r))),d=sd(s.aim);
+ if(all('r',0))return 'Base blanche';const mg=all('r',1);
+ if(!same.length)return mg?(L.some(q=>q!==r&&all('r',0,q))&&r.when.every(w=>!w.room)?'Pas trouvé, objet plein':'Objet magique'):all('r',2)?(all('room',1)?'Objet rare, tant qu’il reste une place':'Objet rare'):'Sinon';
+ if(all('two',1)&&all('flag',0)&&same.some(q=>q.when.some(w=>w.room&&!w.two&&!w.low)))return`Tant qu’il reste deux ${d}s libres`;
+ if(r.kind==='bone'&&same.some(q=>q.kind==='exalt'&&all('two',1,q))&&all('two',0)&&all('room',1))return`Quand il ne reste qu’un ${d} libre`;
+ if(r.when.some(w=>w.low)&&r.when.every(w=>w.low||!w.room))return r.when.some(w=>!w.low)?`Plus de ${d} libre, ou ${weak}`:weak[0].toUpperCase()+weak.slice(1);
+ if(all('room',1)&&all('low',0)||all('room',1)&&same.some(q=>all('room',0,q)))return mg?'S’il reste une place':all('flag',1)&&same.some(q=>all('flag',0,q)&&q.when.some(w=>w.room))?`${d[0].toUpperCase()+d.slice(1)} libre, mais l’affixe désécré est raté`:all('four',1)&&same.some(q=>q.when.every(w=>w.room&&!w.four))?`${d[0].toUpperCase()+d.slice(1)} libre, 4 affixes ou plus`:all('four',0)&&same.some(q=>q.when.every(w=>w.room&&w.four))?`${d[0].toUpperCase()+d.slice(1)} libre, moins de 4 affixes`:`S’il reste un ${d} libre${all('flag',0)&&same.some(q=>all('flag',1,q)&&all('room',1,q))?', pas encore d’affixe désécré':''}`;
+ if(all('room',0))return mg?'S’il n’y a plus de place':`Plus de ${d} libre${all('flag',0)&&same.some(q=>q.when.some(w=>w.flag))?', aucun affixe désécré':''}`;
+ const od=d==='préfixe'?'suffixe':'préfixe';if(all('oj',1)&&same.some(q=>q.when.some(w=>!w.oj)))return`S’il y a un ${od} inutile`;if(all('oj',0)&&same.some(q=>q.when.some(w=>w.oj)))return`Sans ${od} inutile`;
+ return 'Sinon'}
+// Une Perfect Essence qui donne l'affixe voulu sous un autre nom.
+const altNote=q=>{if(q.kind!=='pess'||!(q.target>=0)||grp(S.aff[q.target][0]).source==='perfect_essence')return'';const n=q.use.at(-1).name,m=[...MOD.values()].find(m=>m.source==='perfect_essence'&&m.id.startsWith(S.base+'/')&&m.tiers[0].name===n);return m?`<br><span class="dim small">Donne « ${esc(line(m,0))} », qui vaut ton ${esc(sh(q.target))}</span>`:''};
+function does(s,q){const t=q.target>=0?esc(sh(q.target)):'un affixe',f=q.side==='prefix'?'préfixe':'suffixe',n=s.have.length+(s.f?0:0);
+ if(q.kind==='bone')return `Révèle trois ${q.side?f+'s':'affixes'} au choix : prends ${names([s.aim])} s’il y est.${q.when.every(w=>!w.room)?' Comme il n’y a plus de place, il en remplace un au hasard.':''}${q.echoes?' Sinon, l’Omen of Abyssal Echoes en tire trois autres.':''}`;
+ return {trans:'Donne un affixe à la base.',aug:'Ajoute un deuxième affixe.',regal:'Rend l’objet rare et ajoute un affixe.',alch:'Rend l’objet rare avec quatre affixes.',ess:`Rend l’objet rare et ajoute ${t}, garanti.`,pess:`Ajoute ${t}, garanti, à la place ${q.side?`d’un ${f}`:'d’un autre affixe'}.`,exalt:(q.catalyst?'Mets d’abord 20 % de qualité avec les catalyseurs : l’omen la consomme pour favoriser le bon type d’affixe. ':'')+(q.side?`Ajoute un ${f}.`:'Ajoute un affixe.'),chaos:q.whittle?`Retire l’affixe de plus bas niveau et en ajoute un au hasard. Ici, c’est ${names([s.aim])} trop faible, ou un affixe inutile encore plus bas : ${names(s.have)} ne risque${s.have.length>1?'nt':''} rien.`:'Remplace un affixe au hasard.',annul:q.sweep?`Retire un affixe au hasard. À ce stade, ${names(locked(s))} ${locked(s).length>1?'sont fracturés':'est fracturé'}. Garde un seul affixe inutile : le Chaos le remplacera, et l’objet restera propre.`:q.light?'Retire l’affixe désécré, et lui seul.':q.side?`Retire un ${f} au hasard.`:'Retire un affixe au hasard, pour refaire de la place.',frac:'Fracture un affixe au hasard parmi ceux de l’objet.'}[q.kind]||''}
+const locked=s=>s.have.filter(i=>s.f===i+1||grp(S.aff[i][0]).fractures);
+function goalText(s){
+ const alt=s.have.length||prep(s)?[]:[...new Set(s.out.filter(o=>o.gain.length&&!o.gain.includes(s.aim)).flatMap(o=>o.gain))].filter(i=>plan.alts.includes(i));
+ if(s.loop){const lk=locked(s),bk=s.out.filter(o=>o.loss.length&&!o.gain.length&&typeof o.to==='number'),p=bk.reduce((a,o)=>a+o.p,0)/(1-s.stay),n=mains().findIndex(z=>z[1]===bk.sort((a,b)=>b.p-a.p)[0]?.to),g=loopGoals(s).filter(i=>!lk.includes(i));return `Continue jusqu’à obtenir <b>${g.map(goal).join('</b>, ou <b>')}</b>${g.length>1&&s.rows.every(q=>q.held.every(h=>h.length))?', selon ce que l’objet a déjà':''}. Regarde les affixes voulus qu’il a, et suis la ligne qui correspond.${p>.03?` Un affixe déjà obtenu peut sauter : c’est prévu dans le prix${n>=0?`, tu reviens alors à une étape précédente`:''}.`:''}${lk.length?` ${names(lk)} ${lk.length>1?'sont fracturés et ne bougent':'est fracturé et ne bouge'} plus.`:''}`}
+ if(isF(s))return `Il faut que ce soit <b>${or(keepF(s))}</b>. Ensuite, plus rien ne pourra le retirer. Depuis la 1.0, un affixe désécré ne compte pas dans les 4 requis.`;
+ if(s.aim<0){const x=s.have.filter(i=>!locked(s).includes(i)),p=s.out.reduce((a,o)=>a+(o.loss.length?o.p:0),0)/(1-s.stay);return `Tous les affixes voulus sont là. Il reste à vider les places en trop.${x.length&&p>1e-4?` Le risque : perdre ${or(x)}, environ ${p<.01?'moins d’une fois':Math.round(p*100)+' fois'} sur 100.`:' Tu ne risques rien.'}`}
+ if(prep(s))return s.r<2?`Peu importe ce qui sort${wins(s).length?`, même si ${or([...new Set(wins(s).flatMap(o=>o.gain))])} serait un beau coup`:''}.`:'Il en faut 4 pour utiliser le Fracturing Orb. Peu importe lesquels.';
+ const g=goals(s),both=!s.out.some(o=>o.gain.length===1),T=!s.have.length?g:both?g:g.filter(x=>s.out.some(o=>o.gain.length===1&&o.gain[0]===x)),one=g.map(goal);
+ let t=sure(s)?`<b>${one.join('</b> et <b>')}</b> à coup sûr.`:`Continue jusqu’à <b>${(T.length?T:g).map(goal).join(both?'</b> et <b>':'</b>, ou <b>')}</b>.`;
+ if(sure(s)){const x=s.have.filter(i=>!locked(s).includes(i));return t+(s.rows[0].kind!=='pess'?'':x.length?` Attention, ${names(x)} peut partir.`:' Rien d’important ne peut partir.')}
+ const also=s.have.length?miss(s).filter(i=>!T.includes(i)&&s.out.some(o=>!o.loss.length&&o.gain.length===1&&o.gain[0]===i)):[];if(also.length)t+=` Si ${or(also)} tombe d’abord, garde-le aussi.`;
+ const ig=miss(s).filter(i=>!T.includes(i)&&!also.includes(i)&&!alt.includes(i)&&grp(S.aff[i][0]).source==='normal');
+ if(ig.length&&s.rows.some(q=>['chaos','exalt','trans','aug','alch','regal'].includes(q.kind)))t+=` Si ${names(ig)} tombe${ig.length>1?'nt':''} avant, c’est un bonus : ne t’arrête pas pour ça.`;
+ if(alt.length)t+=` Si <b>${or(alt)}</b> tombe d’abord, garde-le aussi : la suite est prévue.`;
+ const risk=s.have.filter(i=>s.out.reduce((a,o)=>a+(o.loss.includes(i)?o.p:0),0)>.03*(1-s.stay));if(risk.length)t+=` Le risque : perdre ${names(risk)}.`;else if(s.have.some(i=>!locked(s).includes(i)&&s.out.some(o=>o.loss.includes(i)))){const f=s.have.filter(i=>s.out.some(o=>o.loss.includes(i))),p=s.out.reduce((a,o)=>a+(o.loss.length?o.p:0),0)/(1-s.stay);t+=` ${names(f)} ne risque${f.length>1?'nt':''} presque rien : perdu ${p<.01?'moins d’une fois':`environ ${Math.round(p*100)} fois`} sur 100.`}else if(locked(s).length&&s.rows.some(q=>q.kind==='chaos'||q.kind==='annul'))t+=` ${names(locked(s))} ${locked(s).length>1?'sont fracturés':'est fracturé'}, tu ne risques rien.`;
+ return t}
+const stopText=s=>{const R=s.out.filter(o=>o.to==='restart'&&!o.loss.length&&!o.fr),p=R.reduce((a,o)=>a+o.p,0);if(s.start&&s.r===0)return s.back>.05*(1-s.stay)?`Objet plein sans ${names([s.aim])} ? Prends une nouvelle base.`:'';if(isF(s)||!(p>0))return'';return R.reduce((a,o)=>a+o.p*o.full,0)>p*.5?`Plus de ${sd(s.aim)} libre et rien trouvé ? Prends une nouvelle base.`:'L’objet est bloqué ? Prends une nouvelle base.'};
+// Combien de fois l'étape doit être réussie avant de finir l'objet, et l'étape suivante qui en est la cause.
+const redo=s=>s.uses*s.out.reduce((a,o)=>a+(o.to!=='restart'&&!o.loss.length?o.p:0),0);
+const redoText=s=>{const n=redo(s);if(n<1.5)return'';const k=ST().indexOf(s),L=mains(),fail=t=>t.out.reduce((a,o)=>a+(o.to==='restart'||o.loss.length?o.p:0),0)/Math.max(1e-9,1-t.stay),at=L.findIndex(z=>z[1]===k),w=at<0?null:L.map((z,j)=>[j,fail(ST()[z[1]])]).filter(z=>z[0]>at).sort((a,b)=>b[1]-a[1])[0];
+ return `<p class="small redo">Étape à réussir environ <b>${num(n)} fois</b> pour un objet fini${w&&w[1]>.1?` : l’étape ${w[0]+1} rate ${w[1]>.99?'plus de 99':Math.round(w[1]*100)} fois sur 100, et il faut alors recommencer`:''}. Au total, ≈ ${nf(s.uses,0)} orbes.</p>`};
+const rowsHtml=(s,d,extra)=>`<div class="rows">${s.rows.map((q,i)=>[q,when(s,i),Math.min(...q.when.map(w=>w.r))]).filter(([q])=>d||q.whittle||q.sweep||q.uses>=(s.loop?.001:.02)*s.uses||!s.loop&&q.uses>=.5).sort((x,y)=>s.loop?0:x[2]-y[2]||/^Tant qu/.test(y[1])-/^Tant qu/.test(x[1])||(x[0].whittle?1:0)-(y[0].whittle?1:0)||/^Sinon/.test(x[1])-/^Sinon/.test(y[1])||/plus de/i.test(x[1])-/plus de/i.test(y[1])).map(([q,w])=>{return `${extra?'<div class="rb">':''}<div class="rw">${slots(q)}<span>${w?`<span class="if small">${w}</span><br>`:''}${useName(q)}${altNote(q)}${d?`<br><span class="dim small">${does(s,q)}</span>`:''}</span><span class="n">${d?cash(q.cost)+' pièce':'≈ '+(redo(s)>=1.5?(q.uses/redo(s)<.1?'rare':num(q.uses/redo(s)))+' par réussite':q.uses<.1?'rare':num(q.uses))}</span></div>${extra?extra(q)+'</div>':''}`}).join('')}</div>${d?'':redoText(s)}`;
+
+// ---- vue complète
+const mains=()=>fin?plan.steps.map((s,i)=>[s,i]).filter(z=>z[0].main):plan.line.map(i=>[plan.view[i],i]);
+const twin=(s,m)=>prep(s)&&s.have.join()===m.have.join()&&s.f===m.f;
+const homeOf=k=>{const s=ST()[k];if(s.main)return k;const h=mains().find(([m])=>twin(s,m));return h?h[1]:-1};
+// Les autres chemins : un départ différent tombé en premier, ou un affixe arrivé en avance.
+const altOf=s=>plan.alts.find(a=>s.f?s.f===a+1:s.have.includes(a)&&!s.have.includes(plan.order[0]));
+function groups(L){const G=new Map();L.forEach(z=>{const a=altOf(z[0]),k=a==null?'Si d’autres bons affixes tombent en avance':`Si ${names([a])} tombe en premier`;if(!G.has(k))G.set(k,[]);G.get(k).push(z)});return [...G]}
+function whyOrder(){const o=plan.starts,b=plan.order[0];if(S.aff.length<2)return'';const other=o.filter(s=>s.t!==b&&s.R>plan.withTime*1.05).sort((x,y)=>x.R-y.R).slice(0,3);
+ return other.length?`<b>Pourquoi commencer par ${names([b])} ?</b> Partir de ${other.map(s=>`${names([s.t])} reviendrait ${nf(s.R/plan.withTime,1)} fois plus cher`).join(', de ')}.`:''}
+function full(){
+ const base=plan.bases*S.bprice,M=mains(),card=(s,i,t)=>`<button class="card ${!pos.done&&ST()[i].src?.includes(pos.k)?'here':''}" data-s="${i}">${(m=>`<span class="no"><span>${m?m[1]:'·'}</span></span><span><span class="ph"><h3>${m?m[2]:t}</h3><b>${cash(s.spend+(s.start?base:0))}</b></span><span>${goalText(s)} ${stopText(s)}</span>${rowsHtml(s)}</span>`)(/^(\d+)\. (.*)$/.exec(t))}</button>`;
+ const extra=ST().map((s,i)=>[s,i]).filter(([s])=>!s.main),pre=extra.filter(([,i])=>homeOf(i)>=0),luck=extra.filter(([s,i])=>homeOf(i)<0&&s.uses>=.01);
+ const w=whyOrder();
+ $('full').innerHTML=`<p>Si tu trouves l’objet fini à moins de <b class="ok">${money(plan.total)}</b>, achète-le. Clique sur une étape pour la suivre pas à pas.</p>${w?`<p class="small dim" style="margin:8px 0 14px">${w}</p>`:''}
+ <div class="cards">${M.map(([s,i],c)=>{const q=pre.filter(([,j])=>homeOf(j)===i);return '<div>'+card(s,i,`${c+1}. ${title(s)}`)+(q.length?`<details style="margin-left:24px"><summary class="small">Avant ça, si l’objet n’a pas encore 4 affixes</summary>${q.sort((x,y)=>x[0].r-y[0].r).map(([q,j])=>card(q,j,title(q))).join('')}</details>`:'')+'</div>'}).join('')}</div>
+ ${groups(luck).map(([t,L])=>`<section class="phase"><details><summary>${t}</summary>${L.map(([s,i])=>card(s,i,title(s)+(s.have.length>1?`, avec ${names(s.have.filter(x=>!isF(s)||x!==s.have[0]))} en poche`:''))).join('')}</details></section>`).join('')}
+ <section class="phase"><details><summary>Liste d’achats moyenne</summary><ul class="buy"><li><span>${baseIco()}Bases blanches</span><span><b>${num(plan.bases)}</b> <span class="dim">· ${money(base)}</span></span></li>${plan.buy.filter(b=>b.n>=.05).sort((a,b)=>b.ex-a.ex).map(b=>`<li><span>${ico(nice(b.name),orb('annul'))}${esc(nice(b.name))}</span><span><b>${num(b.n)}</b> <span class="dim">· ${money(b.ex)}</span></span></li>`).join('')}</ul></details></section>`;
+}
+
+// ---- schéma : l'objet à chaque état, et ce qu'on lui fait entre deux
+let sel=null,anim=0,fast=1,lanes=[];
+const sleep=ms=>new Promise(ok=>setTimeout(ok,ms/fast)),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// La suite logique d'une étape : la sortie la plus fréquente qui fait avancer.
+function chain(k,seen=new Set()){const L=[];while(typeof k==='number'&&!seen.has(k)){seen.add(k);L.push(k);const s=ST()[k];k=nextOf(s,[...seen])}return L}
+function lanesOf(){const M=mains().map(z=>z[1]),L=[{main:1,c0:0,ks:M}],T=ST(),cost=k=>{const Z=new Set(M),q=[k];let c=0;while(q.length){const j=q.pop();if(Z.has(j))continue;Z.add(j);c+=T[j].spend;T[j].out.forEach(o=>typeof o.to==='number'&&q.push(o.to))}return c},C=[];
+ M.forEach((k,c)=>T[k].out.forEach(o=>{if(typeof o.to!=='number'||M.includes(o.to)||T[o.to].start||C.some(z=>z.ks[0]===o.to&&z.w>=o.p*T[k].uses))return;const x=cost(o.to),lucky=o.gain.length&&!o.loss.length&&plan.alts.includes(o.gain[0])&&!T[k].have.length;
+  const slip=o.loss.length&&!o.gain.length&&o.p>.3*(1-T[k].stay);
+  if(lucky||slip||x>.06*plan.total&&(o.fr||o.gain.length&&!o.loss.length)){const z={a:o.fr||slip?null:o.gain,lost:slip?o.loss:null,fr:o.fr?o.fr-1:null,c0:c+1,from:k,p:o.p/(1-T[k].stay),w:o.p*T[k].uses,x,ks:chain(o.to,new Set(M))};z.back=(t=>typeof t==='number'?M.indexOf(t):-1)(nextOf(T[z.ks.at(-1)],z.ks));const q=C.findIndex(y=>y.ks[0]===o.to);if(q>=0)C[q]=z;else C.push(z)}}));
+ return L.concat(C.sort((a,b)=>b.x-a.x).slice(0,3))}
+const kept=s=>s.rows.map((q,i)=>[q,i]).filter(([q,i])=>!s.loop||q.uses>=.01*s.uses&&s.rows.findIndex(z=>z.use.map(u=>u.name).join()===q.use.map(u=>u.name).join())===i).filter(([q])=>q.whittle||q.sweep||q.uses>=.02*s.uses||q.uses>=.5).map(z=>z[0]);
+function node(s,prev,lane,end){const has=end?S.aff.map((_,i)=>i):s.ah??s.have,L=end?locked(prev):locked(s),jk=end?prev.end:s.arr,r=end?2:jk.r,old=prev?prev.ah??prev.have:[],oldL=prev?locked(prev):[];
+ const cnt=d=>{const h=has.filter(i=>grp(S.aff[i][0]).type===d),n=h.length+(d==='prefix'?jk.p:jk.s);return [0,1,2].map(j=>`<i class="${j<h.length?(L.includes(h[j])?'f':jk.ab===h[j]+1?'a':'h '+(d==='suffix'?'s':'')):j<n?'x':''}"></i>`).join('')};
+ return `<div class="nd ${['white','magic',''][r]} ${end?'end':''}" data-node="${end?'done'+lane:ST().indexOf(s)}">${baseIco()}${end?'<span class="cp">Objet fini</span>':r===0?'<span class="cp">Base blanche</span>':!has.length?'<span class="cp">Affixes inutiles</span>':''}${has.map(i=>`<span class="hv ${grp(S.aff[i][0]).type==='suffix'?'s':''} ${L.includes(i)?'fr':''} ${jk.ab===i+1?'ab':''} ${prev&&(!old.includes(i)||L.includes(i)&&!oldL.includes(i))?'nw':''}">${esc(sh(i))}</span>`).join('')}<span class="pp" title="Préfixes puis suffixes. Gris : un affixe sans intérêt.">${cnt('prefix')}<b></b>${cnt('suffix')}</span></div>`}
+function trans(k,no){const s=ST()[k],R=kept(s),top=R.slice().sort((a,b)=>b.uses-a.uses)[0],cost=s.spend+(s.start?plan.bases*S.bprice:0),lost=s.out.reduce((a,o)=>a+(o.to==='restart'?o.p:0),0)/(1-s.stay);
+ return `<button class="tr" data-m="${k}" aria-pressed="false"><span class="tl">${no?no+'. ':''}${title(s)}</span><span class="im">${R.map(q=>`<span class="ob ${q===top&&s.stay>.3?'lp':''}" title="${qt(q.use.map(u=>nice(u.name)).join(' + '))}">${ico(nice(q.use.at(-1).name),orb(q.kind))}${q.use.length>1?`<span class="xs">${q.use.slice(0,-1).map(u=>ico(nice(u.name),orb(kindOf(u.name,q.kind)))).join('')}</span>`:''}</span>`).join('')}</span><span class="ct">${no?'':lost>.02?`<em>${pct(lost)} : nouvelle base</em>`:''}<b>${money(cost)}</b>≈ ${s.uses<.1?'rare':num(s.uses)+' orbe'+(s.uses>=2?'s':'')}</span></button>`}
+// Ce que coûtent les détours après un raté, absents du chemin dessiné.
+function detours(){const M=mains().map(z=>z[1]),shown=new Set(lanes.flatMap(l=>l.ks)),x=ST().reduce((a,s,k)=>a+(shown.has(k)?0:s.spend),0);if(x<.12*plan.total)return'';
+ const b=M.map((k,j)=>[j+1,ST()[k].out.reduce((a,o)=>a+(typeof o.to==='number'&&!shown.has(o.to)?o.p*ST()[k].uses*Math.max(0,ST()[o.to].left-(ST()[M[j+1]]?.left??0)):0),0),ST()[k]]).sort((p,q)=>q[1]-p[1])[0];
+ return `<p class="small redo">Les étapes dessinées ne font pas tout le prix : <b>${money(x)}</b> partent en moyenne dans les réparations après un raté${b&&b[1]>.2*x?`, surtout à l’étape ${b[0]}${isF(b[2])?' quand le mauvais affixe est fracturé':''}`:''}. « Étape par étape » te guide dans ces cas-là.</p>`}
+function map(){anim++;lanes=lanesOf();const M=lanes[0].ks,all=lanes.flatMap(l=>l.ks);if(!all.includes(sel))sel=M[0];
+ const cell=(h,c,r)=>h.replace(/^<(div|button)/,`<$1 style="grid-column:${c};grid-row:${r}"`);
+ const lane=(l,i)=>{const row=i+1,c=j=>2*(l.c0+j)+1;let h='';l.ks.forEach((k,j)=>{const s=ST()[k],p=j?ST()[l.ks[j-1]]:l.main?null:ST()[l.from];h+=cell(node(s,l.main&&!j?null:p,i),c(j),row)+cell(trans(k,l.main?j+1:0),c(j)+1,row)});return h+(l.back>=0?cell(`<div class="nd end" data-node="done${i}">${baseIco()}<span class="cp">Retour à l’étape ${l.back+1}</span></div>`,c(l.ks.length),row):cell(node(null,ST()[l.ks.at(-1)],i,1),c(l.ks.length),row))};
+ const w=whyOrder(),alt=lanes.slice(1),open=$('map').querySelector('.mg.open');
+ $('map').innerHTML=`<div class="mbar"><div class="lg"><span><i style="color:#7fae8a"></i>réussi</span><span><i style="color:#dc9a4b"></i>affixe perdu, on revient en arrière</span><span><i style="color:#d0634d"></i>raté, nouvelle base</span>${alt.length?'<span><i style="color:#b9a2e6"></i>autre chemin possible</span>':''}</div><p id="runmsg" class="dim" role="status">Clique sur une étape pour voir ce qui change sur l’objet.</p><div class="pl"><button class="goon" id="play">▶ Regarder un craft</button><button id="spd" aria-label="Vitesse">×${fast}</button></div></div>
+ <div class="mp" tabindex="0" role="group" aria-label="Schéma du craft"><div class="mg sel ${open?'open':''}"><svg class="wires" aria-hidden="true"></svg>${lane(lanes[0],0)}${alt.map((l,i)=>`<div class="lane2">${lane(l,i+1)}</div>`).join('')}</div></div>${alt.length?'<button class="stub" id="stub"></button>':''}
+ ${detours()}<div id="dt"></div>
+ ${w?`<p class="small dim" style="margin-top:18px">${w}</p>`:''}`;
+ $('play').onclick=()=>anim&1&&$('play').dataset.on?halt():play();$('spd').onclick=()=>{fast=fast===1?3:fast===3?10:1;$('spd').textContent='×'+fast};
+ if(alt.length){const g=$('map').querySelector('.mg'),t=()=>{$('stub').innerHTML=g.classList.contains('open')?`Masquer ${alt.length>1?'les autres chemins':'l’autre chemin'}`:`Et si ${alt.map(l=>`${l.lost?`${names(l.lost)} saute à l’étape ${lanes[0].ks.indexOf(l.from)+1}`:l.fr!=null?`${l.fr<S.aff.length?names([l.fr]):'un affixe inutile'} est fracturé à la place`:`${names(l.a)} tombe${l.a.length>1?'nt':''} d’abord`} (${pct(l.p)}${l.x>.1*plan.total?`, ${money(l.x)} du prix moyen`:''})`).join(', ou si ')} ? Voir ce chemin`};t();$('stub').onclick=()=>{g.classList.toggle('open');t();wires()}}
+ detail();wires();ro.disconnect();ro.observe($('map').querySelector('.mp'))}
+const ro=new ResizeObserver(()=>wires());
+// Les flèches suivent la position réelle des vignettes.
+function wires(){const g=$('map').querySelector('.mg');if(!g||!g.offsetWidth)return;const main=lanes[0].ks,box=e=>({x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}),nd=k=>g.querySelector(`[data-node="${k}"]`),tr=k=>g.querySelector(`.tr[data-m="${k}"]`),nb=main.length+1,W=(g.parentNode.clientWidth-26)/(nb+.74*(nb-1)),nw=Math.floor(Math.max(110,Math.min(innerWidth<1200?158:236,W))),z=Math.max(1,Math.min(1.4,nw/165));g.style.setProperty('--z',z.toFixed(3));g.style.setProperty('--nw',nw+'px');g.style.setProperty('--tw',Math.floor(Math.max(82,Math.min(innerWidth<1200?150:220,W*.74)))+'px');
+ const loss=[],rs=[];main.forEach((k,c)=>{const s=ST()[k],out=1-s.stay+(s.start?s.back:0),R=(s.out.reduce((a,o)=>a+(o.to==='restart'?o.p:0),0)+(s.start?s.back:0))/out;if(R>.02)rs.push({k,c,p:R});
+  const B=new Map();s.out.forEach(o=>{if(typeof o.to==='number'&&main.includes(o.to)&&main.indexOf(o.to)<c)B.set(o.to,(B.get(o.to)||0)+o.p/out)});B.forEach((p,to)=>{if(p>.02)loss.push({k,c,to,p})})});
+ loss.sort((a,b)=>(a.c-main.indexOf(a.to))-(b.c-main.indexOf(b.to)));const pad=26+(loss.length?14+loss.length*24:0)+(rs.length?28:0);g.style.paddingTop=pad+'px';
+ let p='',lab='';const arrow=(c,x,y,dx,dy)=>`<path class="${c}" d="M${x-9*dx-5*dy} ${y-9*dy-5*dx}L${x} ${y}L${x-9*dx+5*dy} ${y-9*dy+5*dx}"/>`;
+ lanes.forEach((l,i)=>{if(i&&!g.classList.contains('open'))return;const cl=l.main?'fw':'al';l.ks.forEach((k,j)=>{const a=box(nd(k)),b=box(nd(l.ks[j+1]??'done'+i)),y=a.y+a.h/2;p+=`<path class="${cl}" id="f${k}" d="M${a.x+a.w} ${y}H${b.x-4}"/><path class="flow" d="M${a.x+a.w} ${y}H${b.x-8}"/>`+arrow(cl,b.x-4,y,1,0)});
+  if(i){const t=box(tr(l.from)),b=box(nd(l.ks[0])),cx=t.x+t.w/2,hit=lanes.slice(1,i).some(o=>o.ks.some(k=>{const u=box(tr(k));return u.x<cx&&u.x+u.w>cx})),x=hit?t.x+7:cx,y=b.y+b.h/2,b0=t.y+t.h;p+=`<path class="al" id="g${l.ks[0]}" d="M${cx} ${b0-2}${hit?`V${b0+6}H${x}`:''}V${y-10}q0 10 10 10H${b.x-4}"/>`+arrow('al',b.x-4,y,1,0)}});
+ const top=e=>{const t=box(e),q=e.querySelector('.tl');return t.y+q.offsetTop-6};
+ const arc=(c,k,x1,y1,x0,y0,h,id,pc)=>{p+=`<path class="${c}" data-k="${k}" id="${id}" d="M${x1} ${y1}V${h+10}q0 -10 -10 -10H${x0+10}q-10 0 -10 10V${y0-4}"/>`+arrow(c+'" data-k="'+k,x0,y0-4,0,1);lab+=`<span class="wl ${c}" data-k="${k}" style="left:${x1}px;top:${(y1+h)/2+4}px">${pct(pc)}</span>`};
+ const n0=box(nd(main[0]));rs.forEach(z=>{const t=tr(z.k),b=box(t);arc('rs',z.k,b.x+b.w/2+(loss.some(q=>q.k===z.k)?24:0),top(t),n0.x+n0.w/2,n0.y,20,'r'+z.k,z.p)});
+ loss.forEach((z,i)=>{const t=tr(z.k),b=box(t),d=box(nd(z.to));const G=loss.filter(q=>q.k===z.k);arc('ls',z.k,b.x+b.w/2-(rs.some(q=>q.k===z.k)?20:0)+(G.indexOf(z)-(G.length-1)/2)*-46,top(t),d.x+d.w/2+(z.to===main[0]?22:0),d.y,pad-32-(loss.length-1-i)*24,'l'+z.k+'-'+z.to,z.p)});
+ const v=g.querySelector('svg.wires');v.innerHTML=p;v.setAttribute('width',0);v.setAttribute('height',0);v.setAttribute('width',g.clientWidth);v.setAttribute('height',g.clientHeight);g.querySelectorAll('.wl').forEach(e=>e.remove());g.insertAdjacentHTML('beforeend',lab);hot(sel)}
+const hot=k=>$('map').querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('hot',+e.dataset.k===k));
+function pick(k,quiet){sel=k;detail(quiet);hot(k);const t=$('map').querySelector(`.tr[data-m="${k}"]`),m=$('map').querySelector('.mp');if(t&&!t.offsetParent){$('stub')?.click()}if(t)m.scrollTo({left:t.offsetLeft-m.clientWidth/2+60,behavior:calm()?'auto':'smooth'})}
+function detail(quiet){const k=sel,s=ST()[k],l=lanes.find(l=>l.ks.includes(k)),j=l.ks.indexOf(k),nx=ST()[l.ks[j+1]],M=lanes[0].ks;
+ $('map').querySelectorAll('.tr').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.m===k));
+ const out=1-s.stay+(s.start?s.back:0),O=outs(s,k).filter(o=>o.to!==k).map(o=>({t:o.t,p:o.p/(sure(s)?1:out),c:o.to==='restart'?'lose':o.c==='win'?'win':o.c==='lose'?'back':'win',to:o.to}));if(s.start&&s.back>.02*out)O.push({t:`Objet plein sans ${names([s.aim])}`,p:s.back/out,c:'lose',to:'restart'});
+ const P=O.filter(o=>o.p>=.004).slice(0,6),locks=nx?locked(nx).filter(i=>!locked(s).includes(i)):[],nw=nx?[...new Set([...(nx.ah??nx.have).filter(i=>!(s.ah??s.have).includes(i)),...locks])]:miss(s),b=j>0?l.ks[j-1]:null;
+ const sm=(t,x)=>`<p class="ov">${t}</p>${x}`;
+ $('dt').innerHTML=`<div class="dt ${quiet?'':'in'}"><div>${sm('Avant',item(s))}${s.worth>S.bprice*2+1?`<p class="small dim" style="margin-top:10px">Trouvé déjà dans cet état à moins de <b>${money(s.worth+ +S.bprice)}</b> ? Achète-le et pars d’ici.</p>`:''}</div><div class="mid"><h2><span>${l.main?j+1+'. ':''}${title(s)}</span><span class="nav"><button data-m="${b??''}" ${b==null?'disabled':''} aria-label="Étape précédente">←</button><button data-m="${nx?l.ks[j+1]:''}" ${nx?'':'disabled'} aria-label="Étape suivante">→</button></span></h2>
+ <p style="margin-top:6px">${goalText(s)} ${stopText(s)}</p><div class="md2">${rowsHtml(s)}
+ <div><div class="sb" aria-hidden="true">${P.map(o=>`<i class="${o.c}" style="flex:${o.p*1000}"></i>`).join('')}</div><ul class="sk">${P.map(o=>`<li><i class="${o.c}"></i><span>${o.t}${o.to==='restart'?' <span class="dim">→ nouvelle base</span>':o.c==='back'&&M.includes(o.to)?` <span class="dim">→ retour à l’étape ${M.indexOf(o.to)+1}</span>`:''}</span><b>${pct(o.p)}</b></li>`).join('')}</ul>
+ <p class="small dim" style="margin-top:8px">${s.stay>.02?'Une fois l’étape finie, voilà comment elle s’est terminée. ':''}Coût moyen de l’étape, ratés compris : <b>${money(s.spend+(s.start?plan.bases*S.bprice:0))}</b>.</p><button data-s="${k}" style="margin-top:12px">Suivre mon craft à partir d’ici</button></div></div></div><div class="aft">${sm('Après',item(nx||null,nx?null:'Objet terminé',nw,null,locked(s),nx?null:s.end))}</div></div>`}
+// Un craft tiré au hasard avec les vraies chances de chaque étape.
+function halt(){anim++;const b=$('play');if(b){b.textContent='▶ Regarder un craft';delete b.dataset.on}$('map').querySelectorAll('.tok').forEach(e=>e.remove());$('map').querySelectorAll('.go,.nd.on').forEach(e=>e.classList.remove('go','on'))}
+function draw(s){const u=s.stay>1e-9?1+Math.floor(Math.log(1-Math.random())/Math.log(s.stay)):1;let b=0;if(s.back)for(let i=1;i<u;i++)b+=Math.random()<s.back/s.stay;let x=Math.random()*(1-s.stay),o=s.out.at(-1);for(const q of s.out)if((x-=q.p)<=0){o=q;break}return{u,b,o,ex:u*s.spend/s.uses+b*S.bprice}}
+async function play(){halt();const id=++anim,ok=()=>id===anim&&!$('map').hidden,g=$('map').querySelector('.mg'),m=$('map').querySelector('.mp'),msg=$('runmsg'),b=$('play');b.textContent='■ Arrêter';b.dataset.on=1;
+ const nd=k=>g.querySelector(`[data-node="${k}"]`),tr=k=>g.querySelector(`.tr[data-m="${k}"]`),tk=document.createElement('div');tk.className='tok';tk.innerHTML=baseIco()+'<i hidden></i>';g.append(tk);const cnt=tk.querySelector('i');
+ const at=(x,y)=>{tk.style.left=x+'px';tk.style.top=y+'px';const v=x-m.scrollLeft;if(v<120||v>m.clientWidth-120)m.scrollLeft+=(v<120?v-120:v-m.clientWidth+120)*.18},mid=e=>[e.offsetLeft+e.offsetWidth/2,e.offsetTop+44*(+m.querySelector('.mg').style.getPropertyValue('--z')||1)];
+ const run=async(f,ms)=>{if(calm()){f(1);return sleep(150)}const t0=performance.now();ms/=fast;for(;;){const t=Math.min(1,(performance.now()-t0)/ms);f(t);if(t>=1||!ok())return;await new Promise(requestAnimationFrame)}};
+ const ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t),line=(A,B,ms)=>run(t=>{t=ease(t);at(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t)},ms),rail=(id,ms)=>{const w=g.querySelector('#'+CSS.escape(id));if(!w)return;const L=w.getTotalLength();return run(t=>{const q=w.getPointAtLength(L*ease(t));at(q.x,q.y)},ms)};
+ let k=first0(),cost=+S.bprice,no=0,nb=1,here=mid(nd(k));at(...here);const say=t=>{msg.innerHTML=`<b style="color:var(--rare)">${cash(cost)}</b> · ${nf(no,0)} orbes · ${nb} base${nb>1?'s':''} — ${t}`};
+ while(ok()){const s=ST()[k],l=lanes.findIndex(l=>l.ks.includes(k));if(l>0&&!g.classList.contains('open'))$('stub').click();
+  const N=l>=0?nd(k):null,T=l>=0?tr(k):null;if(N){here=mid(N);at(...here);N.classList.add('on')}if(T&&sel!==k)pick(k,1);
+  const d=draw(s);T?.classList.add('go');cnt.hidden=false;const c0=cost,n0=no,b0=nb;
+  await run(t=>{const v=d.u>1?Math.max(1,Math.round(d.u*t*t)):1;cnt.textContent='×'+nf(v,0);cost=c0+d.ex*v/d.u;no=n0+v;nb=b0+Math.round(d.b*v/d.u);say(title(s))},Math.min(2200,420+260*Math.log2(d.u)));if(!ok())return;
+  cost=c0+d.ex;no=n0+d.u;nb=b0+d.b;T?.classList.remove('go');N?.classList.remove('on');cnt.hidden=true;const o=d.o,bad=o.to==='restart'||o.loss.length&&!o.gain.length;tk.classList.toggle('bad',!!bad);
+  const im=T?.querySelector('.im'),I=T?[T.offsetLeft+T.offsetWidth/2,T.offsetTop+im.offsetTop+im.offsetHeight/2]:here;
+  if(o.to==='restart'){cost+=+S.bprice;nb++;say(isF(s)?'Mauvais affixe fracturé, nouvelle base.':'Raté, nouvelle base.');await line(here,I,260);await rail('r'+k,1100);k=first0()}
+  else{const to=o.to==='done'?'done'+Math.max(0,l):o.to,E=nd(to);say(o.to==='done'?'Terminé !':o.loss.length?`${names([o.loss[0]])} perdu.`:o.gain.length?`${names(o.gain)} obtenu !`:o.fr?`${o.fr<=S.aff.length?names([o.fr-1]):'Affixe inutile'} fracturé !`:title(s));
+   if(E&&E.offsetParent){if(o.loss.length&&g.querySelector('#'+CSS.escape(`l${k}-${o.to}`))){await line(here,I,260);await rail(`l${k}-${o.to}`,900)}else await line(here,mid(E),620)}else{await sleep(250)}
+   if(o.to==='done'){if(E)at(...mid(E));tk.className='tok win';const q=plan.luck.filter(x=>x>cost).length/plan.luck.length;msg.innerHTML=`Terminé pour <b style="color:var(--rare)">${money(cost)}</b>, ${nf(no,0)} orbes et ${nb} base${nb>1?'s':''}. ${q>=.5?`Plus chanceux que ${nf(q*100,0)} crafts sur 100.`:`Malchanceux : ${nf(q*100,0)} crafts sur 100 coûtent plus cher.`}`;b.textContent='▶ En regarder un autre';delete b.dataset.on;anim++;return}
+   k=o.to}
+  if(!ok())return;await sleep(160);tk.classList.remove('bad')}}
+
+// ---- étape par étape
+// L'objet tel qu'il est à ce moment-là : les affixes voulus déjà dessus, les affixes inutiles, et rien pour une place vide.
+function item(s,ttl,nw,R,lk,jk){const end=!s,a=jk??s?.arr??{},all=S.aff.map((_,i)=>i),side=d=>{const p=d==='prefix',L=all.filter(i=>grp(S.aff[i][0]).type===d&&(end||(s.ah??s.have).includes(i))).map(i=>{const[id,t]=S.aff[i],m=grp(id),f=end?lk?.includes(i):locked(s).includes(i);
+   return [`${f?'fr':''} ${a.ab===i+1||m.source==='desecrated'?'ab':''} ${nw?.includes(i)?'new':''}`,esc(line(m,t)),best1(m)?'':'T'+tn(m,t)]}),n=a[p?'p':'s']||0,g=a.ab===(p?-1:-2);
+  for(let z=0;z<n;z++)L.push([`junk ${g&&!z?'ab':''}`,'affixe inutile','']);
+  return L.map(([c,x,t],z)=>`<li class="${c}"><small>${z?'':p?'Prefix':'Suffix'}</small><span>${x}</span><small>${t}</small></li>`).join('')};
+ const P=side('prefix'),X=side('suffix'),r=R??(end?2:a.r);
+ return `<div class="item ${['white','magic',''][r]}">${frame('',ttl||(r===2?'Craft en cours':''),esc(model()[0]),P||X?`<div class="sep"></div><ul class="gm">${P}${X}</ul>`:'')}</div>`}
+// Un bouton = un résultat qui se voit sur l'objet, et une seule suite.
+function outs(s,k,q){const src=q||s,L=new Map(),F=isF(s),flat=src.out.filter(o=>!o.gain.length&&!o.loss.length&&!o.fr&&o.to!=='restart'&&o.to!=='done');
+ const add=(t,o,c)=>{const q=L.get(t);if(!q)L.set(t,{t,to:o.to,c,p:o.p,top:o.p});else{if(o.p>q.top){q.to=o.to;q.top=o.p}q.p+=o.p}};
+ const G=sure(s)?goals(s):null;
+ for(const o of src.out){
+  if(G&&o.p<.02)continue; // déjà présent avant l’essence : rien à choisir ici
+  if(o.to==='done')add('Objet terminé !',o,'win');
+  else if(o.to==='restart')add(F?'Un autre affixe est fracturé':o.loss.length?`${names([o.loss[0]])} perdu`:stopText(s)&&o.full>.5?`Plus de ${sd(s.aim)} libre`:'L’objet est bloqué',o,'lose');
+  else if(o.fr)add(o.fr===s.have[0]+1||s.have.includes(o.fr-1)?`${names([o.fr-1])} est fracturé`+(o.gain.length?`, et l’objet a aussi ${names(o.gain)}`:''):'Un autre affixe est fracturé',o,s.have.includes(o.fr-1)?'win':'lose');
+  else if(o.loss.length)o.gain.length?add(`${names(o.gain)} obtenu, mais ${names([o.loss[0]])} parti`,o,'win'):add(`${names([o.loss[0]])} perdu`,o,'lose');
+  else if(o.gain.length)add(`${names(o.gain)} obtenu`+(o.gain.length>1?'s':''),o,'win');
+  else add(flat.length<2&&src.out.length===1&&!(src.stay>1e-9)?'C’est fait':s.start||!s.have.length?`Pas de ${names([s.aim])}`:o.four>.9?'L’objet a 4 affixes ou plus':flat.length>1?'L’objet a moins de 4 affixes':'Rien de spécial',o,'')}
+ {const G=new Map();for(const o of [...L.values()])if(/ perdu$/.test(o.t)){const g=G.get(o.to);if(!g){G.set(o.to,o);o.nm=[o.t.replace(/ perdu$/,'')];continue}const x=o.t.replace(/ perdu$/,'');if(!g.nm.includes(x))g.nm.push(x);g.p+=o.p;L.delete(o.t)}G.forEach(g=>{g.t=(g.nm.length>1?g.nm.slice(0,-1).join(', ')+' ou ':'')+g.nm.at(-1)+' perdu'})}
+ const R=[...L.values()].sort((a,b)=>(a.c==='win'?0:a.c?2:1)-(b.c==='win'?0:b.c?2:1)||b.p-a.p);
+ if(src.stay>1e-9)R.splice(R.filter(o=>o.c==='win').length,0,{t:prep(s)&&!s.start?'Pas encore 4 affixes : je continue':!q?'Toujours pas : je continue':q.light?'C’est fait, la place est libre':q.kind==='annul'?'Un autre affixe est parti : je continue':q.kind==='bone'?'Pas proposé : je continue':'Toujours pas : je continue',to:k,c:'',p:src.stay});
+ if(G&&R.length===1)R[0].p=1;
+ if(R.length===1&&R[0].c==='win'&&R[0].to!=='done')R[0].sure=1;return R}
+function live(){fine(live1)}
+function live1(){
+ keep();
+ if(pos.done){$('live').innerHTML=`<div class="live">${item(null,'Objet terminé',null,null,null,plan.view[plan.line.at(-1)].end)}<div><h2 class="ok">C’est fini !</h2><p>Dépensé : <b>${money(spent)}</b> en ${nf(orbs,0)} orbes. La moyenne est de ${money(plan.total)}.</p><div class="foot"><button data-u>Annuler le dernier clic</button><button data-r>Nouveau craft</button></div></div></div>`;return}
+ const k=pos.k,s=ST()[k],per=s.rows.length>1&&!s.start,L=per?[]:outs(s,k),M=plan.line,h=homeOf(k),c=M.indexOf(viewOf(h>=0?h:k)),name=j=>{const q=ST()[j],n=M.indexOf(viewOf(j));return (n>=0?`étape ${n+1}, `:'')+title(q)[0].toLowerCase()+title(q).slice(1)};
+ const row=(o,q)=>`<div class="line"><button class="${o.c}" data-to="${o.to}" ${q>=0?`data-q="${q}"`:''}>${o.to==='restart'||o.to==='done'?baseIco('nx'):o.to!==k?(u=>ico(nice(u.name),orb(ST()[o.to].rows[0].kind),'nx'))(ST()[o.to].rows.slice().sort((a,b)=>b.uses-a.uses)[0].use.at(-1)):''}<span class="tt"><b>${o.t}</b>${o.to==='restart'?'<br><span class="dim small">Ensuite : nouvelle base</span>':typeof o.to==='number'&&o.to!==k?`<br><span class="dim small">Ensuite : ${name(o.to)}</span>`:''}</span><span>${pct(o.p)}</span></button>${o.to===k&&o.p>.7&&!per?[10,100].filter(n=>n<100||o.p>.98).map(n=>`<button class="ten" data-to="${k}" data-n="${n}" aria-label="Raté ${n} fois">×${n}</button>`).join(''):''}</div>`;
+ const main=L.filter(o=>o.c==='win'&&o.p>=1e-4||o.p>=.002||o.to===k||L.length<3),rare=L.filter(o=>!main.includes(o)),try1=s.stay>1e-6?1/(1-s.stay):0;
+ $('live').innerHTML=`<div class="live"><div>${item(s)}${s.worth>S.bprice*2+1?`<p class="small dim" style="margin-top:8px">Un objet déjà à ce stade vaut jusqu’à <b>${money(s.worth+ +S.bprice)}</b> à l’achat.</p>`:''}</div><div>
+ <p class="dim small">${c>=0?`Étape ${c+1} sur ${M.length}`:altOf(s)!=null?`${names([altOf(s)])} est tombé en premier`:'Bons affixes en avance'}</p><h2>${title(s)}</h2><p style="margin-top:6px">${goalText(s)} ${stopText(s)}</p>${per?`<p class="small dim" style="margin-top:10px">Clique sur le résultat sous l’orbe que tu viens d’utiliser.</p>`+rowsHtml(s,1,q=>{const i=s.rows.indexOf(q),R=outs(s,k,q).filter(o=>o.c==='win'&&o.p>=1e-4||o.p>=.002||o.to===k);return `<div class="res" role="group" aria-label="Résultat" style="margin:4px 0 14px">${R.map(o=>row(o,i)).join('')}</div>`}):rowsHtml(s,1)}
+ ${try1>3&&!per&&!s.out.some(o=>o.loss.length)?`<p class="dim small" style="margin-top:10px">Compte environ ${nf(try1,0)} orbes pour réussir, ${money(s.spend/s.uses*try1)}.</p>`:''}
+ <div class="res" ${per?'hidden':''} role="group" aria-label="Qu’est-il arrivé ?">${main.map(o=>row(o)).join('')}${rare.length?`<details><summary>Cas très rares</summary><div class="res">${rare.map(o=>row(o)).join('')}</div></details>`:''}</div>
+ <div class="foot"><span>Dépensé : <b>${cash(spent)}</b><br><span class="dim small">Reste en moyenne : ${money(s.left)}</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button data-u ${hist.length?'':'disabled'}>Annuler</button><button data-r>Recommencer</button></span></div></div></div>`;
+}
+// Le prix d'un clic est celui de l'orbe cliqué, ou le prix moyen de l'étape.
+function go(to,n,q){hist.push({pos,spent,orbs});if(hist.length>5000)hist.shift();const s=plan.steps[pos.k];spent+=(q?s.rows[q].cost:s.spend/s.uses)*n;orbs+=n;
+ if(to==='done')pos={done:1};else if(to==='restart'){spent+=+S.bprice;pos={k:fine(first0)}}else pos={k:+to};live()}
+const TABS=['map','full','live'];
+function tab(t){if(!TABS.includes(t))t='map';if(t!=='map')halt();S.tab=t;save();for(const x of TABS){$(x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t);$('t-'+x).tabIndex=x===t?0:-1}({map,full,live})[t]()}
+
+// ---- événements
+const change=now=>{form();run(now)};
+document.addEventListener('click',e=>{const nd=e.target.closest('[data-node]');if(nd&&lanes.length){const k=nd.dataset.node,l=lanes[+k.slice(4)];return pick(k.startsWith('done')?l.ks.at(-1):+k)}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.x!=null){S.aff.splice(+d.x,1);change()}
+ else if(d.m!=null){if(d.m!=='')pick(+d.m)}
+ else if(d.s!=null){hist.push({pos,spent,orbs});pos={k:plan.view[+d.s].src[0]};tab('live');$('t-live').scrollIntoView({block:'start'})}
+ else if(d.to!=null)go(d.to,+d.n||1,d.q)
+ else if(d.b){S.maxb=+d.b;change(1)}
+ else if('u' in d){const h=hist.pop();if(h)({pos,spent,orbs}=h);live()}
+ else if('r' in d){reset();live()}});
+for(const x of TABS){$('t-'+x).onclick=()=>tab(x);$('t-'+x).onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const y=TABS[(TABS.indexOf(x)+(e.key==='ArrowRight'?1:2))%3];tab(y);$('t-'+y).focus()}}}
+// ---- volet des réglages
+function volet(){$('app').classList.toggle('shut',!!S.dr);const b=$('drb');b.setAttribute('aria-expanded',!S.dr);b.innerHTML=S.dr?`${baseIco()}${S.aff.map(([id,t])=>bdg(grp(id),t)).join('')}<span class="vt">Modifier l’objectif</span>`:'◂ Replier les réglages'}
+$('drb').onclick=()=>{S.dr=S.dr?0:1;save();volet()};
+$('addaff').onclick=()=>{const m=first();if(!m)return;S.aff.push([m.id,pickTier(m)]);change();$('g'+(S.aff.length-1)).focus()};
+$('want').onchange=e=>{const d=e.target.dataset;if(d.g!=null){const m=grp(e.target.value);S.aff[d.g]=[m.id,pickTier(m)]}else S.aff[d.l][1]=+e.target.value;const f=e.target.id;change();$(f)?.focus()};
+const preset=k=>{Object.assign(S,JSON.parse(JSON.stringify(PRE[k])),{model:''});change(1)};
+$('p-sword').onclick=()=>preset('sword');$('p-amulet').onclick=()=>preset('amulet');$('p-robe').onclick=()=>preset('robe');
+// Changer de base garde les affixes qui existent aussi sur la nouvelle.
+const redraw=()=>{form();if(plan&&!$('result').hidden)tab(S.tab)};$('model').onchange=e=>{S.model=e.target.value;save();redraw()};
+for(const[b,t,n,c]of[['p-sword','épée','Balanced Longsword','TwoHand_Swords'],['p-amulet','amulette','Gold Amulet','Amulets'],['p-robe','armure ES','Feathered Raiment','Body_Armours_int']])$(b).innerHTML=ico(n,art(DR[c==='Amulets'?'Amulet':c==='TwoHand_Swords'?'Sword':'Body']),'',fileOf(c))+'Exemple : '+t;
+$('base').onchange=e=>{const o=S.aff.map(([id,t])=>[grp(id),t]);S.base=e.target.value;S.aff=[];for(const[m,t]of o){const x=mods().flatMap(q=>q[1]).find(x=>x.text===m.text&&x.source===m.source&&x.type===m.type);if(x&&fits(x,-1)){const k=x.tiers.length-(m.tiers.length-t);S.aff.push([x.id,x.tiers[k]&&x.tiers[k].ilvl<=S.ilvl?k:pickTier(x)])}}if(!S.aff.length){const m=first();if(m)S.aff.push([m.id,pickTier(m)])}S.bset=false;change(1)};
+$('ilvl').onchange=e=>{S.ilvl=Math.min(100,Math.max(1,Math.round(+e.target.value)||82));S.aff=S.aff.filter(([id])=>grp(id).tiers.some(t=>t.ilvl<=S.ilvl)).map(([id,t])=>[id,grp(id).tiers[t].ilvl<=S.ilvl?t:pickTier(grp(id))]);change()};
+$('bprice').oninput=e=>{S.bprice=+e.target.value;S.bset=true;$('bnote').textContent='';run()};
+$('maxb').oninput=e=>{S.maxb=e.target.value===''?0:Math.max(1,+e.target.value||1);change()};
+$('clean').onchange=e=>{S.clean=e.target.value?1:0;change()};
+$('tv').oninput=e=>{S.tv=Math.max(0,+e.target.value||0);run()};
+$('budget').oninput=e=>{S.budget=e.target.value;save();budget()};
+$('plist').onchange=e=>{const v=+e.target.value;if(v>0){S.px[e.target.dataset.p]=v;run(1)}};
+$('preset').onclick=()=>{S.px={};S.pxAt=0;S.rate=D.sheet.prices.divine;$('nmsg').textContent=$('pmsg').textContent='';change()};
+const TYPES={Currency:'monnaies',Essences:'essences',Ritual:'omens',Abyss:'ossements',Breach:'catalyseurs',Verisium:'alliages'};
+$('links').innerHTML=Object.entries(TYPES).map(([t,x])=>`<a target="_blank" rel="noopener" href="https://poe.ninja/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(D.sheet.league)}&type=${t}">${x}</a>`).join(', ');
+const FEED=Object.assign({},...Object.values(D.feed));
+// Une ligne sans échange récent n'est pas un prix : on garde l'ancien.
+function lirePrix(j){const r=+j.core.rates.exalted;if(j.core.primary!=='divine'||!(r>0))throw 0;let k=0;for(const l of j.lines){const K=Object.hasOwn(FEED,l.id)&&FEED[l.id],v=+l.primaryValue;if(!K||!(v>0)||l.id==='exalted'||l.volumePrimaryValue!=null&&l.volumePrimaryValue/v<1)continue;for(const x of K)S.px[x]=l.id==='divine'?r:v*r;k++}S.rate=r;S.px.divine=r;return k}
+$('paste').oninput=e=>{const v=e.target.value.trim();if(!v)return;const m=$('pmsg');try{const k=lirePrix(JSON.parse(v));e.target.value='';change();m.className='small ok';m.textContent=k+' prix mis à jour.'}catch(x){m.className='small bad';m.textContent='Je ne reconnais pas ce contenu. Copie toute la page, du premier { au dernier }.'}};
+$('ninja').hidden=!window.module_etabli;
+$('ninja').onclick=async()=>{const b=$('ninja'),m=$('nmsg'),U='https://poe.ninja/poe2/api/economy/',J=async u=>{const r=await fetch(U+u);if(!r.ok)throw Error(r.status);return r.json()};
+ b.disabled=true;m.className='small dim';m.textContent='Lecture des prix…';
+ try{const lg=(await J('leagues'))[0].id,L=[];for(const t in TYPES)L.push(await J(`exchange/current/overview?league=${encodeURIComponent(lg)}&type=${t}`));
+  let k=0;for(const j of L)if(j.lines.length)k+=lirePrix(j);if(!k)throw 0;S.pxAt=Date.now();change();m.className='small ok';m.textContent=`${k} prix mis à jour (${lg}).`}
+ catch(e){m.className='small bad';m.textContent='poe.ninja n’a pas répondu comme prévu. Les prix n’ont pas changé.'}b.disabled=false};
+{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(o&&BASE.has(o.base)&&Array.isArray(o.aff)){S={...def(),...o};if(!(o.v>=2))Object.assign(S,{v:2,tab:'map',dr:1});const ok=new Set(mods().flatMap(q=>q[1]).map(m=>m.id));S.aff=S.aff.filter(([g,t])=>ok.has(g)&&grp(g).tiers[t])}}
+form();run(1);
+}
+</script></body></html>

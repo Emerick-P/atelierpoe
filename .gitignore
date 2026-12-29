@@ -1,0 +1,7 @@
+node_modules/
+/dist/
+/bureau/app/
+/tests/electron/sortie/
+__pycache__/
+*.zip
+/engine/build/pob/s.lua

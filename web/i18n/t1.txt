@@ -1,0 +1,382 @@
+1§Getting started
+2§Reading a modifier
+3§The four words that drive every calculation.
+4§Almost every stat follows the same recipe:
+5§total = ( base + added ) × ( 1 + sum of {increased} ) × product of {more}§total = ( base + ajouts ) × ( 1 + somme des « {increased} » ) × produit des « {more} »
+6§Wording§Formulation
+7§Type§Type
+8§Role
+9§+X to…, adds X to Y§+X à…, ajoute X à Y
+10§added
+11§joins the base
+12§X% {increased} / {reduced}§X % « {increased} » / « {reduced} »
+13§{increased} / {reduced}§{increased} / {reduced}
+14§adds up with its own kind
+15§X% {more} / {less}§X % « {more} » / « {less} »
+16§{more} / {less}§{more} / {less}
+17§multiplies on its own
+18§converted, gained as extra§converti, rajouté
+19§conversion, gain§conversion, gain
+20§moves or copies damage
+21§The universal recipe
+22§Base
+23§Added
+24§Sum of {increased}§Somme des « {increased} »
+25§First {more}§Premier « {more} »
+26§Second {more}§Second « {more} »
+27§base + added
+28§{increased}§{increased}
+29§Adding 10 to the base becomes <b>{0}</b> in the total: everything after it multiplies it.
+30§Next up: [[increased-more|{Increased} and {more}]], then [[dps|DPS at a glance]].§Suite logique : [[increased-more|{Increased} et {more}]], puis [[dps|Le DPS d'un coup d'œil]].
+31§Base 100, 50% {increased} + 50% {increased}, then 20% {more}. Total?§Base 100, deux fois 50 % « {increased} », puis 20 % « {more} ». Total ?
+32§Attributes and level
+33§What {Str}, {Dex} and Intelligence give you.§Ce que donnent {Str}, {Dex}, Intelligence.
+34§Source
+35§Gives
+36§1 {Str}§1 {Str}
+37§2 {life}
+38§1 {Dex}§1 {Dex}
+39§6 {acc}
+40§1 Intelligence
+41§2 mana
+42§1 level
+43§12 {life}, 4 mana, 6 {acc}
+44§Attributes are also <b>requirements</b> for items and gems. In PoB, an unmet requirement shows in red in the <i>Attributes</i> section.
+45§Where do you start from?
+46§Level
+47§{Str}§{Str}
+48§{Dex}§{Dex}
+49§Intelligence
+50§Base {life}
+51§Base mana
+52§Base {acc}
+53§Method
+54§Finding your levers
+55§A five-minute routine for any build.
+56§<b>Check the assumptions.</b> Configuration: boss type, charges, {shock}, {curses}. A wrong DPS almost always starts there.§<b>Vérifie les hypothèses.</b> Configuration : type de boss, charges, {shock}, {curses}. Un DPS faux part presque toujours de là.
+57§<b>Walk up the chain.</b> {Hitc} at 100%? Effective {res} close to 0? Wasted {pen}? Those are the cheapest fixes.§<b>Remonte la chaîne.</b> {Hitc} à 100 % ? {Res} effective proche de 0 ? {Pen} gaspillée ? Ce sont les corrections les moins chères.
+58§<b>Count the families.</b> Lots of {increased} and little {more}: look for {more}, extra damage gained, {crits} or speed. Little {increased}: the opposite.§<b>Compte les familles.</b> Beaucoup d'« {increased} » et peu de « {more} » : cherche du « {more} », du gain, des {crits} ou de la vitesse. Peu d'« {increased} » : l'inverse.
+59§<b>Compare at equal price.</b> 10% of something means nothing. Compare <b>one affix against one affix</b>: that is what the lab's Items and tiers tab is for.
+60§<b>Balance your survival.</b> Capped {ress}, then your weakest type in <i>Maximum Hit Taken</i>, then EHP.
+61§Common diagnoses
+62§You see
+63§Look for
+64§Total Increased above 500%
+65§{more}, extra damage gained, {crits}, speed, gem level§« {more} », gain, {crits}, vitesse, niveau de gemme
+66§Effective DPS Mod below 0.6
+67§{res} reduction, {pen}, {abreak}§réduction de {res}, {pen}, {abreak}
+68§{Critc} below 20% with a big bonus§{Critc} sous 20 % et gros bonus
+69§{critc}§{critc}
+70§{Hitc} below 95%§{Hitc} sous 95 %
+71§{acc}, or play closer
+72§High EHP but low maximum hit
+73§pools, {armour}, {ress}
+74§Very low chaos maximum hit
+75§{cres}§{cres}
+76§The <a class="ref" href="#/labo/leviers">lever ranking</a> automates step 3: it adds each stat to your build in PoB and measures the difference.
+77§Reading PoB's Calcs page
+78§Where to find each link of the chain.
+79§The Calcs page shows hundreds of cells. Each one answers one of these questions:
+80§PoB section
+81§Question
+82§Chapter
+84§How much does a hit do, type by type?
+86§At what rate?
+88§What do {crits} bring?§Que rapportent les {crits} ?
+90§Do I hit?
+92§What do my {ailments} do?
+94§Do I {shockv}, {freezev}, {stunv}?§Est-ce que je peux {shockv}, {freezev}, {stunv} ?
+95§Leech & Gain on Hit§Leech & Gain on Hit
+96§How much do I recover by hitting?
+98§Which pools?
+100§Am I capped? The (+X%) is the excess
+102§How much reduction against the configured hit?
+104§What {evac}?§Quelles {evac} ?
+106§{Block}, {defl}§{Block}, {defl}
+108§Overall survival, maximum hit
+110§The vocabulary of breakdowns
+111§When you click a cell, PoB unrolls the calculation. <b>base</b> is the sum of what is added, <b>increased/reduced</b> the factor (1 + sum), <b>more/less</b> the product. The table below it lists the sources: <i>Tree</i>, <i>Item</i>, <i>Skill</i>, <i>Base</i> (game rule), <i>Config</i>.§Quand tu cliques une case, PoB déroule le calcul. <b>base</b> est la somme des ajouts, <b>increased/reduced</b> le facteur (1 + somme), <b>more/less</b> le produit. Le tableau qui suit liste les sources : <i>Tree</i>, <i>Item</i>, <i>Skill</i>, <i>Base</i> (règle du jeu), <i>Config</i>.
+112§<b>MH</b> and <b>OH</b> mean main hand and off hand.
+113§The lab's <a class="ref" href="#/labo/calculs">Calcs page</a> mirrors this page, with the same values and an explanation for every row.§La <a class="ref" href="#/labo/calculs">page Calculs du laboratoire</a> reprend cette page, avec les mêmes valeurs et une explication pour chaque ligne.
+114§The demos use example values.
+115§The demos use the values of <b>{0}</b>, with {1}{2}.
+116§, current trial included
+117§Reading your build…
+118§Values
+119§My build
+120§Example
+121§Back to the lab
+122§Chapters
+123§Search a chapter
+124§Reference
+125§All formulas
+126§Glossary§Lexique
+127§<small>Previous</small>{0}
+128§<small>Next</small>{0}
+129§General rule
+130§Any stat
+131§(base + added) × (1 + Σ {increased}) × Π {more}§(base + ajouts) × (1 + Σ {increased}) × Π {more}
+132§Offence
+133§Base of a type
+134§(source + added) × gem multiplier
+135§Conversion
+136§skill, then global, then gain. Each step scaled down to 100% at most
+137§Damage of a type
+138§round(final base × (1 + Σ {increased}) × Π {more})§arrondi(base finale × (1 + Σ {increased}) × Π {more})
+139§{Critc}§{Critc}
+140§min(base × (1 + Σ) × Π ; 100%) × {hitc} (attacks)§min(base × (1 + Σ) × Π ; 100 %) × {hitc} (attaques)
+141§{Crit} effect§Effet {du:crit}
+142§1 + chance × bonus. Base bonus 100%
+143§{Hitc}§{Hitc}
+144§1.25 × A / (A + 0.3 × E), between 5 and 100%
+145§{Acc} at range
+146§A × (1 − 0.9 × (d − 2) / 7), d from 2 to 9 m
+147§Hits per second
+148§base × round((1 + Σ) × Π, 2). Cap ≈ 30.3
+149§Effective {res}
+150§max(reduced {res} − {pen} ; 0) if positive
+151§Monster {armour}
+152§A / (A + 10 × hit), 75% cap
+154§(1 − {res}) × (1 + Σ taken) × Π taken§(1 − {res}) × (1 + Σ subis) × Π subis
+155§Hit DPS
+156§average hit × chance to hit × hits/s × multiplier
+157§{Ailments}§{Ailments}
+158§{Bleed}§{Bleed}
+159§30% of physical /s, 8 s, ×2 if moving or aggravated§30 % {du:phys} /s, 8 s, ×2 si mouvement ou aggravé
+161§20% of physical + chaos /s, 4 s§20 % {du:phys} + chaos /s, 4 s
+162§{Ignite}§{Ignite}
+163§20% of {fire} /s, 5 s
+164§{Flam}§{Flam}
+165§20% × {fire} / threshold, stacking over 8 s
+166§Chance to {shockv}§Chances {de:shockv}
+167§25% × {light} after defences / threshold§25 % × {light} après défenses / seuil
+168§{Shock}§{Shock}
+169§+20% damage taken, 8 s
+170§Defence
+171§{Life}§{Life}
+172§(16 + 12 × level + 2 × {Str} + added) × (1 + Σ) × Π§(16 + 12 × niveau + 2 × {Str} + ajouts) × (1 + Σ) × Π
+174§(30 + 4 × level + 2 × Int + added) × (1 + Σ) × Π
+175§{Res}§{Res}
+176§taken = damage × (1 − R). 75% cap, 90% hard cap
+177§{Armour}§{Armour}
+178§A / (A + 10 × hit), 90% cap
+179§{Eva}§{Eva}
+180§95% × E / (E + 4 × A), 95% cap
+181§{Defl}§{Defl}
+182§150% × (1 − A / (A + 0.12 × D)), 95% cap. Hit reduced by 40%
+183§{Block}§{Block}
+184§(base + added) × (1 + Σ) × Π, 50 to 90% cap
+185§{Es} {rech}§{Rech} {du:es}
+186§12.5% /s after 4 s
+187§{Stun}§{Stun}
+188§200% × taken / threshold, ignored below 15%
+189§hits survived / (1 − {eva}) × raw damage
+190§A: {acc} (or {armour} next to a hit size), E: {eva}, D: {deflr}, Σ: sum, Π: product. Values from version 1.0.§P : {acc}, E : {eva}, A : {armour}, D : {deflr}, Σ : somme, Π : produit. Valeurs de la version 1.0.
+191§chapter
+192§Glossary
+193§PoB and game terms, in plain words.§Les termes du jeu et de PoB, en clair.
+194§Search a term
+200§Step 1, the skill
+201§Step 2, gear and tree
+202§Step 3, gain
+203§adds
+204§the average damage of {0}, with all its conversions and gains.
+205§Total final base
+206§{0} does not hit. The demo keeps its example values.
+207§Follow damage through conversion
+208§Base {0}
+209§Nothing at this step.
+210§from
+211§All
+212§ as § en 
+213§to
+214§Remove
+215§Extra damage
+216§Share converted
+217§Add a line
+218§Where each type's damage comes from
+219§To
+220§Origin
+221§Amount
+222§unconverted remainder
+223§gained from
+224§converted from
+225§Final base per type, the one {increased} will apply to§Base finale par type, celle qui recevra les « {increased} »
+226§Total: <b>{0}</b> before, <b>{1}</b> after. Conversion moves damage without creating any. Only gain adds some ({2}%).
+227§DPS at a glance
+228§The links that multiply into your DPS.
+229§DPS is a <b>chain of multiplications</b>. Each link has its own family of modifiers. Two consequences guide everything else:
+230§a <b>weak</b> link is often the one that pays most to improve;
+231§a link at zero (0% to hit, for instance) cancels all the others.
+232§Build your chain
+233§Base damage (average)
+234§Sum of {increased}§Somme des « {increased} »
+235§Product of {more}§Produit des « {more} »
+236§{Critb}§{Critb}
+237§Target's effective {res}§{Res} effective de la cible
+238§Other build effects
+239§+20 points of {increased}§+20 points « {increased} »
+240§+10% {more}§+10 % « {more} »
+241§+20 points of {critb}§+20 points de {critb}
+242§+5 points of {critc}§+5 points de {critc}
+243§+10 points of {pen}
+244§+10 points to hit
+245§{crit} effect§effet {du:crit}
+246§{res}§{res}
+247§hits / s
+248§other effects
+249§{Lucky} damage, skill multiplier, enemy {armour} weaker against a {crit}…§Dégâts {lucky}, multiplicateur de la compétence, {armour} ennemie moins efficace contre une {crit}…
+250§What a small gain would bring, with your settings
+251§Where to read it in PoB
+252§In the Calcs tab, the <b>Skill Hit Damage</b> section follows exactly this order: <i>Added Min/Max</i>, <i>Total Increased</i>, <i>Total More</i>, <i>Effective DPS Mod</i>, <i>Hit Damage</i>, <i>Average Hit</i>, <i>Skill DPS</i>. The lab shows you this chain for your own build.
+253§You have 400% {increased} damage. What does another 20% {increased} bring?§Tu as 400 % « {increased} » de dégâts. Que rapportent 20 % de plus ?
+254§20% DPS
+255§4% DPS
+256§80% DPS
+257§You go from ×5.0 to ×5.2, so +4%. The larger the sum, the less each point counts.
+258§{Increased} and {more}§{Increased} et {more}
+259§The difference behind half of all surprises.
+260§The game has two families:
+261§<b>{Increased} / {reduced}</b>: they <b>all add up</b>, then multiply once.§<b>{Increased} / {reduced}</b> : on les <b>additionne tous</b>, puis on multiplie une seule fois.
+262§<b>{More} / {less}</b>: each one <b>multiplies</b> separately.§<b>{More} / {less}</b> : chacun <b>multiplie</b> séparément.
+263§Same percentage, different effect
+264§{Increased} already in place§« {Increased} » déjà en place
+265§The modifier you add
+266§{More} already in place§« {More} » déjà en place
+267§Added as {increased}: {0}%§Ajouté en « {increased} » : {0} %
+268§damage
+269§Added as {more}: {0}%§Ajouté en « {more} » : {0} %
+270§as {increased}§en {increased}
+271§as {more}§en {more}
+272§{increased} already in place (%)§« {increased} » déjà en place (%)
+273§real gain
+274§Which {increased} modifiers count for me?§Quels « {increased} » comptent pour moi ?
+275§A modifier only applies if the skill carries <b>all</b> of its tags. "Melee attack damage" ignores a bow. For damage, the maths runs <b>type by type</b>: {fire} uses "damage", "{fired}" and "{eled}", never "{physd}".§Un modificateur ne s'applique que si la compétence porte <b>toutes</b> ses étiquettes. « Dégâts d'attaque de mêlée » ignore un arc. Pour les dégâts, le calcul se fait <b>type par type</b> : {le:fire} prend « dégâts », « {fired} » et « {eled} », jamais « {physd} ».
+276§Local or global
+277§On a <b>weapon</b>, {increased} {physd}, added damage, {aspd} and {critc} change the weapon itself: they are <b>local</b> and change the base. Quality is a separate multiplier.§Sur une <b>arme</b>, l'« {increased} » de {physd}, les dégâts ajoutés, {le:aspd} et {le:critc} modifient l'arme elle-même : ils sont <b>locaux</b> et changent la base. La qualité est un multiplicateur séparé.
+278§weapon physical = round( (base + added on the weapon) × (1 + {increased} on the weapon) × (1 + quality) )§{phys} de l'arme = arrondi( (base + ajouts de l'arme) × (1 + {increased} de l'arme) × (1 + qualité) )
+279§Likewise, {increased} {armour} on a body armour only raises that body armour, before the tree's global modifiers.§De même, l'« {increased} » {du:armour} sur un plastron ne gonfle que ce plastron, avant les modificateurs globaux de l'arbre.
+280§In PoB
+281§<i>Total Increased</i> is the sum, <i>Total More</i> the product. Click a cell in the lab's Calcs table to see the list of sources.
+282§Two gems give 20% {more} and 25% {more}. Together?§Deux gemmes donnent 20 % et 25 % « {more} ». Ensemble ?
+283§You convert 100% of physical to {fire}. Does 40% {increased} {physd} (on a ring) help the hit?§Tu convertis 100 % {du:phys} en {fire}. 40 % « {increased} » de {physd} (sur un anneau) sert-il au coup ?
+284§Yes
+285§No
+286§In PoE 2, only the final type's {increased} modifiers count. The hit is {fire}.§Dans PoE 2, seuls les « {increased} » du type final comptent. Le coup est de {fire}.
+287§Base damage
+288§The weapon for attacks, the gem for spells.
+289§Everything starts from the base, and everything multiplies it. That is why the weapon (attacks) and gem level (spells) weigh so much.
+290§base of a type = ( source damage + added damage ) × gem multiplier
+291§<b>Attack</b>: the source is the weapon. The gem brings a percentage of attack damage (180%, for instance) that grows with its level.§<b>Attaque</b> : la source est l'arme. La gemme apporte un pourcentage des dégâts d'attaque (180 %, par exemple) qui monte avec son niveau.
+292§<b>Spell</b>: the source is the gem. The weapon only brings its modifiers, such as "+X to level of spells".
+293§<b>Added damage</b>: "adds X to Y damage to attacks" goes inside the parentheses. So it benefits from the gem multiplier.§<b>Ajouts</b> : « ajoute X à Y dégâts aux attaques » entre dans la parenthèse. Il profite donc du multiplicateur de la gemme.
+294§The base of an attack
+295§Weapon minimum
+296§Weapon maximum
+297§Average added by rings and gloves
+298§Gem multiplier
+299§weapon (average)
+300§Here, 10 points of added damage bring <b>{0}</b> damage. On a weak weapon, added damage is gold. On a great weapon, it drowns.
+301§Minimum, maximum, luck
+302§The game rolls a value between minimum and maximum. On average: (min + max) / 2. <b>{Lucky}</b> damage rolls twice and keeps the best, hence an average of min/3 + 2·max/3. {Light}, with its huge min-max gap, benefits the most.§Le jeu tire une valeur entre le minimum et le maximum. En moyenne : (min + max) / 2. Des dégâts <b>{lucky}</b> tirent deux fois et gardent le meilleur, d'où une moyenne de min/3 + 2·max/3. {Le:light}, à l'écart min-max énorme, en profite le plus.
+303§{Lucky} damage§Dégâts {lucky}
+304§Minimum
+305§Maximum
+306§Normal average
+307§{Lucky} average§Moyenne avec dégâts {lucky}
+308§Gain: <b>{0}%</b>. The theoretical ceiling is +33.3%, with a minimum of zero.
+309§Conversion and gain
+310§Changing damage type, or adding some.
+311§Three steps, always in this order:
+312§<b>Skill conversion</b>: written on the gem ({Lightning Arrow} converts part of the physical to {light}).§<b>Conversion de la compétence</b> : inscrite sur la gemme ({Lightning Arrow} convertit une part {du:phys} en {light}).
+313§<b>Global conversion</b>: gear, tree, supports. It applies to the result of step 1.
+314§<b>Gain</b> ("gain X% of damage as extra"): a copy that is added, taking nothing away.§<b>Gain</b> (« rajoute X % des dégâts sous forme de… ») : une copie qui s'ajoute, sans rien retirer.
+315§If a step exceeds 100%, the game scales it down proportionally to 100%.
+316§Why it matters so much
+317§{Increased} modifiers apply <b>afterwards</b>, to the final type only. Converting everything to one type lets you focus your investment.§Les « {increased} » s'appliquent <b>après</b>, au type final uniquement. Tout convertir vers un seul type permet de concentrer son investissement.
+318§Gaining 25% as {fire} behaves almost like a 1.25 multiplier, provided {fire} has comparable {increased} and the target does not resist it too much.§Rajouter 25 % en {fire} se comporte presque comme un multiplicateur de 1,25, à condition que {le:fire} profite d'« {increased} » comparables et que la cible n'y résiste pas trop.
+319§A boss's {armour} only reduces physical. Converting bypasses that defence but exposes you to [[resist-enemy|{ress}]].§{Le:armour} d'un boss ne réduit que {le:phys}. Convertir contourne cette défense mais expose aux [[resist-enemy|{ress}]].
+320§Click a type's cell on the <i>Hit Damage</i> row: you will read "x converted to other damage types", "+ damage converted from", "+ damage gained from".
+321§100% physical → {fire} (skill) and 100% {fire} → {cold} (ring). Which type in the end?§100 % {phys} → {fire} (compétence) et 100 % {fire} → {cold} (anneau). Quel type à la fin ?
+322§{Fire}§{Fire}
+323§{Cold}§{Cold}
+324§Half and half
+325§Global conversion acts on what the skill already converted. Everything ends up {cold}.
+326§Attack and cast speed
+327§How many hits per second.
+328§hits per second = base speed × round( (1 + {increased}) × {more} , 2 decimals ) × action speed§coups par seconde = vitesse de base × arrondi( (1 + {increased}) × {more} , 2 décimales ) × vitesse d'action
+329§<b>Attack</b>: base = weapon attacks per second × gem speed multiplier.
+330§<b>Spell</b>: base = 1 / cast time.
+331§From time to DPS
+332§Base cast or attack time
+333§{Increased} speed§{Increased} de vitesse
+334§{More} speed§{More} de vitesse
+335§Cooldown (0 = none)
+336§base / s
+337§The cooldown limits your rate. Speed no longer does anything here: look for {cdr}.§Le temps de recharge limite la cadence. Ta vitesse ne sert plus à rien ici : cherche de la {cdr}.
+338§The server ticks about {0} times per second: that is the maximum rate.
+339§One hit every <b>{0} s</b>.
+340§{increased} speed (%)§{increased} de vitesse (%)
+341§hits per second
+342§Special cases
+343§<b>Crossbows</b>: the real rate includes reloading. PoB computes: 1 / ((time to fire all bolts + reload) / number of bolts).
+344§<b>Cost</b>: attacking faster uses more mana per second. That is the <i>Mana per second</i> row.
+345§<b>{Ailments}</b>: speed does not raise a single poison or {ignite}. It helps keep it up and get a better roll.§<b>{Ailments}</b> : la vitesse n'augmente pas un poison ou un {ignite} pris seul. Elle aide à l'entretenir et à tirer un meilleur jet.
+346§{Crits}§{Crits}
+347§Chance, bonus, and why you need both.
+348§chance = (base + added) × (1 + {increased}) × {more}       100% cap\nmultiplier = 1 + {critb}            base bonus: +100%\naverage effect = 1 + chance × bonus§chance = (base + ajouts) × (1 + {increased}) × {more}       plafond 100 %\nmultiplicateur = 1 + {critb}            bonus de base : +100 %\neffet moyen = 1 + chance × bonus
+349§Base chance comes from the weapon (attacks) or the gem (spells). A {crit} with no investment therefore deals <b>double</b>.§La chance de base vient de l'arme (attaques) ou de la gemme (sorts). Une {crit} sans investissement inflige donc le <b>double</b>.
+350§Is {crit} worth it?§Rentabilité {du:crits}
+351§Base chance
+352§{Increased} chance§{Increased} des chances
+353§{Hitc} (100 for a spell)§{Hitc} (100 pour un sort)
+354§effective chance
+355§Average {crit} effect§Effet moyen {du:crits}
+356§Best buy right now
+357§+50% {increased} chance§+50 % « {increased} » des chances
+358§+25% {critb}§+25 % de {critb}
+359§{increased} {critc} (%)§{increased} {du:critc} (%)
+360§average multiplier
+361§The surprising detail
+362§For an attack, the {crit} must be <b>confirmed</b> by a second {acc} check. At 80% to hit, 50% becomes 40% effective. PoB shows both values.§Pour une attaque, {le:crit} doit être <b>confirmée</b> par un second test de {acc}. À 80 % de chances de toucher, 50 % deviennent 40 % effectifs. PoB affiche les deux valeurs.
+363§<b>Rule of thumb.</b> Raise chance first while your base is low, then balance. What the bonus brings is proportional to your chance, and vice versa.
+364§40% chance, +150% bonus. Average effect?
+365§{Acc}§{Acc}
+366§Hitting, for attacks only.
+367§Spells do not miss because of {acc}. Attacks do.§Les sorts ne ratent pas à cause {du:acc}. Les attaques, si.
+368§hit = 1.25 × {acc} / ( {acc} + 0.3 × target {eva} )      between 5% and 100%\n{acc} at range = {acc} × ( 1 − 0.9 × (distance − 2 m) / 7 m )     from 2 to 9 m§toucher = 1,25 × {acc} / ( {acc} + 0,3 × {eva} de la cible )      entre 5 % et 100 %\n{acc} à distance = {acc} × ( 1 − 0,9 × (distance − 2 m) / 7 m )     de 2 à 9 m
+369§At 9 metres and beyond, only 10% of your {acc} is left. That is the archer's trap.
+370§Do you hit the boss?
+371§Pinnacle boss
+372§Level 82 monster
+373§Distance
+374§Target {eva}
+375§{acc}§{acc}
+376§useful {acc}
+377§{Hitc}: <b>{0}</b>.§{Hitc} : <b>{0}</b>.
+378§{hitc}§{hitc}
+379§Sources: {0} per level, {1} per point of {Dex}, gear and tree. Once at 100% at your playing distance, {acc} brings nothing more. In PoB, set <i>Distance to enemy</i> in Configuration.§Sources : {0} par niveau, {1} par point de {Dex}, l'équipement et l'arbre. Une fois à 100 % à ta distance de jeu, {le:acc} ne rapporte plus rien. Dans PoB, règle <i>Distance to enemy</i> dans Configuration.
+380§{Ress} and {pen}
+381§What the target takes away, what you ignore.
+382§PoB assumes 30% {eres} on a standard boss and 50% on a pinnacle boss. Two ways to act:
+383§<b>Reducing</b> {res} ({curses}, {expo}): the value really changes and <b>can go negative</b>, down to −200%.§<b>Réduire</b> {le:res} ({curses}, {expo}) : la valeur change vraiment et <b>peut devenir négative</b>, jusqu'à −200 %.
+384§<b>Penetrating</b>: your hit ignores part of the {res}, but <b>never below 0%</b>.
+385§Reduction is computed first. Unique bosses halve the effect of {curses} and {expo}.§La réduction se calcule en premier. Les boss uniques divisent par deux l'effet {du:curses} et {du:expo}.
+386§Reduction, then {pen}
+387§Standard boss
+388§Target {res}
+389§Reduction ({curse} + {expo})§Réduction ({curse} + {expo})
+390§{Pen}§{Pen}
+391§reduction
+392§{pen}§{pen}
+393§{0} points wasted
+394§effective {res}
+395§Damage × <b>{0}</b>, that is <b>{1}%</b> compared to the starting {res}.
+396§{pen} (%)§{pen} (%)
+397§damage multiplier
+398§Three consequences
+399§{Pen} beyond the remaining {res} is <b>wasted</b>. The prebuilt archer is a deliberate example: open it in the lab.
+400§The more the target resists, the more each point counts. From 75 to 65%, you gain 40%. From 10 to 0%, 11%.
+401§{Pen} only helps <b>hits</b>. {Ignite} and other {dot} face the full {res}.
+402§Target at 30% {res}, 40% {pen}. Effective {res}?
+403§{Pen} stops at 0%. To go negative, you must reduce the {res}.

@@ -1,0 +1,45 @@
+# L'Établi : dépôt des sources
+
+Lis `ETAT.md` avant toute tâche : versions, vérifié / non vérifié, limites, sujets ouverts. Règles de travail : instructions du projet.
+
+## Dossiers
+| Dossier | Contenu |
+|---|---|
+| `bureau/socle/` | socle Electron : `main.js`, `preload.js`, `package.json` (version de l'app), `MODULES.md` (contrat des modules, à lire avant de toucher à un module) |
+| `bureau/modules/{craft,coffre,suivi}/` | modules autonomes : ces fichiers sont livrés tels quels |
+| `bureau/modules/labo/module.json` | fiche du module Builds ; son code est dans `web/src` |
+| `bureau/images/` | images de l'accueil et de la barre |
+| `web/src/` | base (`base.tsx`), module Builds (`vue-builds.tsx`, `lab.tsx`, `carte.tsx`, `items.ts`, guide, bac à sable, formules, lexique), styles, textes |
+| `web/i18n/` | catalogues fr/en et textes officiels du jeu (`gamefr.json`) |
+| `engine/` | moteur Path of Building : `api.lua` (API JSON), `families.lua`, `collect.py` + `transpile.py` (PoB vers Lua 5.2), `build.sh` (WebAssembly), `build/` (résultat, versionné) |
+| `craft/` | `worker.ts` et `construire.sh` : reconstruisent `moteur.js` du module Craft |
+| `builds/` | les 7 builds préfaits et leurs générateurs |
+| `tests/` | `navigateur/` et `electron/` (puppeteer), `parite/`, `builds-essai/`, contrôle des formules |
+
+`dist/` et `bureau/app/` sont produits par la construction : ne jamais les modifier à la main.
+
+## Commandes
+```bash
+bash installer.sh             # première fois : dépendances, liens, construction
+bash installer.sh --moteur    # en plus : PoB d'origine et LuaJIT, pour la parité
+cd web && npx tsc -p . && node build.mjs     # -> dist/ (navigateur) et bureau/app/ (= resources/app)
+bash craft/construire.sh [--verifier]        # moteur du module Craft
+```
+Les tests utilisent des chemins fixes, que `installer.sh` relie : `/home/claude/{poelab,e2e,eltest,ref}`.
+```bash
+cd /home/claude/e2e
+node hit.js                    # chaque bouton est cliquable à la souris, 4 largeurs ; seule une ligne « largeur route [..] » est un défaut
+node lang.js fr/en 5           # app/jeu, n° du build ; attendu : anomalies 0
+node c2.js 0,dual,vlich        # carte des calculs complète ; attendu : cartes à revoir 0
+node t13.js 3 0,5              # gains d'objets prédits = obtenus, jamais plus de 3/3
+node s1.js ; node c5.js ; node t12.js fr
+cd /home/claude/eltest
+xvfb-run -a -s "-screen 0 1700x1100x24" node n1.js   # app Electron : navigation, modules ; t1 (suivi), t2 (mémoire), t3
+R=/home/claude/poelab/engine/tmp/run.sh              # parité du moteur, demande --moteur
+bash $R lj /tmp/par_lj.lua ; bash $R 52 /tmp/par_52.lua ; python3 /tmp/cmp.py          # attendu : 0 écart
+bash $R lj /home/claude/poelab/tests/extract.lua ; bash /home/claude/poelab/tests/check.sh   # attendu : 2 écarts connus (titan)
+```
+Un seul test Electron à la fois sur une machine : ils partagent des ports et des dossiers de /tmp.
+
+## Changer de version de Path of Building
+Cloner la nouvelle version dans `/home/claude/ref/pob`, lancer `python3 collect.py` depuis `engine/`, reconstruire, refaire toute la parité, puis revoir `families.lua`, `gamefr.json` (`web/i18n/gamedata.py`) et les builds préfaits.

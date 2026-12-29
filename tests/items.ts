@@ -1,0 +1,14 @@
+import fs from 'fs'; import { identify, legal, roll, keyOf, ItemData, Mod } from '../web/src/items';
+const D: ItemData[] = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).filter((d: any) => d.limits.Prefix === 3);
+let t = Date.now(), slow = 0;
+for (const d of D as any[]) { const t0 = Date.now(), a = identify(d); slow = Math.max(slow, Date.now() - t0); const bad = a.filter(x => !x.mod || x.approx); if (bad.length || !legal(d, a)) console.log(d.build, d.slot, d.lines.length, 'lignes, légal', legal(d, a), bad.map(b => (b.type || '?') + ' ' + b.parts.map(p => p.line).join('/')).join(' ; ')); }
+console.log('objets', D.length, 'en', Date.now() - t, 'ms, pire', slow);
+// objets aléatoires légaux, avec lignes cumulées comme en jeu : retrouve-t-on les mêmes affixes ?
+let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; let n = 0, exact = 0, same = 0, okc = 0, ms = 0, worst = 0; const ko: string[] = [];
+for (let k = 0; k < 1500; k++) { const d = D[Math.floor(R() * D.length)] as any; const pool = (d.groups as any[]).filter(g => g.src === 'normal' || R() < .15); const pick: Mod[] = []; const want = 4 + Math.floor(R() * 3);
+  for (let i = 0; i < 60 && pick.length < want; i++) { const g = pool[Math.floor(R() * pool.length)], m = g.tiers[Math.floor(R() * g.tiers.length)] as Mod; if (pick.filter(x => x.type === m.type).length < 3 && !pick.some(x => x.fam.some(f => m.fam.includes(f)))) pick.push(m); }
+  const L = new Map<string, number[]>(), tpl = new Map<string, string>(); for (const m of pick) { const q = R(); for (const l of m.lines) { const s = roll(l, q), key = keyOf(s), v = (s.match(/[\d.]+/g) || []).map(Number); L.set(key, L.has(key) ? L.get(key)!.map((x, i) => x + v[i]) : v); tpl.set(key, s); } }
+  const lines = [...L].map(([k, v]) => { let i = 0; const s = tpl.get(k)!; return { line: s.replace(/[\d.]+/g, m => { const x = v[i++]; return m.includes('.') || x % 1 ? String(+x.toFixed(2)) : String(x); }) }; });
+  const keys = new Set(lines.map(l => keyOf(l.line))); const known = new Map<string, Mod>(); for (const g of d.groups) for (const m of g.tiers) if (m.lines.every((l: string) => keys.has(keyOf(l)))) known.set(m.id, m); for (const m of pick) known.set(m.id, m);
+  const x = { ...d, lines, known: [...known.values()] } as ItemData; const t0 = Date.now(), a = identify(x), dt = Date.now() - t0; ms += dt; worst = Math.max(worst, dt); n++; const got = a.map(z => z.mod?.id).sort().join(), exp = pick.map(m => m.id).sort().join(); if (legal(x, a) && a.every(z => z.mod && !z.approx)) okc++; else ko.push(lines.map(l => l.line).join(' | ')); if (got === exp) exact++; if (a.filter(z => z.type === 'Prefix').length === pick.filter(m => m.type === 'Prefix').length && a.length === pick.length) same++; }
+console.log('aléatoires', n, 'légaux et complets', okc, 'comptes P/S exacts', same, 'affixes exacts', exact, 'moyenne ms', (ms / n).toFixed(1), 'pire', worst); console.log(ko.slice(0, 4).join('\n'));

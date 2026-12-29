@@ -1,0 +1,58 @@
+# État de L'Établi
+
+À tenir à jour après chaque livraison. Dernier relevé : 29 décembre 2026, 21 h, sur l'app installée.
+
+## Versions
+| Élément | Version | Remarque |
+|---|---|---|
+| App (`package.json`) | 2.1.14 | socle et base inchangés depuis la 2.1.0 ; seul le Craft a bougé depuis |
+| Builds (`labo`) | 2.1.0 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
+| Craft | 2.13.0 | moteur POE2HTC, commit 5268259, données du jeu 1.0.0 |
+| Suivi Campagne | 1.6.7 | |
+| Valeur du coffre | 0.3.2 | |
+| Electron | 45.8.2 | |
+
+## Ce que fait chaque module
+**Base** : accueil en cases, barre de gauche (modules seulement), écran Modules, langue de l'app et langue du jeu séparées (fr/en).
+
+**Builds** : guide interactif, laboratoire, bac à sable, formules, lexique. Onglets du laboratoire : Vue d'ensemble, Curseurs, Leviers, Objets et tiers, Page Calculs, Compétence et réglages. Import d'un code PoB ou 7 builds préfaits ; choix de la compétence, de la variante et du set d'armes. Objets : affixes reconnus, limite 3 préfixes / 3 suffixes, gains nets, lignes fracturées. Calculs : carte animée, et les tableaux d'origine.
+
+**Craft** (en français seulement) : la recette la moins chère pour un objet voulu, un affixe à la fois. Onglets Schéma, Liste et Étape par étape. Prix de poe.ninja, images de RePoE.
+
+**Suivi** (en français seulement) : lit le journal du jeu, coche la campagne, overlay, notes par objectif et par zone (`notes-suivi.json`, à côté de l'exe).
+
+**Coffre** (en français seulement) : lit l'écran, affiche les prix en jeu, total et session. Désactivé par défaut. Raccourci Ctrl+Alt+V.
+
+## Vérifié le 29 décembre, sous Linux, à partir de ces sources
+- Installation à neuf et reconstruction : interface identique à l'app installée. Seul `base/app.js` diffère de 24 octets, car il contient une copie des fiches des modules.
+- Moteur contre PoB d'origine : 14 926 nombres, 0 écart.
+- Formules du guide : 670 contrôles, 2 écarts connus (EHP du Titan, 0,5 %).
+- Carte des calculs, sur 3 builds : 2 399 valeurs, aucune absente. Objets : 24 changements, gain prédit = obtenu à l'arrondi près.
+- Clics réels à 4 largeurs, langues, démarrage Electron et navigation entre modules : aucun défaut.
+- `moteur.js` du Craft : reconstruit à l'identique avec `craft/construire.sh`. `worker.ts` manquait et a été reconstitué.
+- Mémoire : base 315 Mo, 1,4 Go environ avec tous les modules ouverts sauf Coffre, 290 Mo fenêtre fermée avec l'overlay du suivi.
+
+## Confirmé en jeu par l'utilisateur
+- Coffre : onglet Monnaie.
+
+## Jamais vérifié ici
+- Le comportement sous Windows, l'overlay et les touches F1 à F9 du Suivi par-dessus le jeu depuis L'Établi.
+- Les autres onglets du Coffre en jeu, et les résolutions autres que 1440 px de haut (l'image est ramenée à cette taille).
+- La justesse des recettes de Craft : le code démarre, ses résultats n'ont pas été recontrôlés dans ce relevé.
+- Les sites poe.ninja et repoe-fork.github.io : injoignables depuis l'environnement de test.
+
+## Limites connues
+- Le moteur Path of Building occupe environ 500 Mo dès qu'on ouvre le laboratoire ; ouvrir le Craft en ajoute près de 400.
+- Certaines lignes d'objets ne sont pas gérées par PoB : l'app le dit au lieu d'inventer un gain.
+- Données du Craft (1.0.0) en retard sur celles des Builds (1.0.1) : écart à examiner.
+- `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
+- `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## À faire
+1. Suivi : 3 notes « enleve » à traiter, toutes dans Abandoned Prison (G4_5_1) : tuer Veron, Eternal Vivisector ; ouvrir l'Armoury avec le levier ; Forgotten Cells.
+
+## Idées évoquées, non lancées
+- Suivi en direct du craft, puis overlay de craft.
+
+## Licences
+Usage personnel aujourd'hui. Le module Craft est sous AGPL-3.0 : distribuer l'app ou la mettre en ligne oblige à fournir le code du module. Les textes et images du jeu appartiennent à Grinding Gear Games.
