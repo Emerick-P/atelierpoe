@@ -5,14 +5,16 @@ on:
   push:
     branches: [main]
     paths: [bureau/socle/package.json, .github/workflows/publier.yml]
+  pull_request: # construit et essaie, ne publie rien
+    paths: [bureau/socle/**, bureau/empaqueter.sh, bureau/paquet-maj.mjs, tests/electron/**, .github/workflows/publier.yml]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: publier
+  group: publier-${{ github.ref }}
 jobs:
   construire:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -29,7 +31,7 @@ jobs:
           [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "version=$V" >> "$GITHUB_OUTPUT"
           N=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"v$V\")] | length")
-          if [ "$N" = 0 ]; then echo "nouvelle=oui" >> "$GITHUB_OUTPUT"; else echo "nouvelle=non" >> "$GITHUB_OUTPUT"; echo "v$V est déjà publiée : rien à faire."; fi
+          if [ "$N" = 0 ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then echo "nouvelle=oui" >> "$GITHUB_OUTPUT"; else echo "nouvelle=non" >> "$GITHUB_OUTPUT"; echo "v$V est déjà publiée : rien à faire."; fi
       - uses: actions/setup-node@v7
         if: steps.v.outputs.nouvelle == 'oui'
         with:
@@ -44,7 +46,10 @@ jobs:
         if: steps.v.outputs.nouvelle == 'oui'
         with:
           name: paquet
-          path: paquet/*.zip
+          path: |
+            paquet/*.zip
+            paquet/maj.json
+            paquet/maj-*.bin.gz
           compression-level: 0
           retention-days: 3
           if-no-files-found: error
@@ -63,23 +68,28 @@ jobs:
         with:
           name: paquet
           path: paquet
-      - name: Lancer l'app à neuf
+      - name: Lancer l'app à neuf, puis la faire se mettre à jour
         shell: pwsh
         run: |
           Expand-Archive (Get-ChildItem paquet/*.zip).FullName -DestinationPath essai
           Set-Location tests/electron
           npm ci --no-audit --no-fund --ignore-scripts
           node neuf.js (Resolve-Path "../../essai/Etabli-PoE2/Etabli PoE2.exe").Path
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node maj.js (Resolve-Path "../../essai/Etabli-PoE2/Etabli PoE2.exe").Path
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: captures-windows
-          path: tests/electron/neuf-*.png
+          path: |
+            tests/electron/neuf-*.png
+            tests/electron/maj-*.png
           retention-days: 7
 
   publier:
     needs: [construire, essayer]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -96,4 +106,4 @@ jobs:
           V: ${{ needs.construire.outputs.version }}
         run: |
           (cat bureau/NOTES-VERSION.md; printf '\nSHA-256 du zip : `%s`\n' "$(sha256sum paquet/*.zip | cut -d' ' -f1)") > notes.md
-          gh release create "v$V" "paquet/Etabli-PoE2-$V-windows.zip" --target "$GITHUB_SHA" --title "L'Établi $V" --notes-file notes.md --latest
+          gh release create "v$V" "paquet/Etabli-PoE2-$V-windows.zip" paquet/maj.json "paquet/maj-$V.bin.gz" --target "$GITHUB_SHA" --title "L'Établi $V" --notes-file notes.md --latest

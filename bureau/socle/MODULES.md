@@ -53,4 +53,4 @@ module.exports = async function demarrer(ctx) {
 - Exemple complet : `modules/suivi`.
 
 ## Mettre à jour
-Remplacer les fichiers du module, **puis** `resources/app/package.json` (version augmentée) en dernier : L'Établi propose alors de redémarrer.
+Remplacer les fichiers du module, **puis** `resources/app/package.json` (version augmentée) en dernier : L'Établi propose alors de redémarrer. Quand l'app se met à jour depuis GitHub, un module ajouté à la main (dossier absent de la version publiée) est recopié ; les fichiers modifiés d'un module fourni sont remplacés, et restent dans `resources/app-ancienne`.

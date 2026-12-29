@@ -43,7 +43,7 @@ bash $R lj /home/claude/poelab/tests/extract.lua ; bash /home/claude/poelab/test
 Un seul test Electron à la fois sur une machine : ils partagent des ports et des dossiers de /tmp.
 
 ## Publier une version Windows
-Pousser sur `main` une version augmentée dans `bureau/socle/package.json` : `.github/workflows/publier.yml` construit le zip, le lance sous Windows (`tests/electron/neuf.js`), puis crée la Release `vX.Y.Z`. Une version déjà publiée n'est jamais remplacée. Mettre à jour avant : `bureau/NOTES-VERSION.md` (texte de la Release, limites connues) et `bureau/LISEZMOI.txt`. Donc : n'augmenter la version que lorsque le travail est prêt pour les autres.
+Pousser sur `main` une version augmentée dans `bureau/socle/package.json` : `.github/workflows/publier.yml` construit le zip, le lance sous Windows (`tests/electron/neuf.js`), le fait se mettre à jour vers une fausse version (`tests/electron/maj.js`), puis crée la Release `vX.Y.Z`. La Release contient aussi `maj.json` et `maj-X.Y.Z.bin.gz` (`bureau/paquet-maj.mjs`) : les apps installées les lisent et proposent la version. Sur une pull request, la même tâche construit et essaie sans publier. Une version déjà publiée n'est jamais remplacée. Mettre à jour avant : `bureau/NOTES-VERSION.md` (texte de la Release, limites connues) et `bureau/LISEZMOI.txt`. Donc : n'augmenter la version que lorsque le travail est prêt pour les autres.
 
 ## Changer de version de Path of Building
 Cloner la nouvelle version dans `/home/claude/ref/pob`, lancer `python3 collect.py` depuis `engine/`, reconstruire, refaire toute la parité, puis revoir `families.lua`, `gamefr.json` (`web/i18n/gamedata.py`) et les builds préfaits.

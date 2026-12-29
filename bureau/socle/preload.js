@@ -6,7 +6,8 @@ if (location.protocol === "etabli:") {
   if (location.host === "base") contextBridge.exposeInMainWorld("etabli", {
     etat: () => ipcRenderer.sendSync("etat"), surEtat: on("etat"), surAller: on("aller"), surMaj: on("maj"),
     activer: (id, oui) => ipcRenderer.invoke("activer", id, oui), memoire: () => ipcRenderer.invoke("memoire"),
-    donnees: () => ipcRenderer.send("donnees"), relancer: () => ipcRenderer.send("relancer")
+    donnees: () => ipcRenderer.send("donnees"), relancer: () => ipcRenderer.send("relancer"),
+    majChercher: () => ipcRenderer.send("maj-chercher"), majInstaller: () => ipcRenderer.send("maj-installer"), majAuto: oui => ipcRenderer.send("maj-auto", oui)
   });
   else contextBridge.exposeInMainWorld("module_etabli", {
     demander: (ch, ...a) => ipcRenderer.invoke("mod", ch, a), envoyer: (ch, ...a) => ipcRenderer.send("mod", ch, a),

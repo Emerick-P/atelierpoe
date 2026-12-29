@@ -132,31 +132,43 @@ function quitter() { fini = true; app.quit(); }
 
 /* ---------- demandes des pages ---------- */
 const deBase = e => e.senderFrame && hote(e.senderFrame) === "base";
-const etat = () => ({ modules: liste(), version: app.getVersion() });
+const etat = () => ({ modules: liste(), version: app.getVersion(), maj: { ...MAJ.etat(), auto: reg.majAuto !== false } });
 function prevenir() { if (win && !win.isDestroyed()) win.webContents.send("etat", etat()); }
 ipcMain.on("etat", e => { e.returnValue = deBase(e) ? etat() : null; });
 ipcMain.handle("activer", async (e, id, oui) => { if (!deBase(e) || !mods.has(id)) return etat(); reg.modules[id] = !!oui; garder(); const m = mods.get(id); m.erreur = ""; if (oui) await demarrer(m); else arreter(m); prevenir(); return etat(); });
 ipcMain.handle("memoire", e => deBase(e) ? app.getAppMetrics().reduce((s, p) => s + (p.memory.privateBytes || p.memory.workingSetSize), 0) * 1024 : 0);
 ipcMain.on("donnees", e => { if (deBase(e)) shell.openPath(DONNEES); });
+ipcMain.on("maj-chercher", e => { if (deBase(e)) MAJ.chercher(); });
+ipcMain.on("maj-installer", e => { if (deBase(e)) MAJ.installer(); });
+ipcMain.on("maj-auto", (e, oui) => { if (!deBase(e)) return; reg.majAuto = !!oui; garder(); prevenir(); });
 ipcMain.on("relancer", e => { if (deBase(e)) { app.relaunch(); quitter(); } });
 const service = e => { const id = e.senderFrame && hote(e.senderFrame), m = mods.get(id); return m && m.service ? m : null; };
 ipcMain.on("mod", (e, ch, a) => { const m = service(e), fn = m && m.service.messages.get(ch); if (fn && Array.isArray(a)) proteger(m, fn)(e, ...a); });
 ipcMain.handle("mod", (e, ch, a) => { const m = service(e), fn = m && m.service.demandes.get(ch); return fn && Array.isArray(a) ? proteger(m, fn)(e, ...a) : null; });
 
 /* ---------- mise à jour : les fichiers sont remplacés sur le disque, la page propose de redémarrer ---------- */
-const FICHE = path.join(RACINE, "package.json"), marque = () => { try { return fs.statSync(FICHE).mtimeMs; } catch { return 0; } }, marque0 = marque();
-let dit = false;
+const FICHE = path.join(RACINE, "package.json"), marque = () => { try { return fs.statSync(FICHE).mtimeMs; } catch { return 0; } };
+let dit = false, marque0 = marque();
 function maj() { const m = marque(); if (!dit && m && m !== marque0 && lire(FICHE, null)) { dit = true; if (win) win.webContents.send("maj"); else dit = false; } }
+
+/* ---------- mise à jour depuis GitHub, après un clic : voir maj.js ---------- */
+const MAJ = require("./maj.js")({
+  app, session, racine: RACINE, retires: RETIRES, noter: e => noter("mise à jour", e), dire: () => prevenir(),
+  arreter() { dit = true; fini = true; for (const m of enFond()) arreter(m); },
+  reprendre() { fini = false; dit = false; marque0 = marque(); if (!win) ouvrir("modules"); for (const m of mods.values()) if (actif(m.id) && !m.erreur) demarrer(m); },
+  relancer() { app.relaunch(); quitter(); }
+});
+const chercherSeul = () => { if (reg.majAuto !== false) MAJ.chercher(); };
 
 app.whenReady().then(async () => {
   if (process.platform === "win32") app.setAppUserModelId("liargo.etabli-poe2");
   Menu.setApplicationMenu(null); decouvrir(); servir(); ouvrir();
   for (const m of mods.values()) if (actif(m.id)) await demarrer(m);
-  prevenir(); setInterval(maj, 4000);
+  prevenir(); setInterval(maj, 4000); setTimeout(chercherSeul, 5000); setInterval(chercherSeul, 6 * 3600e3);
 }).catch(e => { noter("socle", e); dialog.showErrorBox("L'Établi", String(e.stack || e)); app.exit(1); });
 /* erreur qui échappe à tout le monde : on retrouve le module fautif dans la pile */
 process.on("uncaughtException", e => { const m = [...mods.values()].find(m => String(e && e.stack).includes(m.dossier)); if (m) casse(m, e); else noter("socle", e); });
 process.on("unhandledRejection", e => noter("socle", e));
-app.on("window-all-closed", () => { if (!enFond().length || fini) app.quit(); });
-app.on("before-quit", () => { fini = true; for (const m of enFond()) arreter(m); });
+app.on("window-all-closed", () => { if (MAJ.enEchange()) return; if (!enFond().length || fini) app.quit(); });
+app.on("before-quit", e => { if (MAJ.enEchange()) return e.preventDefault(); /* resources/app est en cours d'échange */ fini = true; for (const m of enFond()) arreter(m); });
 app.on("will-quit", () => globalShortcut.unregisterAll());
