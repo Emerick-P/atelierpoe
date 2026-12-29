@@ -8,7 +8,7 @@ import { change, clearMods, decode, dmg, dmgName, encode, Lab, loadBuild, modLin
 import { Bars, COL, Chain, Check, FR, H, Link, Loading, PC, PobText, Ref, Seg, Slider, go, num, pct, sgn } from './ui';
 import { gmod, gname, loadGame, toEnglish } from './game';
 import { G } from './i18n';
-import { COLS, explain, modValue, statName, tagName, frBreak, frNum, SECTIONS, SRC } from './explain';
+import { COLS, explain, matches, modValue, statName, tagName, frBreak, frNum, SECTIONS, SRC } from './explain';
 import { T5, TYPES } from './formulas';
 import { Carte } from './carte';
 
@@ -232,10 +232,10 @@ function Tableaux({ lab }: { lab: Lab }) {
   const [min, setMin] = useState(((lab.cur as any).Minion?.CombinedDPS ?? (lab.cur as any).MinionCombinedDPS ?? 0) > (lab.cur.CombinedDPS || 0)), [pg, err] = useCall<any>('calcsPage', [lab.rev, lab.cur, min], { minion: min }), [sel, setSel] = useState<{ id: number; sec: string; sub: string; label: string; text: string; col: string } | null>(null), [q, setQ] = useState(''), [hide, setHide] = useState(true);
   useEffect(() => setSel(null), [pg]);
   if (err) return <p class="error">{err}</p>; if (!pg) return <Loading><H h={_h('t941')} /></Loading>;
-  const n = q.toLowerCase(); const empty = noValue;
+  const n = q.trim().toLowerCase(); const empty = noValue;
   return <div class="split calcs"><section><div class="row wrap"><input type="search" placeholder={_s('t942')} aria-label={_s('t942')} value={q} onInput={e => setQ((e.target as HTMLInputElement).value)} /><Check value={hide} onChange={setHide}><H h={_h('t943')} /></Check>{pg.hasMinion && <Check value={min} onChange={setMin}><H h={_h('t945')} /></Check>}</div>
       <p class="sub" dangerouslySetInnerHTML={_h('t946')} />
-      <div class="calcgrid">{pg.sections.map((s: any) => { const subs = s.subs.map((ss: any) => ({ ...ss, rows: ss.rows.filter((r: any) => (!hide || !empty(r)) && (!n || (r.label + ' ' + explain(s.id, ss.label, r.label).name + ' ' + ss.label).toLowerCase().includes(n))) })).filter((ss: any) => ss.rows.some((r: any) => r.label)); if (!subs.length) return null; const wide = subs.some((x: any) => x.rows.some((r: any) => r.cells.length > 3));
+      <div class="calcgrid">{pg.sections.map((s: any) => { const subs = s.subs.map((ss: any) => ({ ...ss, rows: ss.rows.filter((r: any) => (!hide || !empty(r)) && (!n || matches(s.id, ss.label, r.label, n) || ss.label.toLowerCase().includes(n))) })).filter((ss: any) => ss.rows.some((r: any) => r.label)); if (!subs.length) return null; const wide = subs.some((x: any) => x.rows.some((r: any) => r.cells.length > 3));
         return <section class={'csec' + (wide ? ' wide' : '')}><h3>{SECTIONS[s.id]?.[0] || s.id}{SECTIONS[s.id]?.[1] && <Ref to={SECTIONS[s.id][1]!}><H h={_h('t947')} /></Ref>}</h3>{subs.map((ss: any) => <>{subs.length > 1 && <h4>{subName(ss.label)}</h4>}<table><tbody>{ss.rows.map((r: any) => <tr><th>{r.label && explain(s.id, ss.label, r.label).name}</th>{r.cells.map((c: any, i: number) => { const t = nat(c.text); return <td>{!r.label ? <PobText>{TR(c.text)}</PobText> : t && <button type="button" class={sel?.id === c.id ? 'on' : ''} onClick={() => setSel({ id: c.id, sec: s.id, sub: ss.label, label: r.label, text: c.text, col: r.cells.length > 4 ? nat(headerOf(ss.rows, i)) : '' })}><PobText>{frNum(c.text)}</PobText></button>}</td>; })}</tr>)}</tbody></table></>)}</section>; })}</div></section>
     <aside class="detail">{sel ? <Detail key={sel.id} sel={sel} /> : <><h2 dangerouslySetInnerHTML={_h('t948')} /><p dangerouslySetInnerHTML={_h('t949')} /><p dangerouslySetInnerHTML={_h('t950', explain('HitDamage', '', 'Skill DPS').name)} /></>}</aside></div>;
 }

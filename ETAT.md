@@ -5,10 +5,10 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.1.14 | socle et base inchangés depuis la 2.1.0 ; seul le Craft a bougé depuis |
-| Builds (`labo`) | 2.1.0 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
+| App (`package.json`) | 2.1.15 | socle inchangé depuis la 2.1.0 |
+| Builds (`labo`) | 2.1.1 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.13.0 | moteur POE2HTC, commit 5268259, données du jeu 1.0.0 |
-| Suivi Campagne | 1.6.7 | |
+| Suivi Campagne | 1.6.8 | |
 | Valeur du coffre | 0.3.2 | |
 | Electron | 45.8.2 | |
 
@@ -48,8 +48,14 @@
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
 
+## Changements de la 2.1.15
+- Page Calculs, carte et tableaux : la recherche trouve une ligne en français et en anglais, quelles que soient les langues choisies, sans tenir compte des accents ni de l'ordre des mots. Contrôlé dans les 4 combinaisons de langues : mêmes résultats.
+- Suivi : retrait, à la demande de l'utilisateur, de trois lignes d'Abandoned Prison (G4_5_1) : Veron, l'Armoury, Forgotten Cells.
+
 ## À faire
-1. Suivi : 3 notes « enleve » à traiter, toutes dans Abandoned Prison (G4_5_1) : tuer Veron, Eternal Vivisector ; ouvrir l'Armoury avec le levier ; Forgotten Cells.
+1. Craft : recontrôler les recettes et l'écart entre les données 1.0.0 et le jeu 1.0.1.
+2. Faire essayer en jeu l'overlay et F1 à F9 du Suivi, et les autres onglets du Coffre.
+3. Mémoire : 1 843 Mo relevés avec Builds, Craft et Suivi ouverts (Linux, une seule mesure), plus que les 1,4 Go notés ci-dessus.
 
 ## Idées évoquées, non lancées
 - Suivi en direct du craft, puis overlay de craft.

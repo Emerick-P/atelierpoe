@@ -106,7 +106,6 @@ const OBJ=[
 ["G6_6_2","Tuer The Beast","The Hooded One",["And so at last... it is done"]],
 ["G1_7","Ouvrir le Memorial Gate","Lachlann the Lost",["At last! It's open"]],
 ["G4_2_2","Libérer Freya","Freya Hartlin",["I am finally free"]],
-["G4_5_1","Tuer Veron, Eternal Vivisector","Veron, Eternal Vivisector"],
 ["G4_8b","Tuer Missionary Lorandis","Missionary Lorandis",["Why did it come to this"]],
 ["G4_10","Laisser The Hooded One ouvrir la voie","The Hooded One",["This will take most of my strength"]],
 ["G5_1","Libérer Cedrus","Cedrus",["Much appreciated"]],
@@ -132,7 +131,7 @@ const OBJ=[
 ["G5_13","Tuer Paulius","",null,"G5_14"]
 ].map(a=>({id:"o:"+a[0]+":"+a[1],zone:a[0],gain:a[1],how:"",npcs:a[2]?a[2].split(/,(?=[A-Z])/):[],end:a[3]||null,proof:a[4]||null}));
 /* facultatif, invisible dans le journal : [zone, objectif, recompense] */
-const LOOT=new Set(["Interrupteur caché derrière le pilier (Forgotten Riches)","Ouvrir l'Armoury avec le levier","Tuer l'Admiral, puis ouvrir le coffre du Fair Marylene","Trouver Rafe's Confession","Ring of Statues","Hedge Maze et Unfinished Match","Wine Cellar","Bureau d'Oriana"]);
+const LOOT=new Set(["Interrupteur caché derrière le pilier (Forgotten Riches)","Tuer l'Admiral, puis ouvrir le coffre du Fair Marylene","Trouver Rafe's Confession","Ring of Statues","Hedge Maze et Unfinished Match","Wine Cellar","Bureau d'Oriana"]);
 /* cat : R recompense garantie, C coffre ou combat, T renforts de la ligue Conquerors */
 const SIDE=[
 ["G1_2","Fouiller l'Abandoned Stash","Gemme brute de compétence"],
@@ -167,7 +166,6 @@ const SIDE=[
 ["G4_1_1","Fossilised Formation","Lesser Jeweller's Orb"],
 ["G4_1_1","Beast Pen : tuer la bête rare","Gemme brute de support"],
 ["G4_1_2","Volcanic Nest : tuer les deux golems","Un anneau par golem"],
-["G4_5_1","Ouvrir l'Armoury avec le levier","Une salle d'équipement"],
 ["G4_3_1","Crabshell Cavern : tuer le crabe rare","Gemme brute de support"],
 ["G4_3_2","Ouvrir le Beckoning Clam","Perle, que Rog transforme en amulette rare"],
 ["G4_8b","Sonner la Morning Bell","3 Regal Orbs"],
@@ -216,7 +214,6 @@ const SIDE=[
 ["G4_2_1","Marooned Bathysphere","Renforts : 49 Ezomyte Cleavers","T"],
 ["G4_3_1","Bloated Whale Carcass","Butin","C"],
 ["G4_3_2","Shoreline Hideout","Débloque ce repaire"],
-["G4_5_1","Forgotten Cells","Combat et butin","C"],
 ["G4_5_2","Ichor of Isolation","Renforts : 40 Spined Necromancers","T"],
 ["G4_13","Remote Station","Renforts : 44 Soldiers, 53 Sharpshooters","T"],
 ["G4_11_1b","Tuer le Mad Butcher","Renforts : 31 Ancestral Hornbearers","T"],

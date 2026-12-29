@@ -4,7 +4,7 @@ import { L as _L, T as _T } from './i18n';
 import { ComponentChildren, createContext } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { call } from './engine';
-import { explain, frNum, SECTIONS } from './explain';
+import { explain, frNum, matches, SECTIONS } from './explain';
 import { T5, TYPES } from './formulas';
 import { Check, COL, FR, Loading, num, PC, pct, PobText, Seg } from './ui';
 import { Detail, dpsParts, nat, noValue, subName, Selected } from './lab';
@@ -23,13 +23,15 @@ const plain = (c?: Cell) => c ? nat(c.text).trim() : '';
 const val = (c?: Cell) => { const m = plain(c).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : NaN; };
 let twoHands = false;
 /** « main principale » n'est précisé que si le build a deux armes */
-const nm = (r: Row) => explain(r.sec, r.sub, twoHands ? r.label : r.label.replace(/^(MH|OH) /, '')).name;
+const lb = (r: Row) => twoHands ? r.label : r.label.replace(/^(MH|OH) /, '');
+const nm = (r: Row) => explain(r.sec, r.sub, lb(r)).name;
+const found = (r: Row, q: string) => matches(r.sec, r.sub, lb(r), q);
 const HANDS: Record<string, string> = { 'Main droite': _L('Main principale', 'Main hand'), 'Main gauche': _L('Main secondaire', 'Off hand') };
 const close = (a: number, b: number, tol = .003) => Math.abs(a - b) <= Math.max(Math.abs(b) * tol, 1e-6);
 
 /* ---------- petites pièces ---------- */
 function V({ r, c, node, col, children, cls = '' }: { r: Row; c?: Cell; node: string; col?: string; children?: ComponentChildren; cls?: string }) {
-  const x = useContext(Ctx); if (!c || !plain(c)) return null; const hit = x.q && (r.label + ' ' + nm(r)).toLowerCase().includes(x.q);
+  const x = useContext(Ctx); if (!c || !plain(c)) return null; const hit = x.q && found(r, x.q);
   return <button type="button" data-id={c.id} class={'mv ' + cls + (x.sel?.id === c.id ? ' on' : '') + (hit ? ' found' : '')} aria-label={`${nm(r)}${col ? ', ' + col : ''} : ${frNum(plain(c))}`} title={nm(r)} onClick={e => { e.stopPropagation(); x.set({ id: c.id, sec: r.sec, sub: r.sub, label: r.label, text: c.text, col: col || '', node }, (e.currentTarget as HTMLElement).getBoundingClientRect().left); }}>{children ?? <PobText>{frNum(c.text)}</PobText>}</button>;
 }
 const MAIN: Record<string, RegExp> = { SkillTypeStats: /^(Gem Level|Gem Quality|Mana Cost|Projectile Count|Area of Effect Mod|Skill Duration)$/, Crit: /Crit (Chance|Multiplier|Effect Mod)$/, Speed: /./, HitChance: /./, Attributes: /^(Strength|Dexterity|Intelligence)$/, Resist: /./, Bleed: /^(Bleed DPS|Source|Chance|Magnitude|.*Source)/, Poison: /^(Poison DPS|Chance|Magnitude|.*Source)/, Ignite: /^(Ignite DPS|Chance|Magnitude|.*Source)/, EleAilments: /./, LeechGain: /./ };
@@ -130,7 +132,7 @@ export function Carte({ lab }: { lab: Lab }) {
   const set = (s: Pick2 | null, x?: number) => { if (s && x !== undefined) setLeft(x > innerWidth * .6); setS(s); };
   const ql = q.trim().toLowerCase(); const V0 = useMemo<Record<'off' | 'def' | 'rest', BoardData> | null>(() => f && view(f, hand, hide, lab), [f, hand, hide]);
   if (err) return <p class="error">{err}</p>; if (!f || !V0) return <Loading>{_L('Tracé de la carte…', 'Drawing the map…')}</Loading>;
-  const B = V0[tab], cnt = (k: 'off' | 'def' | 'rest') => ql ? ` (${V0[k].rows.filter((r: Row) => r.label && r.cells.some(c => plain(c)) && (!hide || !noValue(r)) && (r.label + ' ' + nm(r)).toLowerCase().includes(ql)).length})` : '';
+  const B = V0[tab], cnt = (k: 'off' | 'def' | 'rest') => ql ? ` (${V0[k].rows.filter((r: Row) => r.label && r.cells.some(c => plain(c)) && (!hide || !noValue(r)) && found(r, ql)).length})` : '';
   const from = sel ? [...new Set(B.edges.filter(e => e.b === sel.node).map(e => e.a))].filter(k => B.names[k]) : [], to = sel ? [...new Set(B.edges.filter(e => e.a === sel.node).map(e => e.b))].filter(k => B.names[k]) : [];
   const jump = (k: string) => { const el = document.querySelector<HTMLElement>(`.board [data-n="${k}"]`); if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); const b = el.querySelector<HTMLElement>('.mv'); if (b) b.click(); else setS(s => s && { ...s, node: k }); };
   return <Ctx.Provider value={{ sel, set, hide, all, q: ql }}><div class={'carte' + (ql ? ' search' : '')}>

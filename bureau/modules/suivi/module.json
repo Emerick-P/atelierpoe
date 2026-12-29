@@ -1,4 +1,4 @@
-{ "nom": { "fr": "Suivi Campagne", "en": "Campaign Tracker" }, "version": "1.6.7",
+{ "nom": { "fr": "Suivi Campagne", "en": "Campaign Tracker" }, "version": "1.6.8",
   "resume": { "fr": "Coche ta campagne en lisant le journal du jeu, avec un overlay en jeu. Reste actif quand la fenêtre est fermée.", "en": "Ticks off your campaign by reading the game log, with an in-game overlay. Stays active when the window is closed. French only." },
   "page": "index.html", "service": "service.js", "parDefaut": false,
   "menu": [ { "route": "suivi", "fr": "Suivi", "en": "Tracker", "ordre": 50 } ] }

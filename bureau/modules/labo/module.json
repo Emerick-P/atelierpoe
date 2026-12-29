@@ -3,7 +3,7 @@
     "fr": "Builds",
     "en": "Builds"
   },
-  "version": "2.1.0",
+  "version": "2.1.1",
   "resume": {
     "fr": "Comprends chaque nombre de ton build et teste ce qui le fait monter : guide interactif, laboratoire Path of Building, bac à sable, formules et lexique.",
     "en": "Understand every number of your build and test what raises it: interactive guide, Path of Building lab, sandbox, formulas and glossary."
