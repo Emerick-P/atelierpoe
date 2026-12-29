@@ -1,36 +1,38 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
-<title>Suivi Campagne PoE2</title><link rel="stylesheet" href="style.css"></head><body>
+<title data-en="PoE2 Campaign Tracker">Suivi Campagne PoE2</title><link rel="stylesheet" href="style.css"></head><body>
 <div id="app">
- <div id="handle"><span>Glisse ici pour déplacer, tire le coin en bas à droite pour redimensionner</span><button id="lock">Verrouiller</button></div>
- <div class="bar noPip"><button id="ovBtn" class="main"></button><button id="editBtn"></button><span class="sp"></span><select id="who" aria-label="Personnage" hidden></select><button id="setBtn" aria-expanded="false">Réglages</button></div>
+ <div id="handle"><span data-en="Drag here to move, pull the bottom right corner to resize">Glisse ici pour déplacer, tire le coin en bas à droite pour redimensionner</span><button id="lock" data-en="Lock">Verrouiller</button></div>
+ <div class="bar noPip"><button id="ovBtn" class="main"></button><button id="editBtn"></button><span class="sp"></span><select id="who" aria-label="Personnage" data-en-al="Character" hidden></select><button id="setBtn" aria-expanded="false" data-en="Settings">Réglages</button></div>
  <p id="ovMsg" class="hint noPip" role="status"></p>
  <div id="status" class="msg" role="status" hidden></div>
  <section id="settings" class="noPip" hidden>
   <h2>Overlay</h2>
-  <label class="set"><span>Opacité du fond</span><input type="range" id="opacity" min="20" max="100" step="5"><output></output></label>
-  <label class="set"><span>Taille du texte</span><input type="range" id="scale" min="70" max="160" step="5"><output></output></label>
-  <label class="chk"><input type="checkbox" id="autoHide">Masquer quand PoE2 n'est pas au premier plan</label>
-  <label class="chk"><input type="checkbox" id="showDone">Garder les lignes déjà cochées</label>
-  <label class="chk"><input type="checkbox" id="showSide">Récompenses facultatives : gemmes, orbes, idoles à vendre</label>
-  <label class="chk"><input type="checkbox" id="showLoot">Coffres et combats facultatifs</label>
-  <label class="chk"><input type="checkbox" id="showTroops">Ligue Conquerors : troupes et missions</label>
-  <label class="chk"><input type="checkbox" id="showNext">Bonus à venir dans l'acte</label>
-  <div class="bar"><button id="resetPos">Remettre l'overlay à sa place d'origine</button></div>
-  <h2>Raccourcis en jeu</h2>
-  <label class="set"><span>Afficher ou masquer</span><button class="key" id="keyToggle"></button></label>
-  <label class="set"><span>Déplacer et cocher</span><button class="key" id="keyEdit"></button></label>
-  <label class="set"><span>Cocher une ligne</span><select id="digits"><option value="F">Touches F1 à F9</option><option value="Alt">Alt + 1 à 9</option><option value="Control">Ctrl + 1 à 9</option><option value="off">Désactivé</option></select></label>
-  <p class="hint">Actives seulement en jeu, quand l'overlay est affiché. La même touche annule la coche.</p>
+  <label class="set"><span data-en="Background opacity">Opacité du fond</span><input type="range" id="opacity" min="20" max="100" step="5"><output></output></label>
+  <label class="set"><span data-en="Text size">Taille du texte</span><input type="range" id="scale" min="70" max="160" step="5"><output></output></label>
+  <label class="chk"><input type="checkbox" id="autoHide"><span data-en="Hide when PoE2 is not in the foreground">Masquer quand PoE2 n'est pas au premier plan</span></label>
+  <label class="chk"><input type="checkbox" id="showDone"><span data-en="Keep lines already ticked">Garder les lignes déjà cochées</span></label>
+  <label class="chk"><input type="checkbox" id="showSide"><span data-en="Optional rewards: gems, orbs, idols to sell">Récompenses facultatives : gemmes, orbes, idoles à vendre</span></label>
+  <label class="chk"><input type="checkbox" id="showLoot"><span data-en="Optional chests and fights">Coffres et combats facultatifs</span></label>
+  <label class="chk"><input type="checkbox" id="showTroops"><span data-en="Conquerors league: troops and missions">Ligue Conquerors : troupes et missions</span></label>
+  <label class="chk"><input type="checkbox" id="showNext"><span data-en="Upcoming bonuses in the act">Bonus à venir dans l'acte</span></label>
+  <div class="bar"><button id="resetPos" data-en="Put the overlay back in its original place">Remettre l'overlay à sa place d'origine</button></div>
+  <h2 data-en="In-game shortcuts">Raccourcis en jeu</h2>
+  <label class="set"><span data-en="Show or hide">Afficher ou masquer</span><button class="key" id="keyToggle"></button></label>
+  <label class="set"><span data-en="Move and tick">Déplacer et cocher</span><button class="key" id="keyEdit"></button></label>
+  <label class="set"><span data-en="Tick a line">Cocher une ligne</span><select id="digits"><option value="F" data-en="F1 to F9 keys">Touches F1 à F9</option><option value="Alt" data-en="Alt + 1 to 9">Alt + 1 à 9</option><option value="Control" data-en="Ctrl + 1 to 9">Ctrl + 1 à 9</option><option value="off" data-en="Off">Désactivé</option></select></label>
+  <p class="hint" data-en="Active only in game, when the overlay is shown. The same key unticks the line.">Actives seulement en jeu, quand l'overlay est affiché. La même touche annule la coche.</p>
   <p id="keyMsg" class="low"></p>
-  <h2>Fichiers</h2>
-  <div class="set"><span>Journal du jeu</span><code id="logPath"></code><button id="pickLog">Changer</button></div>
-  <p class="hint">Fermer cette fenêtre laisse l'overlay actif. L'icône près de l'horloge permet de la rouvrir ou de quitter.</p>
-  <div class="bar"><button id="dataDir">Ouvrir le dossier de sauvegarde</button><button id="quit">Quitter l'application</button></div>
+  <h2 data-en="Files">Fichiers</h2>
+  <div class="set"><span data-en="Game log">Journal du jeu</span><code id="logPath"></code><button id="pickLog" data-en="Change">Changer</button></div>
+  <p class="hint" data-en="Your progress is recognised when the game runs in English: level ups, passive points and character lines are only known in that language. The names shown here follow the “Game” setting in the left bar.">Ton avancée est reconnue quand le jeu tourne en anglais : niveaux, points de passif et répliques des personnages ne sont connus que dans cette langue. Les noms affichés ici suivent le réglage « Jeu » de la barre de gauche.</p>
+  <p class="hint" id="sansFr" hidden></p>
+  <p class="hint" data-en="Closing this window keeps the overlay active. The icon near the clock lets you reopen it or quit.">Fermer cette fenêtre laisse l'overlay actif. L'icône près de l'horloge permet de la rouvrir ou de quitter.</p>
+  <div class="bar"><button id="dataDir" data-en="Open the save folder">Ouvrir le dossier de sauvegarde</button><button id="quit" data-en="Quit the application">Quitter l'application</button></div>
  </section>
  <main id="view"></main>
  <div id="more" hidden></div>
 </div>
 <div id="grip" aria-hidden="true"></div>
-<script src="pont.js"></script><script src="core.js"></script><script src="renderer.js"></script></body></html>
+<script src="pont.js"></script><script src="core.js"></script><script src="fr.js"></script><script src="textes.js"></script><script src="renderer.js"></script></body></html>

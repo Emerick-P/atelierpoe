@@ -23,6 +23,11 @@ const reg = { modules: {}, fenetre: null, ...lire(REG, {}) };
 if ("comprendre" in reg.modules) { reg.modules.labo = !!(reg.modules.comprendre || (reg.modules.labo ?? true)); delete reg.modules.comprendre; }
 const RETIRES = new Set(["comprendre"]);
 const garder = () => ecrire(REG, reg);
+/* les deux langues sont choisies dans la barre ; la page les envoie ici pour l'icône, les services et leurs overlays */
+const LG = ["fr", "en"], langueSys = () => /^fr/i.test(app.getLocale()) ? "fr" : "en";
+const langues = () => ({ app: LG.includes(reg.langues?.app) ? reg.langues.app : langueSys(), jeu: LG.includes(reg.langues?.jeu) ? reg.langues.jeu : langueSys() });
+const dit2 = (fr, en) => langues().app === "fr" ? fr : en;
+const avecLangues = page => { const l = langues(); return `${page}${page.includes("?") ? "&" : "?"}app=${l.app}&jeu=${l.jeu}`; };
 
 /* ---------- modules ---------- */
 const mods = new Map(); // id -> { fiche, dossier, taille, erreur, service }
@@ -42,18 +47,21 @@ const liste = () => [...mods.values()].sort((a, b) => rang(a) - rang(b)).map(m =
 
 /* chaque service reçoit ce contexte et rien d'autre : tout ce qu'il prend est rendu à l'arrêt */
 function contexte(m) {
-  const messages = new Map(), demandes = new Map(), touches = new Set(), fenetres = new Set();
+  const messages = new Map(), demandes = new Map(), touches = new Set(), fenetres = new Map(), surLangues = new Set();
   const c = {
     id: m.id, version: m.fiche.version || "", dossier: m.dossier, donnees: path.join(DONNEES, "modules", m.id), dossierExe: app.isPackaged ? path.dirname(app.getPath("exe")) : DONNEES, appData: app.getPath("appData"), menu: [],
+    get langues() { return langues(); }, surLangues: fn => { surLangues.add(fn); },
     recevoir: (ch, fn) => messages.set(ch, fn), repondre: (ch, fn) => demandes.set(ch, fn),
     envoyer(ch, x) { for (const w of BrowserWindow.getAllWindows()) { if (w.isDestroyed()) continue; for (const f of w.webContents.mainFrame.framesInSubtree) try { if (hote(f) === m.id) f.send("mod", ch, x); } catch {} } },
     raccourci(k, fn) { let ok = false; try { ok = globalShortcut.register(k, proteger(m, fn)); } catch {} if (ok) touches.add(k); return ok; },
     rendre(k) { for (const t of k ? [k] : [...touches]) if (touches.delete(t)) globalShortcut.unregister(t); },
     /** fenêtre propre au module (overlay). page : relative au module */
-    fenetre(o, page) { const w = new BrowserWindow({ ...o, webPreferences: PREFS }); fenetres.add(w); w.on("closed", () => fenetres.delete(w)); w.removeMenu(); verrouiller(w); w.loadURL(`etabli://${m.id}/${page}`); return w; },
+    fenetre(o, page) { const w = new BrowserWindow({ ...o, webPreferences: PREFS }); fenetres.set(w, page); w.on("closed", () => fenetres.delete(w)); w.removeMenu(); verrouiller(w); w.loadURL(`etabli://${m.id}/${avecLangues(page)}`); return w; },
     principale: () => win, ouvrir: () => ouvrir(m.fiche.menu[0]?.route), majMenu: () => plateau(), noter: e => noter(m.id, e), quitter, protege: fn => proteger(m, fn)
   };
-  return { c, messages, demandes, fin() { c.rendre(); messages.clear(); demandes.clear(); for (const w of fenetres) if (!w.isDestroyed()) w.destroy(); } };
+  return { c, messages, demandes,
+    langues() { for (const [w, page] of fenetres) if (!w.isDestroyed()) w.loadURL(`etabli://${m.id}/${avecLangues(page)}`); for (const fn of surLangues) proteger(m, fn)(langues()); },
+    fin() { c.rendre(); messages.clear(); demandes.clear(); surLangues.clear(); for (const w of fenetres.keys()) if (!w.isDestroyed()) w.destroy(); } };
 }
 /* une erreur dans un module l'arrête, lui, et pas le reste */
 const proteger = (m, fn) => (...a) => { try { const r = fn(...a); if (r && r.catch) r.catch(e => casse(m, e)); return r; } catch (e) { casse(m, e); } };
@@ -126,7 +134,7 @@ function plateau() {
   const l = enFond();
   if (!l.length || fini) { tray?.destroy(); tray = null; if (!win && !fini) quitter(); return; }
   if (!tray) try { tray = new Tray(icone().resize({ width: 16, height: 16 })); tray.setToolTip("L'Établi"); tray.on("click", () => ouvrir()); } catch (e) { return noter("socle", e); }
-  tray.setContextMenu(Menu.buildFromTemplate([{ label: "Ouvrir L'Établi", click: () => ouvrir() }, ...l.flatMap(m => [{ type: "separator" }, { label: m.fiche.nom.fr, enabled: false }, ...m.service.c.menu]), { type: "separator" }, { label: "Quitter", click: quitter }]));
+  tray.setContextMenu(Menu.buildFromTemplate([{ label: dit2("Ouvrir L'Établi", "Open L'Établi"), click: () => ouvrir() }, ...l.flatMap(m => [{ type: "separator" }, { label: dit2(m.fiche.nom.fr, m.fiche.nom.en) || m.id, enabled: false }, ...m.service.c.menu]), { type: "separator" }, { label: dit2("Quitter", "Quit"), click: quitter }]));
 }
 function quitter() { fini = true; app.quit(); }
 
@@ -137,6 +145,11 @@ function prevenir() { if (win && !win.isDestroyed()) win.webContents.send("etat"
 ipcMain.on("etat", e => { e.returnValue = deBase(e) ? etat() : null; });
 ipcMain.handle("activer", async (e, id, oui) => { if (!deBase(e) || !mods.has(id)) return etat(); reg.modules[id] = !!oui; garder(); const m = mods.get(id); m.erreur = ""; if (oui) await demarrer(m); else arreter(m); prevenir(); return etat(); });
 ipcMain.handle("memoire", e => deBase(e) ? app.getAppMetrics().reduce((s, p) => s + (p.memory.privateBytes || p.memory.workingSetSize), 0) * 1024 : 0);
+ipcMain.on("langues", (e, l) => {
+  if (!deBase(e) || !l || !LG.includes(l.app) || !LG.includes(l.jeu)) return;
+  const a = langues(); reg.langues = { app: l.app, jeu: l.jeu }; garder(); if (a.app === l.app && a.jeu === l.jeu) return;
+  for (const m of enFond()) m.service?.langues(); plateau();
+});
 ipcMain.on("donnees", e => { if (deBase(e)) shell.openPath(DONNEES); });
 ipcMain.on("maj-chercher", e => { if (deBase(e)) MAJ.chercher(); });
 ipcMain.on("maj-installer", e => { if (deBase(e)) MAJ.installer(); });

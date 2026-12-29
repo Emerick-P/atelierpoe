@@ -1,27 +1,27 @@
 # État de L'Établi
 
-À tenir à jour après chaque livraison. Dernier relevé : 29 décembre 2026, 21 h, sur l'app installée.
+À tenir à jour après chaque livraison. Dernier relevé : 29 décembre 2026, 21 h, sur l'app installée ; langues : 29 décembre 2026, 22 h 30, sur ces sources.
 
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.2.0 | socle : mises à jour depuis l'app |
-| Builds (`labo`) | 2.1.1 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
-| Craft | 2.13.0 | moteur POE2HTC, commit 5268259, données du jeu 1.0.0 |
-| Suivi Campagne | 1.6.8 | |
-| Valeur du coffre | 0.3.2 | |
+| App (`package.json`) | 2.3.0 | les deux langues dans tous les modules |
+| Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
+| Craft | 2.14.0 | moteur POE2HTC, commit 5268259, données du jeu 1.0.0 |
+| Suivi Campagne | 1.7.0 | |
+| Valeur du coffre | 0.4.0 | |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
-**Base** : accueil en cases, barre de gauche (modules seulement), écran Modules, langue de l'app et langue du jeu séparées (fr/en).
+**Base** : accueil en cases, barre de gauche (modules seulement), écran Modules, langue de l'app et langue du jeu séparées (fr/en), valables dans tous les modules et leurs overlays.
 
 **Builds** : guide interactif, laboratoire, bac à sable, formules, lexique. Onglets du laboratoire : Vue d'ensemble, Curseurs, Leviers, Objets et tiers, Page Calculs, Compétence et réglages. Import d'un code PoB ou 7 builds préfaits ; choix de la compétence, de la variante et du set d'armes. Objets : affixes reconnus, limite 3 préfixes / 3 suffixes, gains nets, lignes fracturées. Calculs : carte animée, et les tableaux d'origine.
 
-**Craft** (en français seulement) : la recette la moins chère pour un objet voulu, un affixe à la fois. Onglets Schéma, Liste et Étape par étape. Prix de poe.ninja, images de RePoE.
+**Craft** : la recette la moins chère pour un objet voulu, un affixe à la fois. Onglets Schéma, Liste et Étape par étape. Prix de poe.ninja, images de RePoE.
 
-**Suivi** (en français seulement) : lit le journal du jeu, coche la campagne, overlay, notes par objectif et par zone (`notes-suivi.json`, à côté de l'exe).
+**Suivi** : lit le journal du jeu, coche la campagne, overlay, notes par objectif et par zone (`notes-suivi.json`, à côté de l'exe).
 
-**Coffre** (en français seulement) : lit l'écran, affiche les prix en jeu, total et session. Désactivé par défaut. Raccourci Ctrl+Alt+V.
+**Coffre** : lit l'écran, affiche les prix en jeu, total et session. Désactivé par défaut. Raccourci Ctrl+Alt+V.
 
 ## Vérifié le 29 décembre, sous Linux, à partir de ces sources
 - Installation à neuf et reconstruction : interface identique à l'app installée. Seul `base/app.js` diffère de 24 octets, car il contient une copie des fiches des modules.
@@ -47,6 +47,14 @@
 - Données du Craft (1.0.0) en retard sur celles des Builds (1.0.1) : écart à examiner.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.3.0
+- Langue de l'app et langue du jeu : réglées une fois dans la barre, appliquées à Craft, Suivi, Coffre, à leurs overlays et au menu de l'icône. Contrat dans `MODULES.md`.
+- Noms officiels français des modules : `node web/i18n/modules.mjs` les tire de `gamefr.json` et de `web/i18n/zonesfr.json` (zones et classes : RePoE 1.0.1.2.2 ; personnages, boss et lieux : poe2db.tw, page anglaise et page française comparées).
+- Suivi : `core.js` garde ses textes français, qui servent d'identifiants aux coches et aux notes ; `textes.js` les affiche dans les deux langues. 79 termes sur 448 n'ont pas de nom français trouvé : ils restent en anglais et les réglages du Suivi le disent.
+- Craft : 56 lignes ou noms sans phrase française officielle restent en anglais.
+- Builds : une ligne dont la phrase française contient un autre nombre écrit en dur reste en anglais, au lieu d'afficher un nombre faux.
+- Contrôlé sous Linux, dans les 4 combinaisons : `craft-langues.js`, `suivi-textes.js`, `tests/electron/langues.js` (pages, overlay du Suivi, changement en direct, coche conservée, 390 px), `lang.js` en fr/en, en/fr et fr/fr. L'overlay du Coffre et les menus de l'icône n'ont pas été vus.
 
 ## Changements de la 2.2.0
 - Mises à jour depuis l'app (`bureau/socle/maj.js`). Elle lit `maj.json` dans la dernière Release, au démarrage puis toutes les 6 heures (réglage à couper dans Modules). Rien ne s'installe sans clic.

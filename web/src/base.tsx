@@ -13,10 +13,11 @@ interface Maj { possible: boolean; etape: string; version: string; taille: numbe
 interface Etat { modules: Mod[]; version: string; maj?: Maj }
 declare const ETABLI_LISTE: Mod[];
 /** pont vers l'application ; absent dans un navigateur, où tous les modules sans service sont actifs */
-const W = window as any, B = W.etabli as { etat(): Etat; surEtat(f: (e: Etat) => void): () => void; surAller(f: (r: string) => void): () => void; surMaj(f: () => void): () => void; activer(id: string, oui: boolean): Promise<Etat>; memoire(): Promise<number>; donnees(): void; relancer(): void; majChercher(): void; majInstaller(): void; majAuto(oui: boolean): void } | undefined;
+const W = window as any, B = W.etabli as { etat(): Etat; surEtat(f: (e: Etat) => void): () => void; surAller(f: (r: string) => void): () => void; surMaj(f: () => void): () => void; activer(id: string, oui: boolean): Promise<Etat>; memoire(): Promise<number>; donnees(): void; langues?(l: { app: Lang; jeu: Lang }): void; relancer(): void; majChercher(): void; majInstaller(): void; majAuto(oui: boolean): void } | undefined;
 const S: { etat: Etat; charge: Record<string, Promise<void>>; pages: string[]; maj: boolean; dernier: Record<string, string> } = (W.ETABLI_SOCLE ||= { etat: B ? B.etat() : { modules: ETABLI_LISTE.map(m => ({ ...m, actif: true })), version: '' }, charge: {}, pages: [], maj: false, dernier: {} });
 const loc = (x: { fr: string; en: string }) => FRA ? x.fr : x.en;
-const adresse = (m: Mod) => B ? `etabli://${m.id}/${m.page}` : `modules/${m.id}/${m.page}`;
+/** une page de module reçoit les deux langues dans son adresse ; elle est rechargée quand on en change */
+const adresse = (m: Mod) => `${B ? `etabli://${m.id}` : `modules/${m.id}`}/${m.page}${m.page!.includes('?') ? '&' : '?'}app=${lang.app}&jeu=${lang.jeu}`;
 /** charge le script d'un module intégré, une seule fois par langue */
 const charger = (m: Mod) => S.charge[m.id] ||= (async () => {
   if (!gameReady()) await loadGame().catch(() => {});
@@ -85,9 +86,9 @@ function Langues() {
   useEffect(() => { (window as any).ETABLI_LANG_OPEN = open; if (!open) return; const f = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) set(false); }; addEventListener('pointerdown', f); addEventListener('keydown', f); return () => { removeEventListener('pointerdown', f); removeEventListener('keydown', f); }; }, [open]);
   const O: [Lang, string][] = [['fr', 'Français'], ['en', 'English']];
   return <div class="langues" ref={ref}><button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => set(!open)}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8" /><path d="M2 10h16M10 2c5 5 5 11 0 16M10 2c-5 5-5 11 0 16" /></svg>{_L('Langue', 'Language')}</button>
-    {open && <div class="langpop"><div><span>{_L("Langue de l'application", 'App language')}</span><Seg label={_L("Langue de l'application", 'App language')} value={lang.app} options={O} onChange={v => v !== lang.app && setLang({ app: v })} /></div><div><span>{_L('Langue du jeu', 'Game language')}</span><Seg label={_L('Langue du jeu', 'Game language')} value={lang.jeu} options={O} onChange={v => v !== lang.jeu && setLang({ jeu: v })} /></div><p>{_L('Stats, mécaniques, gemmes, passifs, objets et page Calculs.', 'Stats, mechanics, gems, passives, items and the Calcs page.')}</p></div>}</div>;
+    {open && <div class="langpop"><div><span>{_L("Langue de l'application", 'App language')}</span><Seg label={_L("Langue de l'application", 'App language')} value={lang.app} options={O} onChange={v => v !== lang.app && setLang({ app: v })} /></div><div><span>{_L('Langue du jeu', 'Game language')}</span><Seg label={_L('Langue du jeu', 'Game language')} value={lang.jeu} options={O} onChange={v => v !== lang.jeu && setLang({ jeu: v })} /></div><p>{_L("Langue du jeu\u00a0: stats, objets, gemmes, passifs, page Calculs. Les deux choix valent pour tous les modules et leurs overlays.", 'Game language: stats, items, gems, passives, Calcs page. Both choices apply to every module and its overlay.')}</p></div>}</div>;
 }
 const el = document.getElementById('app')!;
-document.documentElement.lang = lang.app;
+document.documentElement.lang = lang.app; B?.langues?.(lang);
 W.ETABLI_RESTART = () => { render(null, el); W.ETABLI_BUILD?.subs.clear(); W.ETABLI_MOTEUR?.subs.clear(); S.charge = {}; W.ETABLI_VUES = {}; const s = document.createElement('script'); s.src = 'app.js?' + Date.now(); s.onload = () => s.remove(); document.body.append(s); };
 if (!W.ETABLI_ONCE) { el.textContent = ''; W.ETABLI_ONCE = true; } render(<App />, el);

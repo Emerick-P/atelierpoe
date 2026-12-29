@@ -11,6 +11,9 @@ const REGLAGES = { overlay: true, seuil: 1, faible: true, ligue: "", touche: "Co
 
 module.exports = async function demarrer(ctx) {
 let fini = false;
+/* textes de la page : toujours [français, anglais], c'est elle qui choisit. Noms d'objets : langue du jeu, sinon l'anglais de poe.ninja. */
+const erreur = (fr, en) => Object.assign(new Error(fr), { en });
+let NOMS = null; const nomFr = n => { NOMS ||= require("./noms-fr.json"); const m = n.match(/^(.+) \(Level (\d+)\)$/); return NOMS[n] || (m && NOMS[m[1]] ? `${NOMS[m[1]]} (niveau ${m[2]})` : n); }, nomJeu = n => ctx.langues.jeu === "fr" ? nomFr(n) : n, nomOnglet = o => o.nom[ctx.langues.jeu];
 
 /* ---------- données ---------- */
 const fichier = path.join(ctx.donnees, "coffre.json");
@@ -26,17 +29,17 @@ const appris = {}; const relire = () => { for (const k in appris) delete appris[
 /* ---------- prix : tout est compté en Divine ---------- */
 const etat = { capture: "attente", detail: "", prix: "" };
 let ligues = [], enCours = false;
-async function json(u) { const r = await net.fetch(API + u); if (!r.ok) throw new Error("réponse " + r.status); return r.json(); }
+async function json(u) { const r = await net.fetch(API + u); if (!r.ok) throw erreur("réponse " + r.status, "answer " + r.status); return r.json(); }
 async function chercherPrix(force) {
   if (enCours || fini || (!force && d.prix && d.prix.types === TYPES.join() && Date.now() - d.prix.lu < FRAICHEUR)) return;
-  enCours = true; etat.prix = "Lecture des prix…"; pousser();
+  enCours = true; etat.prix = ["Lecture des prix…", "Reading prices…"]; pousser();
   try {
-    const l = await json("leagues"); if (!Array.isArray(l) || !l.length) throw new Error("liste des ligues vide");
+    const l = await json("leagues"); if (!Array.isArray(l) || !l.length) throw erreur("liste des ligues vide", "empty league list");
     ligues = l.map(x => x.id); const ligue = ligues.includes(d.reglages.ligue) ? d.reglages.ligue : ligues[0];
     const p = {}; let ex = 0;
     for (const type of TYPES) {
       const x = await json(`exchange/current/overview?league=${encodeURIComponent(ligue)}&type=${type}`);
-      if (x.core?.primary !== "divine" || !(x.core.rates?.exalted > 0)) throw new Error("pas assez d'échanges dans la ligue " + ligue + " pour donner des prix en Divine");
+      if (x.core?.primary !== "divine" || !(x.core.rates?.exalted > 0)) throw erreur("pas assez d'échanges dans la ligue " + ligue + " pour donner des prix en Divine", "not enough trades in the " + ligue + " league to give prices in Divine");
       ex = x.core.rates.exalted; const noms = new Map(x.items.map(i => [i.id, i.name]));
       for (const q of x.lines) if (q.primaryValue > 0) p[q.id] = { nom: noms.get(q.id) || q.id, v: q.primaryValue, vol: q.volumePrimaryValue / q.primaryValue };
     }
@@ -48,7 +51,7 @@ async function chercherPrix(force) {
       d.session = neuf(); d.journal = []; vues.clear(); attente = {}; inconnus = {};
     }
     d.prix = { ligue, lu: Date.now(), types: TYPES.join(), ex, p }; etat.prix = ""; garder();
-  } catch (e) { etat.prix = "Les prix n'ont pas pu être lus sur poe.ninja (" + e.message + ")." + (d.prix ? " Les derniers prix connus sont gardés." : ""); }
+  } catch (e) { etat.prix = ["Les prix n'ont pas pu être lus sur poe.ninja (" + e.message + ")." + (d.prix ? " Les derniers prix connus sont gardés." : ""), "Prices could not be read from poe.ninja (" + (e.en || e.message) + ")." + (d.prix ? " The last known prices are kept." : "")]; }
   finally { enCours = false; pousser(); peindre(); }
 }
 const prixDe = id => d.prix?.p[id] || null;
@@ -100,16 +103,16 @@ function recu(t, px) {
   if (!q) { if (trouve && ++rates < 2) return; trouve = null; attente = {}; montrer(false); return dire("ferme"); }
   rates = 0; if (!d.pos[res] || d.pos[res].dx !== q.dx || d.pos[res].dy !== q.dy) { d.pos[res] = { dx: q.dx, dy: q.dy }; garder(); }
   if (trouve && trouve.onglet !== q.onglet) attente = {};
-  trouve = q; analyser(q.onglet); dire("lit", "Lecture de l'onglet " + q.onglet.nom + "."); placer(t); peindre(); montrer(true);
+  trouve = q; analyser(q.onglet); dire("lit", ["Lecture de l'onglet " + nomOnglet(q.onglet) + ".", "Reading the " + nomOnglet(q.onglet) + " tab."]); placer(t); peindre(); montrer(true);
 }
-function dire(x, detail = "") { if (etat.capture !== x || etat.detail !== detail) { etat.capture = x; etat.detail = detail; pousser(); } }
+function dire(x, detail = "") { if (etat.capture !== x || String(etat.detail) !== String(detail)) { etat.capture = x; etat.detail = detail; pousser(); } }
 
 /* ---------- capture : un petit programme PowerShell, relancé s'il s'arrête ---------- */
 let proc = null, essais = 0, relance = null;
 function capturer() {
   if (fini) return;
   if (process.env.COFFRE_ESSAI) return essai();
-  if (process.platform !== "win32") return dire("erreur", "La lecture de l'écran ne marche que sous Windows.");
+  if (process.platform !== "win32") return dire("erreur", ["La lecture de l'écran ne marche que sous Windows.", "Screen reading only works on Windows."]);
   let tampon = [], taille = 0, tete = null, plainte = "", recus = 0;
   const prendre = n => { const b = tampon.length === 1 ? tampon[0] : Buffer.concat(tampon, taille); tampon = b.length > n ? [b.subarray(n)] : []; taille = b.length - n; return b.subarray(0, n); };
   const p = proc = spawn(path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
@@ -130,7 +133,7 @@ function capturer() {
   const fin = ctx.protege(e => {
     if (proc !== p) return; proc = null; if (fini) return; montrer(false);
     ctx.noter("lecteur d'écran arrêté : " + (e && e.message || plainte || e));
-    if (++essais > 3) return dire("erreur", "Le lecteur d'écran ne démarre pas. " + (e && e.message || plainte).toString().trim().slice(0, 300));
+    if (++essais > 3) return dire("erreur", ["Le lecteur d'écran ne démarre pas. ", "The screen reader does not start. "].map(t => t + (e && e.message || plainte).toString().trim().slice(0, 300)));
     relance = setTimeout(capturer, 3000 * essais);
   });
   p.on("error", fin); p.on("exit", fin);
@@ -159,10 +162,10 @@ function peindre() {
   const cases = derniere.map((c, i) => { const m = d.cases[cle(o, c, i)]; if (!m || !m.n) return null; const p = prixDe(m.id), v = valeur(m);
     if (c.inconnu) return { x: c.x - Z.x, y: c.y - Z.y, h: c.h || L.COTE, w: c.w || L.COTE, inconnu: true };
     return p && v * d.prix.ex >= d.reglages.seuil ? { x: c.x - Z.x, y: c.y - Z.y, h: c.h || L.COTE, w: c.w || L.COTE, v, vol: d.reglages.faible ? p.vol : 1e9, doute: c.n === null } : null; }).filter(Boolean);
-  ctx.envoyer("overlay", { k: image.w / Z.w, cases, total: total(), nom: o.nom, sous: Object.entries(d.cases).reduce((s, [k, c]) => s + (k.startsWith(o.id + "/") ? valeur(c) : 0), 0), ex: d.prix?.ex || 0, session: d.session.loot + d.session.marche });
+  ctx.envoyer("overlay", { k: image.w / Z.w, cases, total: total(), nom: nomOnglet(o), sous: Object.entries(d.cases).reduce((s, [k, c]) => s + (k.startsWith(o.id + "/") ? valeur(c) : 0), 0), ex: d.prix?.ex || 0, session: d.session.loot + d.session.marche });
 }
 function basculer() { d.reglages.overlay = !d.reglages.overlay; if (!d.reglages.overlay) montrer(false); garder(); pousser(); menu(); }
-function menu() { ctx.menu = [{ label: "Afficher les prix en jeu", type: "checkbox", checked: d.reglages.overlay, click: ctx.protege(basculer) }]; ctx.majMenu(); }
+function menu() { ctx.menu = [{ label: ctx.langues.app === "fr" ? "Afficher les prix en jeu" : "Show prices in game", type: "checkbox", checked: d.reglages.overlay, click: ctx.protege(basculer) }]; ctx.majMenu(); }
 
 /* ---------- page ---------- */
 let envoi = null;
@@ -170,11 +173,11 @@ const pousser = () => { if (!envoi) envoi = setTimeout(ctx.protege(() => { envoi
 function photo() {
   const par = {}; let lu = 0, vu = 0;
   for (const c of Object.values(d.cases)) { vu = Math.max(vu, c.t); lu++; if (!c.n || c.id === "?" || c.id === "ignore") continue; const x = par[c.id] ||= { id: c.id, n: 0 }; x.n += c.n; }
-  const lignes = Object.values(par).map(x => { const p = prixDe(x.id); return { ...x, nom: p?.nom || x.id, u: p?.v || 0, vol: p?.vol ?? null, v: p ? x.n * p.v : 0 }; }).sort((a, b) => b.v - a.v);
-  const onglets = ONGLETS.map(o => { const l = Object.entries(d.cases).filter(([k]) => k.startsWith(o.id + "/")).map(([, c]) => c); return { nom: o.nom, v: l.reduce((s, c) => s + valeur(c), 0), t: l.reduce((m, c) => Math.max(m, c.t), 0) }; });
+  const lignes = Object.values(par).map(x => { const p = prixDe(x.id); return { ...x, nom: p ? nomJeu(p.nom) : x.id, u: p?.v || 0, vol: p?.vol ?? null, v: p ? x.n * p.v : 0 }; }).sort((a, b) => b.v - a.v);
+  const onglets = ONGLETS.map(o => { const l = Object.entries(d.cases).filter(([k]) => k.startsWith(o.id + "/")).map(([, c]) => c); return { nom: nomOnglet(o), v: l.reduce((s, c) => s + valeur(c), 0), t: l.reduce((m, c) => Math.max(m, c.t), 0) }; });
   return { onglets, etat, reglages: d.reglages, total: total(), ex: d.prix?.ex || 0, ligue: d.prix?.ligue || "", prixLu: d.prix?.lu || 0, ligues, vu, lu, lignes, session: d.session,
-    journal: d.journal.slice(0, 20).map(j => ({ ...j, nom: prixDe(j.id)?.nom || j.id })), inconnus: Object.entries(inconnus).map(([k, x]) => ({ k, img: x.img, n: x.n })),
-    ignores: Object.keys(d.appris).length, noms: d.prix ? Object.entries(d.prix.p).map(([id, p]) => [id, p.nom]).sort((a, b) => a[1].localeCompare(b[1])) : [], raccourci: raccourciOk };
+    journal: d.journal.slice(0, 20).map(j => ({ ...j, nom: prixDe(j.id) ? nomJeu(prixDe(j.id).nom) : j.id })), inconnus: Object.entries(inconnus).map(([k, x]) => ({ k, img: x.img, n: x.n })),
+    ignores: Object.keys(d.appris).length, noms: d.prix ? Object.entries(d.prix.p).map(([id, p]) => [id, nomJeu(p.nom)]).sort((a, b) => a[1].localeCompare(b[1])) : [], raccourci: raccourciOk };
 }
 ctx.repondre("etat", photo);
 ctx.recevoir("regler", (e, k, v) => {
@@ -197,10 +200,11 @@ ctx.repondre("diagnostic", () => {
   try {
     fs.writeFileSync(base + ".json", JSON.stringify(infos, null, 1));
     if (image) { const { px, w, h } = image, b = Buffer.alloc(w * h * 4, 255); for (let i = 0; i < w * h; i++) { b[i * 4] = px[i * 3]; b[i * 4 + 1] = px[i * 3 + 1]; b[i * 4 + 2] = px[i * 3 + 2]; } fs.writeFileSync(base + ".png", nativeImage.createFromBitmap(b, { width: w, height: h }).toPNG()); }
-    return "Enregistré à côté de l'application : coffre-diagnostic" + (image ? ".json et .png" : ".json (aucune image du jeu reçue)") + ".";
-  } catch (e) { return "Impossible d'enregistrer : " + e.message; }
+    return ["Enregistré à côté de l'application : coffre-diagnostic" + (image ? ".json et .png" : ".json (aucune image du jeu reçue)") + ".", "Saved next to the application: coffre-diagnostic" + (image ? ".json and .png" : ".json (no game image received)") + "."];
+  } catch (e) { return ["Impossible d'enregistrer : " + e.message, "Could not save: " + e.message]; }
 });
 
+ctx.surLangues(() => { menu(); if (trouve) dire("lit", ["Lecture de l'onglet " + nomOnglet(trouve.onglet) + ".", "Reading the " + nomOnglet(trouve.onglet) + " tab."]); pousser(); });
 const raccourciOk = ctx.raccourci(d.reglages.touche, basculer);
 fabriquer(); menu(); capturer(); chercherPrix();
 const T = setInterval(ctx.protege(() => chercherPrix()), 60e3);

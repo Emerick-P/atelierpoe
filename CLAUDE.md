@@ -10,7 +10,7 @@ Lis `ETAT.md` avant toute tâche : versions, vérifié / non vérifié, limites,
 | `bureau/modules/labo/module.json` | fiche du module Builds ; son code est dans `web/src` |
 | `bureau/images/` | images de l'accueil et de la barre |
 | `web/src/` | base (`base.tsx`), module Builds (`vue-builds.tsx`, `lab.tsx`, `carte.tsx`, `items.ts`, guide, bac à sable, formules, lexique), styles, textes |
-| `web/i18n/` | catalogues fr/en et textes officiels du jeu (`gamefr.json`) |
+| `web/i18n/` | catalogues fr/en, textes officiels du jeu (`gamefr.json`, `zonesfr.json`) et `modules.mjs`, qui en tire les noms français de Craft, Suivi et Coffre |
 | `engine/` | moteur Path of Building : `api.lua` (API JSON), `families.lua`, `collect.py` + `transpile.py` (PoB vers Lua 5.2), `build.sh` (WebAssembly), `build/` (résultat, versionné) |
 | `craft/` | `worker.ts` et `construire.sh` : reconstruisent `moteur.js` du module Craft |
 | `builds/` | les 7 builds préfaits et leurs générateurs |
@@ -33,9 +33,12 @@ node hit.js                    # chaque bouton est cliquable à la souris, 4 lar
 node lang.js fr/en 5           # app/jeu, n° du build ; attendu : anomalies 0
 node c2.js 0,dual,vlich        # carte des calculs complète ; attendu : cartes à revoir 0
 node t13.js 3 0,5              # gains d'objets prédits = obtenus, jamais plus de 3/3
+node craft-langues.js fr/en    # module Craft, une combinaison de langues : 2 min ; attendu : anomalies 0
+node suivi-textes.js           # chaque texte du Suivi existe dans les deux langues ; attendu : anomalies 0
 node s1.js ; node c5.js ; node t12.js fr
 cd /home/claude/eltest
 xvfb-run -a -s "-screen 0 1700x1100x24" node n1.js   # app Electron : navigation, modules ; t1 (suivi), t2 (mémoire), t3
+xvfb-run -a -s "-screen 0 1700x1100x24" node langues.js   # les deux langues dans tous les modules et l'overlay
 R=/home/claude/poelab/engine/tmp/run.sh              # parité du moteur, demande --moteur
 bash $R lj /tmp/par_lj.lua ; bash $R 52 /tmp/par_52.lua ; python3 /tmp/cmp.py          # attendu : 0 écart
 bash $R lj /home/claude/poelab/tests/extract.lua ; bash /home/claude/poelab/tests/check.sh   # attendu : 2 écarts connus (titan)

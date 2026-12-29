@@ -14,7 +14,10 @@ useNames(gname);
 const NUM = /[+-]?\(-?\d+(?:\.\d+)?[-–]-?\d+(?:\.\d+)?\)|[+-]?\d+(?:,\d{3})*(?:\.\d+)?/g;
 function one(line: string): string | null {
   const nums: string[] = []; const key = line.replace(NUM, m => { nums.push(m); return '#'; }).replace(/\s+/g, ' ').trim().toLowerCase(); const e = D!.s[key]; if (!e) return null;
-  const at: Record<number, string> = {}; e[1].forEach((k, i) => { if (k >= 0) at[k] = nums[i]; }); return e[0].replace(/\{(\d+)\}/g, (_, k) => at[+k] ?? '');
+  const at: Record<number, string> = {}; const fixes: string[] = e[0].replace(/\{\d+\}/g, '').match(/\d+(?:\.\d+)?/g) ?? [];
+  /* la phrase française contient parfois un nombre écrit en dur : si la ligne en a un autre, elle reste en anglais plutôt que d'afficher un nombre faux */
+  let juste = true; e[1].forEach((k, i) => { if (k >= 0) at[k] = nums[i]; else { const n = nums[i].replace(/^[+-]/, ''); if (n !== '1' && !fixes.includes(n)) juste = false; } }); if (!juste) return null;
+  return e[0].replace(/\{(\d+)\}/g, (_, k) => at[+k] ?? '');
 }
 /** ligne de modificateur ; laissée en anglais si le jeu n'a pas de phrase correspondante */
 export function gmod(s: string): string { if (!JFR || !D || !s) return s; const tail = s.match(/ \(Not supported in PoB yet\)$/); const t = tail ? s.slice(0, tail.index) : s; const r = t.split('\n').map(l => one(l) ?? l).join('\n'); return tail ? r + ' (non géré par PoB)' : r; }

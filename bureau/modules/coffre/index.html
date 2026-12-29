@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valeur du coffre</title><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-en="Stash value">Valeur du coffre</title><style>
 :root{--bg:#16201f;--pane:#1d2a29;--line:#3a4e4b;--ink:#e6e3d6;--dim:#a3b2ab;--gold:#d8a658;--ok:#8fcf9a;--bad:#ef8a73}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Alegreya Sans","Segoe UI",system-ui,sans-serif}
@@ -22,54 +22,57 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-varian
 </style></head><body><main>
 <section id="haut"><p id="total">…</p><p id="sous" class="dim"></p><p id="cap" role="status"></p><p id="pmsg" class="small bad" role="status"></p></section>
 <section>
- <div id="incs" hidden><h2>Objets non reconnus</h2><p class="small dim">Ils ne sont pas dans le total. Dis ce que c'est une fois, le module s'en souviendra.</p><div id="incl"></div></div>
- <h2>Ce que tu as</h2><p id="vide" class="dim">Ouvre tes onglets spéciaux dans le jeu, un par un : la liste se remplit toute seule.</p>
- <table id="tab" hidden><thead><tr><th>Objet</th><th>Quantité</th><th>Prix unitaire</th><th>Valeur</th></tr></thead><tbody id="lignes"></tbody></table>
+ <div id="incs" hidden><h2 data-en="Unrecognised items">Objets non reconnus</h2><p class="small dim" data-en="They are not in the total. Say once what each one is, and the module will remember it.">Ils ne sont pas dans le total. Dis ce que c'est une fois, le module s'en souviendra.</p><div id="incl"></div></div>
+ <h2 data-en="What you have">Ce que tu as</h2><p id="vide" class="dim" data-en="Open your special tabs in the game, one by one: the list fills up by itself.">Ouvre tes onglets spéciaux dans le jeu, un par un : la liste se remplit toute seule.</p>
+ <table id="tab" hidden><thead><tr><th data-en="Item">Objet</th><th data-en="Quantity">Quantité</th><th data-en="Unit price">Prix unitaire</th><th data-en="Value">Valeur</th></tr></thead><tbody id="lignes"></tbody></table>
  <div class="b"><button id="tout" hidden></button></div>
- <p id="legende" class="small dim" style="margin-top:10px" hidden>⚠ moins de 25 échangés par heure : prix moins fiable, et vente plus lente.</p>
+ <p id="legende" class="small dim" style="margin-top:10px" hidden data-en="⚠ fewer than 25 traded per hour: less reliable price, and slower to sell.">⚠ moins de 25 échangés par heure : prix moins fiable, et vente plus lente.</p>
 </section>
 <aside>
- <h2>Par page du coffre</h2><table><tbody id="pages"></tbody></table><p class="small dim" style="margin-top:6px">Seule la page ouverte à l'écran est lue. Les autres gardent leur dernière valeur.</p>
+ <h2 data-en="By stash page">Par page du coffre</h2><table><tbody id="pages"></tbody></table><p class="small dim" style="margin-top:6px" data-en="Only the page open on screen is read. The others keep their last value.">Seule la page ouverte à l'écran est lue. Les autres gardent leur dernière valeur.</p>
  <h2>Session</h2><p id="depuis" class="small dim"></p>
- <dl><dt>Objets gagnés ou dépensés</dt><dd id="loot"></dd><dt>Variation des prix</dt><dd id="marche"></dd></dl>
- <div class="b"><button id="raz">Nouvelle session</button></div>
+ <dl><dt data-en="Items gained or spent">Objets gagnés ou dépensés</dt><dd id="loot"></dd><dt data-en="Price changes">Variation des prix</dt><dd id="marche"></dd></dl>
+ <div class="b"><button id="raz" data-en="New session">Nouvelle session</button></div>
  <ul id="journal" style="margin-top:12px"></ul>
- <h2>Réglages</h2>
- <label class="r"><span>Afficher les prix en jeu</span><input type="checkbox" id="overlay"></label><p id="touche" class="small dim"></p>
- <label class="r"><span>Masquer les piles sous (ex)</span><input type="number" id="seuil" min="0" step="1"></label>
- <label class="r"><span>Signaler les objets peu échangés</span><input type="checkbox" id="faible"></label>
- <label class="r"><span>Ligue</span><select id="ligue"></select></label>
- <div class="b"><button id="prix">Actualiser les prix</button></div><p id="plu" class="small dim" style="margin-top:6px"></p>
- <h2>Un souci ?</h2><p class="small dim">Coffre ouvert dans le jeu, puis reviens ici et enregistre un diagnostic : l'image lue et ce que le module y a compris.</p>
- <div class="b"><button id="diag">Enregistrer un diagnostic</button><button id="oublier" hidden>Oublier les objets nommés</button></div><p id="dmsg" class="small" role="status"></p>
+ <h2 data-en="Settings">Réglages</h2>
+ <label class="r"><span data-en="Show prices in game">Afficher les prix en jeu</span><input type="checkbox" id="overlay"></label><p id="touche" class="small dim"></p>
+ <label class="r"><span data-en="Hide stacks below (ex)">Masquer les piles sous (ex)</span><input type="number" id="seuil" min="0" step="1"></label>
+ <label class="r"><span data-en="Flag rarely traded items">Signaler les objets peu échangés</span><input type="checkbox" id="faible"></label>
+ <label class="r"><span data-en="League">Ligue</span><select id="ligue"></select></label>
+ <div class="b"><button id="prix" data-en="Refresh prices">Actualiser les prix</button></div><p id="plu" class="small dim" style="margin-top:6px"></p>
+ <h2 data-en="Something wrong?">Un souci ?</h2><p class="small dim" data-en="With the stash open in the game, come back here and save a diagnostic: the image that was read and what the module understood of it.">Coffre ouvert dans le jeu, puis reviens ici et enregistre un diagnostic : l'image lue et ce que le module y a compris.</p>
+ <div class="b"><button id="diag" data-en="Save a diagnostic">Enregistrer un diagnostic</button><button id="oublier" hidden data-en="Forget the items you named">Oublier les objets nommés</button></div><p id="dmsg" class="small" role="status"></p>
 </aside>
 </main><script>
-const $=i=>document.getElementById(i),M=module_etabli,nf=(x,n)=>x.toLocaleString("fr-FR",{maximumFractionDigits:n}),div=v=>nf(v,v<10?2:v<100?1:0),h=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+/* langues : app = textes, jeu = termes du jeu (noms traduits par le service). Voir MODULES.md */
+const PARAM=new URLSearchParams(location.search),FRA=PARAM.get("app")!=="en",tx=(fr,en)=>FRA?fr:en,LOC=tx("fr-FR","en-US"),pk=x=>Array.isArray(x)?tx(...x):x||"";
+document.documentElement.lang=FRA?"fr":"en";if(!FRA)document.querySelectorAll("[data-en]").forEach(e=>e.textContent=e.dataset.en);
+const $=i=>document.getElementById(i),M=module_etabli,nf=(x,n)=>x.toLocaleString(LOC,{maximumFractionDigits:n}),div=v=>nf(v,v<10?2:v<100?1:0),h=t=>new Date(t).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"});
 const px=(v,ex)=>v>=1?div(v)+" div":nf(v*ex,v*ex<10?2:0)+" ex",sg=(v,ex)=>Math.abs(v*ex)<.05?"0":(v>0?"+":"−")+px(Math.abs(v),ex);
 const T=(b,t,c)=>{const e=document.createElement(b);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
-const CAP={attente:["En attente de Path of Exile 2 au premier plan.","dim"],ferme:["Jeu détecté. Ouvre un onglet spécial de ton coffre.","dim"],lit:["Lecture du coffre en cours.","ok"],erreur:["","bad"]};
-let dernier="",tout=false,vu=null;const quand=t=>!t?"pas encore lue":Date.now()-t<864e5?h(t):new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+const CAP={attente:[tx("En attente de Path of Exile 2 au premier plan.","Waiting for Path of Exile 2 in the foreground."),"dim"],ferme:[tx("Jeu détecté. Ouvre un onglet spécial de ton coffre.","Game detected. Open a special tab of your stash."),"dim"],lit:[tx("Lecture du coffre en cours.","Reading the stash."),"ok"],erreur:["","bad"]};
+let dernier="",tout=false,vu=null;const quand=t=>!t?tx("pas encore lue","not read yet"):Date.now()-t<864e5?h(t):new Date(t).toLocaleDateString(LOC,{day:"numeric",month:"short"});
 function voir(s){
-  if(!s){$("total").textContent="Module arrêté";$("sous").textContent="Active-le avec le bouton Modules, en haut à droite.";return}
-  $("total").textContent=s.ex?div(s.total)+" div":"…";$("sous").textContent=s.ex?(s.lu?`soit ${nf(s.total*s.ex,0)} ex, sur ${s.onglets.filter(o=>o.t).length} pages du coffre lues sur ${s.onglets.length}.`:"Rien n'a encore été lu."):"Les prix arrivent.";
-  const[c,k]=CAP[s.etat.capture];$("cap").textContent=s.etat.detail||c;$("cap").className=k;$("pmsg").textContent=s.etat.prix;$("pmsg").className="small "+(s.etat.prix.endsWith("…")?"dim":"bad");
+  if(!s){$("total").textContent=tx("Module arrêté","Module stopped");$("sous").textContent=tx("Active-le dans l'écran Modules.","Turn it on in the Modules screen.");return}
+  $("total").textContent=s.ex?div(s.total)+" div":"…";$("sous").textContent=s.ex?(s.lu?(n=>tx(`soit ${nf(s.total*s.ex,0)} ex, sur ${n} pages du coffre lues sur ${s.onglets.length}.`,`or ${nf(s.total*s.ex,0)} ex, from ${n} stash pages read out of ${s.onglets.length}.`))(s.onglets.filter(o=>o.t).length):tx("Rien n'a encore été lu.","Nothing has been read yet.")):tx("Les prix arrivent.","Prices are on their way.");
+  const[c,k]=CAP[s.etat.capture];$("cap").textContent=pk(s.etat.detail)||c;$("cap").className=k;const px0=pk(s.etat.prix);$("pmsg").textContent=px0;$("pmsg").className="small "+(px0.endsWith("…")?"dim":"bad");
   $("tab").hidden=!s.lignes.length;$("vide").hidden=!!s.lignes.length;$("legende").hidden=!s.lignes.some(l=>l.vol!==null&&l.vol<25);
-  $("tout").hidden=s.lignes.length<=25;$("tout").textContent=tout?"Réduire la liste":`Afficher les ${s.lignes.length} objets`;
-  $("lignes").replaceChildren(...(tout?s.lignes:s.lignes.slice(0,25)).map(l=>{const r=T("tr");r.append(T("td",l.nom+(l.vol!==null&&l.vol<25?" ⚠":"")),T("td",nf(l.n,0)),T("td",l.u?px(l.u,s.ex):"sans prix","dim"),T("td",l.v?px(l.v,s.ex):"–"));return r}));
+  $("tout").hidden=s.lignes.length<=25;$("tout").textContent=tout?tx("Réduire la liste","Shorten the list"):tx(`Afficher les ${s.lignes.length} objets`,`Show all ${s.lignes.length} items`);
+  $("lignes").replaceChildren(...(tout?s.lignes:s.lignes.slice(0,25)).map(l=>{const r=T("tr");r.append(T("td",l.nom+(l.vol!==null&&l.vol<25?" ⚠":"")),T("td",nf(l.n,0)),T("td",l.u?px(l.u,s.ex):tx("sans prix","no price"),"dim"),T("td",l.v?px(l.v,s.ex):"–"));return r}));
   vu=s;$("pages").replaceChildren(...s.onglets.map(o=>{const r=T("tr");r.append(T("td",o.nom),T("td",quand(o.t),"dim small"),T("td",o.t?px(o.v,s.ex):"–"));return r}));
-  $("depuis").textContent="Depuis le "+new Date(s.session.debut).toLocaleString("fr-FR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+  $("depuis").textContent=tx("Depuis le ","Since ")+new Date(s.session.debut).toLocaleString(LOC,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
   for(const i of["loot","marche"]){$(i).textContent=sg(s.session[i],s.ex);$(i).className=Math.abs(s.session[i]*s.ex)<.05?"":s.session[i]>0?"ok":"bad"}
   $("journal").replaceChildren(...s.journal.map(j=>{const l=T("li");l.append(T("span",`${h(j.t)}  ${j.q>0?"+":"−"}${nf(Math.abs(j.q),0)} ${j.nom}`,"dim"),T("span",sg(j.v,s.ex),j.v>0?"ok":"bad"));return l}));
   $("overlay").checked=s.reglages.overlay;$("faible").checked=s.reglages.faible;if(document.activeElement!==$("seuil"))$("seuil").value=s.reglages.seuil;
-  $("touche").textContent=s.raccourci?"Raccourci en jeu : Ctrl + Alt + V":"Ctrl + Alt + V est déjà pris par un autre logiciel.";
+  $("touche").textContent=s.raccourci?tx("Raccourci en jeu : Ctrl + Alt + V","In-game shortcut: Ctrl + Alt + V"):tx("Ctrl + Alt + V est déjà pris par un autre logiciel.","Ctrl + Alt + V is already used by another program.");
   if(document.activeElement!==$("ligue"))$("ligue").replaceChildren(...(s.ligues.length?s.ligues:[s.ligue]).map(l=>{const o=T("option",l||"…");o.value=l;o.selected=l===s.ligue;return o}));
-  $("plu").textContent=s.prixLu?`Prix de poe.ninja lus à ${h(s.prixLu)}, 1 div = ${nf(s.ex,0)} ex. Relus toutes les 30 minutes.`:"";
+  $("plu").textContent=s.prixLu?tx(`Prix de poe.ninja lus à ${h(s.prixLu)}, 1 div = ${nf(s.ex,0)} ex. Relus toutes les 30 minutes.`,`poe.ninja prices read at ${h(s.prixLu)}, 1 div = ${nf(s.ex,0)} ex. Read again every 30 minutes.`):"";
   $("oublier").hidden=!s.ignores;$("incs").hidden=!s.inconnus.length;
-  const sig=JSON.stringify([s.inconnus,s.noms.length]);if(sig!==dernier){dernier=sig;$("incl").replaceChildren(...s.inconnus.map(x=>{const d=T("div",null,"inc"),g=T("img"),q=T("select");g.src=x.img;g.alt="Icône de l'objet";q.setAttribute("aria-label","Quel est cet objet ?");
-    for(const[v,t]of[["_","Choisis l'objet…"],["","Ne pas compter, ne plus demander"],...s.noms]){const o=T("option",t);o.value=v;q.append(o)}q.onchange=()=>{if(q.value!=="_")M.envoyer("nommer",x.k,q.value)};d.append(g,T("span","× "+x.n),q);return d}))}
+  const sig=JSON.stringify([s.inconnus,s.noms.length]);if(sig!==dernier){dernier=sig;$("incl").replaceChildren(...s.inconnus.map(x=>{const d=T("div",null,"inc"),g=T("img"),q=T("select");g.src=x.img;g.alt=tx("Icône de l'objet","Item icon");q.setAttribute("aria-label",tx("Quel est cet objet ?","What is this item?"));
+    for(const[v,t]of[["_",tx("Choisis l'objet…","Choose the item…")],["",tx("Ne pas compter, ne plus demander","Do not count it, do not ask again")],...s.noms]){const o=T("option",t);o.value=v;q.append(o)}q.onchange=()=>{if(q.value!=="_")M.envoyer("nommer",x.k,q.value)};d.append(g,T("span","× "+x.n),q);return d}))}
 }
 for(const i of["overlay","faible"])$(i).onchange=()=>M.envoyer("regler",i,$(i).checked);
 $("seuil").onchange=()=>M.envoyer("regler","seuil",$("seuil").value);$("ligue").onchange=()=>{const v=$("ligue").value;$("ligue").blur();M.envoyer("regler","ligue",v)};
-$("tout").onclick=()=>{tout=!tout;voir(vu)};$("prix").onclick=()=>M.envoyer("prix");$("raz").onclick=()=>M.envoyer("session");$("oublier").onclick=()=>M.envoyer("oublier");$("diag").onclick=async()=>{$("dmsg").textContent=await M.demander("diagnostic")};
+$("tout").onclick=()=>{tout=!tout;voir(vu)};$("prix").onclick=()=>M.envoyer("prix");$("raz").onclick=()=>M.envoyer("session");$("oublier").onclick=()=>M.envoyer("oublier");$("diag").onclick=async()=>{$("dmsg").textContent=pk(await M.demander("diagnostic"))};
 M.ecouter("etat",voir);M.demander("etat").then(voir);
 </script></body></html>
