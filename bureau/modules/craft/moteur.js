@@ -11,6 +11,10 @@
   var FORGEMARK_FLOOR = { base: 0, greater: 35, perfect: 50 };
   var FORGEMARK_MAX_LEVEL = { base: 64, greater: Infinity, perfect: Infinity };
 
+  // regles.ts
+  var F = CURRENCY_FLOOR;
+  F.transmute.greater = F.augment.greater = 44;
+
   // ../dboire9/poe2_htc/packages/engine/src/pool.ts
   function resolveMod(data2, id) {
     const m = data2.mods.get(id);
@@ -4212,21 +4216,21 @@
     return { ords, ord: main, of, info, table, keys };
   }
   var slotAim = (M, a) => (M.slotAim ??= M.acts.map((x) => x.target ? 1 + M.masks.findIndex((m) => M.problem.list.some((t, i) => m >> i & 1 && t.mods.some((y) => y.mod.id === x.target))) : 0))[a];
-  function step1(M, F, ch, i) {
+  function step1(M, F2, ch, i) {
     if (M.S[i].goal || !M.moves[i].length) return -1;
-    const t = F.table[i], c = F.of[i] >= 0 ? ch[F.of[i]] : -1;
+    const t = F2.table[i], c = F2.of[i] >= 0 ? ch[F2.of[i]] : -1;
     return t.get(c) ?? (c >= 0 && M.acts[c].light ? t.get(M.plainAnnul ??= M.acts.findIndex((a) => a.currency === "annul" && !a.light && !a.side)) : void 0) ?? t.get(M.restart) ?? 0;
   }
-  function policy(M, F, ch) {
+  function policy(M, F2, ch) {
     const pol = new Int32Array(M.N).fill(-1);
-    for (let i = 0; i < M.N; i++) pol[i] = step1(M, F, ch, i);
+    for (let i = 0; i < M.N; i++) pol[i] = step1(M, F2, ch, i);
     return pol;
   }
-  function quick(M, F, ch) {
+  function quick(M, F2, ch) {
     const at = M.at ??= new Int32Array(M.N).fill(-1), L = [M.start], to = [], prob = [], cost = [], term = [], q0 = [], bad = [];
     at[M.start] = 0;
     for (let k = 0; k < L.length; k++) {
-      const i = L[k], a = step1(M, F, ch, i), m = a < 0 ? void 0 : M.moves[i][a];
+      const i = L[k], a = step1(M, F2, ch, i), m = a < 0 ? void 0 : M.moves[i][a];
       if (!m || m.r || m.stuck || m.dead) {
         term.push(1);
         to.push(NOWHERE);
@@ -4258,14 +4262,14 @@
     const R = (M.cfg.cost + baseEffort(M.cfg) + c[0]) / (1 - q[0]);
     return isFinite(R) && R > 0 ? R : null;
   }
-  var evalChoice = (M, F, ch) => {
-    const R = quick(M, F, ch);
-    return R === null ? null : lazy(M, F, ch, R);
+  var evalChoice = (M, F2, ch) => {
+    const R = quick(M, F2, ch);
+    return R === null ? null : lazy(M, F2, ch, R);
   };
-  var lazy = (M, F, ch, R) => {
+  var lazy = (M, F2, ch, R) => {
     let p, V;
-    const o = { ch, F, R };
-    const pol = () => p ??= policy(M, F, ch);
+    const o = { ch, F: F2, R };
+    const pol = () => p ??= policy(M, F2, ch);
     Object.defineProperty(o, "pol", { enumerable: true, get: pol });
     Object.defineProperty(o, "V", { enumerable: true, get: () => V ??= evaluate(M, pol()).V });
     return o;
@@ -4275,8 +4279,8 @@
     return Object.assign(z, x);
   };
   var lazyCopy = (o) => Object.create(Object.getPrototypeOf(o), Object.getOwnPropertyDescriptors(o));
-  var qAt = (M, F, i, a, V, R) => {
-    const j = F.table[i].get(a);
+  var qAt = (M, F2, i, a, V, R) => {
+    const j = F2.table[i].get(a);
     return j === void 0 ? R : Math.min(1e13, qOf(M.moves[i][j], V, R));
   };
   function freePolicy(M) {
@@ -4295,12 +4299,12 @@
     return pol;
   }
   function seed(M, ords) {
-    const F = frame(M, ords);
-    const pickOn = (states, w) => F.info.map((g2) => {
+    const F2 = frame(M, ords);
+    const pickOn = (states, w) => F2.info.map((g2) => {
       let b = g2.opts[0], bv = Infinity;
       for (const a of g2.opts) {
         let v = 0;
-        for (const i of states(g2)) v += (w ? w[i] : 1) * qAt(M, F, i, a, M.Vfree, M.free);
+        for (const i of states(g2)) v += (w ? w[i] : 1) * qAt(M, F2, i, a, M.Vfree, M.free);
         if (v < bv) {
           bv = v;
           b = a;
@@ -4309,14 +4313,14 @@
       return b;
     });
     const ch = pickOn((g2) => g2.st);
-    let e = evalChoice(M, F, ch);
+    let e = evalChoice(M, F2, ch);
     {
-      const w = M.freeVisits ??= visits(M, freePolicy(M)), on = F.info.map((g2) => g2.st.some((i) => w[i] > 0)), c2 = pickOn((g2) => g2.st.filter((i) => w[i] > 0), w), e2 = evalChoice(M, F, F.info.map((_, q) => on[q] ? c2[q] : ch[q]));
+      const w = M.freeVisits ??= visits(M, freePolicy(M)), on = F2.info.map((g2) => g2.st.some((i) => w[i] > 0)), c2 = pickOn((g2) => g2.st.filter((i) => w[i] > 0), w), e2 = evalChoice(M, F2, F2.info.map((_, q) => on[q] ? c2[q] : ch[q]));
       if (e2 && (!e || e2.R < e.R)) e = e2;
     }
     for (const list of e ? [] : [["transmute", "augment", "essence", "regal", "desecrate", "exalt"], ["alchemy", "perfect-essence", "desecrate", "exalt", "chaos"], ["alchemy", "desecrate", "exalt", "chaos"], ["transmute", "essence", "regal", "perfect-essence", "desecrate", "exalt", "chaos"]]) {
       const strict = list[0] === "transmute";
-      e = evalChoice(M, F, F.info.map((g2) => {
+      e = evalChoice(M, F2, F2.info.map((g2) => {
         if (strict && g2.r === 1 && !g2.have.length && !g2.room) return M.restart;
         for (const k of list) {
           if (k === "exalt" && !g2.room) continue;
@@ -4330,10 +4334,10 @@
     return e;
   }
   function improve(M, cur, rounds) {
-    const F = cur.F;
+    const F2 = cur.F;
     for (let it = 0; it < rounds; it++) {
       const x = visits(M, cur.pol), cand = [];
-      F.info.forEach((g2, q) => {
+      F2.info.forEach((g2, q) => {
         const w0 = g2.st.map((i) => x[i]), any = w0.some((v) => v > 1e-12);
         if (!any && it % 3) return;
         const st = any ? g2.st.filter((_, z) => w0[z] > 1e-12) : g2.st, w = any ? w0.filter((v) => v > 1e-12) : w0;
@@ -4347,7 +4351,7 @@
           let v = 0;
           st.forEach((i, z) => {
             const p = any ? w[z] : 1;
-            if (p) v += p * qAt(M, F, i, a, cur.V, cur.R);
+            if (p) v += p * qAt(M, F2, i, a, cur.V, cur.R);
           });
           if (v < now - 1e-6 * (1 + now) && (!b || v < b.v)) b = { v, a, q, d: any ? now - v : 0 };
         }
@@ -4358,7 +4362,7 @@
       cand.forEach((b) => {
         all[b.q] = b.a;
       });
-      let nx = evalChoice(M, F, all);
+      let nx = evalChoice(M, F2, all);
       if (!nx || nx.R >= cur.R * (1 - 1e-7)) {
         nx = null;
         const idle = cand.filter((b) => !b.d);
@@ -4368,7 +4372,7 @@
             one[c.q] = c.a;
           });
           one[b.q] = b.a;
-          const e = evalChoice(M, F, one);
+          const e = evalChoice(M, F2, one);
           if (e && e.R < cur.R * (1 - 1e-7)) {
             nx = e;
             break;
@@ -4383,11 +4387,11 @@
   var TOL = globalThis.TOL ?? [3e-3, 8e-3, 0.015];
   var CAP = globalThis.CAP ?? 1.05;
   function tidy(M, cur) {
-    const F = cur.F, cap = cur.R * CAP, alias = /* @__PURE__ */ new Map(), alch = M.acts.findIndex((a) => a.currency === "alchemy");
+    const F2 = cur.F, cap = cur.R * CAP, alias = /* @__PURE__ */ new Map(), alch = M.acts.findIndex((a) => a.currency === "alchemy");
     const look = (c) => {
       const x = visits(M, c.pol), P = /* @__PURE__ */ new Map();
       let k = 0;
-      F.info.forEach((g2, q) => {
+      F2.info.forEach((g2, q) => {
         const u = g2.st.reduce((a, i) => a + x[i], 0);
         let p = P.get(g2.ph);
         if (!p) P.set(g2.ph, p = { ph: g2.ph, have: g2.have, fc: g2.fc, aim: g2.aim, u: 0, L: [], A: /* @__PURE__ */ new Map() });
@@ -4408,7 +4412,7 @@
       if (link) {
         if (alias.get(link[0]) === link[1]) return false;
       } else if (ch.every((a, i) => a === cur.ch[i])) return false;
-      const e = evalChoice(M, F, ch);
+      const e = evalChoice(M, F2, ch);
       if (!e || e.R > Math.min(cap, cur.R * (1 + tol))) return false;
       const old = link && alias.get(link[0]);
       if (link) alias.set(link[0], link[1]);
@@ -4426,18 +4430,18 @@
       return true;
     };
     const swap = (f) => cur.ch.map((a, q) => {
-      const g2 = F.info[q], b = f(g2, a);
+      const g2 = F2.info[q], b = f(g2, a);
       return b !== void 0 && (b === M.restart || g2.opts.includes(b)) ? b : a;
     });
     const copy = (from, to) => cur.ch.map((a, q) => {
-      const g2 = F.info[q];
+      const g2 = F2.info[q];
       if (g2.ph !== from) return a;
-      const j = F.keys.get(to + "#" + g2.cell);
+      const j = F2.keys.get(to + "#" + g2.cell);
       return j !== void 0 && g2.opts.includes(cur.ch[j]) ? cur.ch[j] : a;
     });
     for (const tol of TOL) for (let pass = 0; pass < 2; pass++) {
       const was = now.k;
-      take(swap((g2) => g2.fc && !F.ords.some((o) => g2.fc === o[0] + 1) ? M.restart : void 0), tol * 1.5);
+      take(swap((g2) => g2.fc && !F2.ords.some((o) => g2.fc === o[0] + 1) ? M.restart : void 0), tol * 1.5);
       take(swap((g2) => g2.fc > M.n ? M.restart : void 0), tol * 1.5);
       if (alch >= 0) take(swap((g2) => g2.r === 0 ? alch : void 0), tol);
       for (const p of [...now.P.values()].filter((p2) => p2.u > 0 && p2.have.length > 1 && !alias.has(p2.ph)).sort((a, b) => a.u - b.u)) for (const q of [...now.P.values()].filter((q2) => q2.u > 0 && q2.ph !== p.ph && !alias.has(q2.ph) && q2.fc === p.fc && q2.aim === p.aim && q2.have.length && q2.have.length < p.have.length && q2.have.every((t) => p.have.includes(t)) && p.have.every((t) => q2.have.includes(t) || !M.weightless[t])).sort((a, b) => a.have.length - b.have.length)) if (take(copy(p.ph, q.ph), tol, [p.ph, q.ph])) break;
@@ -4446,7 +4450,7 @@
         const H = heirs(p.ph), U = /* @__PURE__ */ new Map();
         for (const h of H) for (const [a, u] of now.P.get(h).A) U.set(a, (U.get(a) ?? 0) + u);
         const A = [...U].sort((a, b) => a[1] - b[1]).map((z) => z[0]);
-        if (p.have.length && !(F.ords.some((o) => p.have.includes(o[0])) && p.have.length === 1) && p.u < 1 && take(swap((g2) => H.includes(g2.ph) ? M.restart : void 0), tol)) continue;
+        if (p.have.length && !(F2.ords.some((o) => p.have.includes(o[0])) && p.have.length === 1) && p.u < 1 && take(swap((g2) => H.includes(g2.ph) ? M.restart : void 0), tol)) continue;
         if (A.length > 1) {
           for (const from of A) for (const to of [...A.slice().reverse(), M.restart]) if (from !== to && take(swap((g2, a) => H.includes(g2.ph) && a === from ? to : void 0), tol)) break;
         }
@@ -4454,35 +4458,35 @@
       if (now.k === was) break;
     }
     for (const [a, b] of alias) if (alias.has(b)) alias.set(a, alias.get(b));
-    for (const [a, b] of alias) if (F.info.some((g2, q) => {
-      const j = g2.ph === a ? F.keys.get(b + "#" + g2.cell) : void 0;
+    for (const [a, b] of alias) if (F2.info.some((g2, q) => {
+      const j = g2.ph === a ? F2.keys.get(b + "#" + g2.cell) : void 0;
       return j !== void 0 && cur.ch[j] !== cur.ch[q];
     })) alias.delete(a);
     return also(cur, { alias, k: now.k });
   }
   function combos(M, cur) {
-    const F = cur.F, A = M.acts, find = (f) => A.map((a, i) => f(a) ? i : -1).filter((i) => i >= 0), light = find((a) => a.currency === "annul" && a.light)[0];
+    const F2 = cur.F, A = M.acts, find = (f) => A.map((a, i) => f(a) ? i : -1).filter((i) => i >= 0), light = find((a) => a.currency === "annul" && a.light)[0];
     if (light === void 0) return cur;
     for (let pass = 0; pass < 2; pass++) {
       const x = visits(M, cur.pol), use = /* @__PURE__ */ new Map();
-      F.info.forEach((g2, q) => {
+      F2.info.forEach((g2, q) => {
         const h = cur.alias.get(g2.ph) ?? g2.ph;
         use.set(h, (use.get(h) ?? 0) + g2.st.reduce((a, i) => a + x[i], 0));
       });
       let top = cur;
       for (const [ph, u] of use) {
-        const g0 = F.info.find((g2) => g2.ph === ph);
+        const g0 = F2.info.find((g2) => g2.ph === ph);
         if (!(u > 0.05) || !g0.have.length || g0.aim < 0) continue;
         const d = M.side[g0.aim], mine = (g2) => g2.r === 2 && (g2.ph === ph || cur.alias.get(g2.ph) === ph);
         const clean = find((a) => a.currency === "annul" && !a.light && (!a.side || a.side === d));
         for (const bone of find((a) => a.currency === "desecrate" && !a.boss && (!a.side || a.side === d))) for (const off of [-1, ...clean]) {
           const ch = cur.ch.map((c, q) => {
-            const g2 = F.info[q];
+            const g2 = F2.info[q];
             if (!mine(g2)) return c;
             const w = g2.flag ? light : g2.room && !g2.low ? bone : off;
             return w >= 0 && g2.opts.includes(w) ? w : c;
           });
-          const e = evalChoice(M, F, ch);
+          const e = evalChoice(M, F2, ch);
           if (e && e.R < top.R * 0.998) top = also(e, { alias: cur.alias, k: cur.k });
         }
       }
@@ -4492,8 +4496,8 @@
     return cur;
   }
   function finish(M, cur) {
-    const A = M.acts, O = cur.F, F = frame(M, O.ords, true), find = (f) => A.map((a, i) => f(a) ? i : -1).filter((i) => i >= 0), light = find((a) => a.currency === "annul" && a.light)[0], wh = find((a) => a.whittling)[0];
-    const e0 = evalChoice(M, F, F.info.map((g2) => {
+    const A = M.acts, O = cur.F, F2 = frame(M, O.ords, true), find = (f) => A.map((a, i) => f(a) ? i : -1).filter((i) => i >= 0), light = find((a) => a.currency === "annul" && a.light)[0], wh = find((a) => a.whittling)[0];
+    const e0 = evalChoice(M, F2, F2.info.map((g2) => {
       const c = cur.ch[O.of[g2.st[0]]];
       return c === M.restart || g2.opts.includes(c) ? c : M.restart;
     }));
@@ -4501,21 +4505,21 @@
     const start = also(e0, { alias: cur.alias, k: cur.k });
     let top = start;
     const x = visits(M, top.pol), use = /* @__PURE__ */ new Map();
-    F.info.forEach((g2) => {
+    F2.info.forEach((g2) => {
       const h = cur.alias.get(g2.ph) ?? g2.ph;
       use.set(h, (use.get(h) ?? 0) + g2.st.reduce((a, i) => a + x[i], 0));
     });
     for (const [ph, u] of use) {
-      const g0 = F.info.find((g2) => g2.ph === ph);
+      const g0 = F2.info.find((g2) => g2.ph === ph);
       if (!(u > 0.02) || g0.have.length < 2 || g0.aim < 0) continue;
       const d = M.side[g0.aim], mine = (g2) => g2.r === 2 && (g2.ph === ph || cur.alias.get(g2.ph) === ph), ok = (a) => !a.side || a.side === d;
       const put = (f, from) => {
         const ch = from.ch.map((c, q) => {
-          const g2 = F.info[q], w = mine(g2) ? f(g2) : void 0;
+          const g2 = F2.info[q], w = mine(g2) ? f(g2) : void 0;
           return w !== void 0 && w >= 0 && g2.opts.includes(w) ? w : c;
         });
         if (ch.every((c, q) => c === from.ch[q])) return;
-        const e = evalChoice(M, F, ch);
+        const e = evalChoice(M, F2, ch);
         if (e && e.R < top.R * 0.9998) top = also(e, { alias: cur.alias, k: cur.k });
       };
       if (wh !== void 0) put((g2) => g2.low && !g2.flag ? wh : void 0, top);
@@ -4524,9 +4528,9 @@
       if (!bones.length) continue;
       const go = (bone, ex, lo) => {
         const ch = start.ch.map((c, q) => {
-          const g2 = F.info[q], w = !mine(g2) ? -1 : g2.flag ? light : g2.low ? lo : g2.two && ex >= 0 ? ex : g2.room ? bone : -1;
+          const g2 = F2.info[q], w = !mine(g2) ? -1 : g2.flag ? light : g2.low ? lo : g2.two && ex >= 0 ? ex : g2.room ? bone : -1;
           return w >= 0 && g2.opts.includes(w) ? w : c;
-        }), e = evalChoice(M, F, ch);
+        }), e = evalChoice(M, F2, ch);
         return e ? { e: also(e, { alias: cur.alias, k: cur.k }), bone, ex, lo } : null;
       };
       const pick = (L) => L.filter(Boolean).sort((a, b2) => a.e.R - b2.e.R)[0], lo0 = wh ?? -1;
@@ -4536,9 +4540,9 @@
       if (b && b.e.R < top.R * 0.9998) top = b.e;
       for (const a of find((a2) => a2.currency === "annul" && !a2.light && ok(a2))) {
         const ch = top.ch.map((c, q) => {
-          const g2 = F.info[q];
+          const g2 = F2.info[q];
           return mine(g2) && !g2.room && !g2.flag && !g2.low && c === M.restart && g2.opts.includes(a) ? a : c;
-        }), e = ch.some((c, q) => c !== top.ch[q]) && evalChoice(M, F, ch);
+        }), e = ch.some((c, q) => c !== top.ch[q]) && evalChoice(M, F2, ch);
         if (e && e.R < top.R * 1.0005) top = also(e, { alias: cur.alias, k: cur.k });
       }
     }
@@ -4559,8 +4563,8 @@
     return w / x[M.start];
   }
   function recast(M, cur, ords) {
-    const F = frame(M, ords), x = visits(M, cur.pol);
-    return evalChoice(M, F, F.info.map((g2) => {
+    const F2 = frame(M, ords), x = visits(M, cur.pol);
+    return evalChoice(M, F2, F2.info.map((g2) => {
       const w = /* @__PURE__ */ new Map();
       for (const i of g2.st) {
         const q = cur.F.of[i], a = q >= 0 ? cur.ch[q] : M.restart;
@@ -4630,8 +4634,8 @@
         for (const t of starts.keys()) {
           if (z.r.F.ords.some((o) => o[0] === t)) continue;
           const mix = all.filter((q) => q.o[0] === t).map((q) => {
-            const F = frame(M, [...z.r.F.ords, q.o]);
-            return evalChoice(M, F, F.info.map((c) => {
+            const F2 = frame(M, [...z.r.F.ords, q.o]);
+            return evalChoice(M, F2, F2.info.map((c) => {
               const mine = !c.have.length || z.r.F.ords.some((o) => c.have.includes(o[0])) && c.fc !== t + 1, i = (mine ? z.r : q.r).F.keys.get(c.k), v = i === void 0 ? M.restart : (mine ? z.r : q.r).ch[i];
               return v === M.restart || c.opts.includes(v) ? v : M.restart;
             }));
@@ -4706,7 +4710,7 @@
     use.sort((x, y) => (x.name === main ? 1 : 0) - (y.name === main ? 1 : 0));
     if (a.echoes) use.unshift({ id: "OmenofAbyssalEchoes", n: -1, price: prices.omens.OmenofAbyssalEchoes, name: "Omen of Abyssal Echoes" });
     const kind = { transmute: "trans", augment: "aug", essence: "ess", "perfect-essence": "pess", desecrate: "bone", fracture: "frac", alchemy: "alch" };
-    const lv = a.currency === "desecrate" ? a.ancient ? 40 : 0 : a.strength === "greater" ? { transmute: 44, augment: 44, regal: 35, exalt: 35, chaos: 35 }[a.currency] : a.strength === "perfect" ? { transmute: 70, augment: 70, regal: 50, exalt: 50, chaos: 50 }[a.currency] : 0;
+    const lv = a.currency === "desecrate" ? a.ancient ? 40 : 0 : CURRENCY_FLOOR[a.currency === "chaos" ? "exalt" : a.currency]?.[a.strength ?? "base"] ?? 0;
     const slot = a.target ? M.masks.findIndex((m) => M.problem.list.some((t, i) => m >> i & 1 && t.mods.some((x) => x.mod.id === a.target))) : -1;
     return { kind: kind[a.currency] ?? a.currency, side: a.side ?? "", use, lv: lv ?? 0, light: !!a.light, whittle: !!a.whittling, echoes: !!a.echoes, boss: !!a.boss, catalyst: a.catalyst ?? "", target: slot };
   }
@@ -4786,10 +4790,10 @@
       cfg = M.cfg;
       pick = q;
     }
-    const { sol } = pick, { pol, F, alias } = sol, x = visits(M, pol), n = M.n, S = M.S, desc = M.acts.map((a) => describe(M, a));
-    const real = evaluate(M, pol, true), canon = new Map(F.info.map((g2) => [g2.ph, g2]));
+    const { sol } = pick, { pol, F: F2, alias } = sol, x = visits(M, pol), n = M.n, S = M.S, desc = M.acts.map((a) => describe(M, a));
+    const real = evaluate(M, pol, true), canon = new Map(F2.info.map((g2) => [g2.ph, g2]));
     const phase = (i) => {
-      const g2 = F.info[F.of[i]];
+      const g2 = F2.info[F2.of[i]];
       return canon.get(alias.get(g2.ph) ?? g2.ph);
     };
     const twinOf = (a) => M.twins.find((z) => z[0] === a)?.[1];
@@ -4800,7 +4804,7 @@
       if (!(x[i] > 0) || S[i].goal) continue;
       const m = M.moves[i][pol[i]];
       if (m.r) continue;
-      const ca = sol.ch[F.of[i]], act = M.acts[ca]?.side && twinOf(ca) === m.a ? ca : m.a, g2 = phase(i), k = g2.ph + "|" + act;
+      const ca = sol.ch[F2.of[i]], act = M.acts[ca]?.side && twinOf(ca) === m.a ? ca : m.a, g2 = phase(i), k = g2.ph + "|" + act;
       let r = rows.get(k);
       if (!r) rows.set(k, r = { k, g: g2, a: act, st: [], uses: 0, spend: 0, thrown: 0, id: rows.size });
       r.st.push(i);
@@ -4858,7 +4862,7 @@
               E.set(key, (E.get(key) ?? 0) + w);
             }
             if (gain.length || end) r.hit += w;
-            const gg0 = !end && F.of[j] >= 0 ? F.info[F.of[j]] : null;
+            const gg0 = !end && F2.of[j] >= 0 ? F2.info[F2.of[j]] : null;
             const k = [end ? "done" : to === "restart" ? "restart" : steps.indexOf(to), gain.join(), loss.join(), fr].join("|");
             const mineO = r.out.get(k);
             if (mineO) mineO.p += w;
@@ -4866,7 +4870,7 @@
             let o = out.get(k);
             if (!o) out.set(k, o = { to, gain, loss, fr, p: 0, low: 0, full: 0, four: 0 });
             o.p += w;
-            const gg = !end && F.of[j] >= 0 ? F.info[F.of[j]] : null;
+            const gg = !end && F2.of[j] >= 0 ? F2.info[F2.of[j]] : null;
             if (gg) {
               if (gg.low) o.low += w;
               if (!gg.room) o.full += w;
@@ -4892,13 +4896,13 @@
     const cellText = (r) => {
       const c = /* @__PURE__ */ new Map();
       for (const i of r.st) {
-        const g2 = F.info[F.of[i]], k = [g2.r, +g2.room, +g2.low, +g2.four, +g2.flag, +!!g2.two, +!!g2.many, +!!g2.oj].join("");
+        const g2 = F2.info[F2.of[i]], k = [g2.r, +g2.room, +g2.low, +g2.four, +g2.flag, +!!g2.two, +!!g2.many, +!!g2.oj].join("");
         c.set(k, (c.get(k) ?? 0) + x[i]);
       }
       return [...c].filter(([, v]) => v > r.uses * 2e-3).map(([k]) => ({ r: +k[0], room: +k[1], low: +k[2], four: +k[3], flag: +k[4], two: +k[5], many: +k[6], oj: +k[7] }));
     };
     const outSteps = order.map((s, no0) => {
-      const sweep2 = (r) => M.acts[r.a].currency === "annul" && !M.acts[r.a].light && s.g.aim >= 0 && r.st.every((i) => F.info[F.of[i]].many), two = (r) => sweep2(r) || s.g.fc && r.st.every((i) => F.info[F.of[i]].two) ? 0 : 1, rw = s.rows.sort((a, b) => S[a.st[0]].r - S[b.st[0]].r || two(a) - two(b) || b.uses - a.uses).map((r) => {
+      const sweep2 = (r) => M.acts[r.a].currency === "annul" && !M.acts[r.a].light && s.g.aim >= 0 && r.st.every((i) => F2.info[F2.of[i]].many), two = (r) => sweep2(r) || s.g.fc && r.st.every((i) => F2.info[F2.of[i]].two) ? 0 : 1, rw = s.rows.sort((a, b) => S[a.st[0]].r - S[b.st[0]].r || two(a) - two(b) || b.uses - a.uses).map((r) => {
         const d = desc[r.a], thr = r.thrown / r.uses;
         return { ...d, sweep: sweep2(r), use: d.use.map((u2) => u2.n < 0 ? { ...u2, n: thr } : u2), cost: r.spend / r.uses, uses: r.uses, spend: r.spend, hit: r.hit / r.uses, when: cellText(r), stay: r.stay / r.uses, out: [...r.out.values()].map((o) => ({ ...o, to: no(o.to), p: o.p / r.uses })) };
       });
@@ -4938,7 +4942,7 @@
       const e = evaluate(M, freePolicy(M), true), k = Math.min(1.4, Math.max(1, e ? real.R / e.R : 1.15), 1.4);
       offers = offers.map((o) => ({ ...o, total: o.total * Math.max(1.1, k) }));
     }
-    return { total: real.R, withTime: sol.R, best: Math.min(M.free, sol.R), bases: x[M.start], offers, limited: (cfg.hunt ?? 0) > 0, clicks, hours: (clicks * ORB_S + x[M.start] * BASE_S) / 3600, steps: outSteps, order: F.ords.find((o) => o[0] === pick.lead), alts: F.ords.map((o) => o[0]).filter((t) => t !== pick.lead), starts: pick.starts, buy: [...buy.values()], luck: luck(M, pol, per), sides: M.side, count: M.N };
+    return { total: real.R, withTime: sol.R, best: Math.min(M.free, sol.R), bases: x[M.start], offers, limited: (cfg.hunt ?? 0) > 0, clicks, hours: (clicks * ORB_S + x[M.start] * BASE_S) / 3600, steps: outSteps, order: F2.ords.find((o) => o[0] === pick.lead), alts: F2.ords.map((o) => o[0]).filter((t) => t !== pick.lead), starts: pick.starts, buy: [...buy.values()], luck: luck(M, pol, per), sides: M.side, count: M.N };
   }
 
   // worker.ts
