@@ -2,11 +2,14 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.2.0** : l'app annonce les nouvelles versions et les installe après un clic (bouton Modules). Tu as la 2.1.15 ? Télécharge ce zip une dernière fois à la main, dans un nouveau dossier, et recopies-y `notes-suivi.json` s'il existe à côté de l'exe. Les fichiers `maj…` ci-dessous sont pour l'app : inutile de les télécharger.
+**Nouveau dans la 2.3.0** : français ou anglais dans tous les modules. La langue de l'app et celle des termes du jeu se choisissent séparément, avec le bouton Langue.
 
-**Modules** : Builds (français et anglais), Craft, Suivi Campagne et Valeur du coffre (en français). Active seulement ceux que tu veux.
+**Mettre à jour** : depuis la 2.2.0, l'app annonce la nouvelle version et l'installe après un clic (bouton Modules). Tu as la 2.1.15 ? Télécharge ce zip une dernière fois à la main, dans un nouveau dossier, et recopies-y `notes-suivi.json` s'il existe à côté de l'exe. Les fichiers `maj…` ci-dessous sont pour l'app : inutile de les télécharger.
+
+**Modules** : Builds, Craft, Suivi Campagne et Valeur du coffre, en français et en anglais. Active seulement ceux que tu veux.
 
 **Limites connues**
+- Quelques noms sans traduction officielle trouvée restent en anglais.
 - Suivi : reconnaît les phrases du jeu en anglais. Dans une autre langue, le niveau et la plupart des objectifs ne se cochent pas seuls.
 - Coffre : essayé en jeu sur l'onglet Monnaie, en 1440 px de haut.
 - Craft : données du jeu 1.0.0, recettes pas encore recontrôlées.

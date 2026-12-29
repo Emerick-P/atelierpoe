@@ -15,6 +15,8 @@ const DEFAULTS = {
 module.exports = async function demarrer(ctx) {
 let over = null, edit = false, arrete = false;
 let data = { settings: { ...DEFAULTS }, chars: {} };
+/* textes montrés dans les fenêtres : [français, anglais], la page choisit ; menus et boîtes : dit() */
+const dit = (fr, en) => ctx.langues.app === "fr" ? fr : en;
 let running = true, digitsOn = false, keysPaused = false;
 const status = { log: "", logPath: "", overlay: "", keys: "", notes: "" };
 
@@ -41,7 +43,7 @@ function saveNow() {
 const save = () => { if (!saveT) saveT = setTimeout(saveNow, 400); };
 
 /* ---------- notes : fichier a part, a cote de l'exe, pour pouvoir etre relu et vide de l'exterieur ---------- */
-let notes = {}, notesT = null, notesStamp = "";
+let notes = {}, notesKo = false, notesT = null, notesStamp = "";
 const notesFile = () => process.env.SUIVI_NOTES || path.join(ctx.dossierExe, "notes-suivi.json");
 const notesNow = () => { try { const s = fs.statSync(notesFile()); return s.mtimeMs + ":" + s.size; } catch { return ""; } };
 function readNotes() {
@@ -50,15 +52,15 @@ function readNotes() {
   try {
     const d = s ? JSON.parse(fs.readFileSync(notesFile(), "utf8")) : {};
     if (!d || typeof d !== "object" || Array.isArray(d)) throw 0;
-    notes = d; notesStamp = s; status.notes = ""; return true;
-  } catch { status.notes = "notes-suivi.json est illisible : tes nouvelles notes ne seront pas enregistrées tant qu'il n'est pas corrigé ou supprimé."; pushState(); return false; }
+    notes = d; notesStamp = s; status.notes = ""; notesKo = false; return true;
+  } catch { notesKo = true; status.notes = ["notes-suivi.json est illisible : tes nouvelles notes ne seront pas enregistrées tant qu'il n'est pas corrigé ou supprimé.", "notes-suivi.json cannot be read: your new notes will not be saved until it is fixed or deleted."]; pushState(); return false; }
 }
 function writeNotes() {
   clearTimeout(notesT); notesT = null;
-  if (status.notes.startsWith("notes-suivi.json")) return;
+  if (notesKo) return;
   const f = notesFile();
   try { fs.writeFileSync(f + ".tmp", JSON.stringify(notes, null, 1)); fs.renameSync(f + ".tmp", f); notesStamp = notesNow(); if (status.notes) { status.notes = ""; pushState(); } }
-  catch (e) { status.notes = "Impossible d'enregistrer les notes : " + e.message; pushState(); }
+  catch (e) { status.notes = ["Impossible d'enregistrer les notes : " + e.message, "Could not save the notes: " + e.message]; pushState(); }
 }
 
 /* ---------- envoi aux fenetres ---------- */
@@ -127,8 +129,8 @@ async function poll() {
     if (status.log) { status.log = ""; pushState(); }
     if (changed) { adopt(); send("log", log); placeOverlay(); }
   } catch (e) {
-    const t = e.code === "ENOENT" ? "Fichier introuvable : " + f : "Lecture impossible (" + (e.code || e.message) + "), nouvel essai en cours.";
-    if (status.log !== t) { status.log = t; pushState(); }
+    const t = e.code === "ENOENT" ? ["Fichier introuvable : " + f, "File not found: " + f] : ["Lecture impossible (" + (e.code || e.message) + "), nouvel essai en cours.", "Cannot read (" + (e.code || e.message) + "), trying again."];
+    if (String(status.log) !== String(t)) { status.log = t; pushState(); }
   }
   busy = false;
 }
@@ -195,13 +197,13 @@ function shortcuts() {
     const ok = ctx.raccourci(data.settings[k], fn);
     if (!ok) bad.push(data.settings[k]);
   }
-  status.keys = bad.length ? "Raccourci déjà pris par un autre logiciel : " + bad.join(", ") : "";
+  status.keys = bad.length ? ["Raccourci déjà pris par un autre logiciel : " + bad.join(", "), "Shortcut already used by another program: " + bad.join(", ")] : "";
   syncDigits();
 }
 function trayMenu() {
   ctx.menu = [
-    { label: "Afficher l'overlay", type: "checkbox", checked: data.settings.overlay, click: () => setOverlay(!data.settings.overlay) },
-    { label: "Déplacer et cocher dans l'overlay", type: "checkbox", checked: edit, click: () => setEdit(!edit) }
+    { label: dit("Afficher l'overlay", "Show the overlay"), type: "checkbox", checked: data.settings.overlay, click: () => setOverlay(!data.settings.overlay) },
+    { label: dit("Déplacer et cocher dans l'overlay", "Move and tick in the overlay"), type: "checkbox", checked: edit, click: () => setEdit(!edit) }
   ]; ctx.majMenu();
 }
 
@@ -241,7 +243,7 @@ ctx.recevoir("size", (e, w, h) => {
 ctx.recevoir("cmd", async (e, c) => {
   const s = data.settings;
   if (c === "pickLog") {
-    const r = await dialog.showOpenDialog(ctx.principale(), { title: "Choisir Client.txt", defaultPath: s.logPath || undefined, properties: ["openFile"], filters: [{ name: "Journal PoE2", extensions: ["txt"] }] });
+    const r = await dialog.showOpenDialog(ctx.principale(), { title: dit("Choisir Client.txt", "Choose Client.txt"), defaultPath: s.logPath || undefined, properties: ["openFile"], filters: [{ name: dit("Journal PoE2", "PoE2 log"), extensions: ["txt"] }] });
     if (!r.canceled) { s.logPath = r.filePaths[0]; save(); pushState(); poll(); }
   } else if (c === "resetPos") { s.bounds = null; over.setBounds(fitBounds(null)); save(); }
   else if (c === "keysOff") { ctx.rendre(); digitsOn = false; keysPaused = true; }
@@ -253,8 +255,8 @@ ctx.recevoir("cmd", async (e, c) => {
 load(); readNotes();
 if (process.env.SUIVI_LOG) data.settings.logPath = process.env.SUIVI_LOG;
 if (!data.settings.logPath || !fs.existsSync(data.settings.logPath)) data.settings.logPath = await findLog() || data.settings.logPath;
-if (!data.settings.logPath) status.log = "Client.txt introuvable. Choisis-le dans les réglages.";
-makeOverlay(); shortcuts(); trayMenu();
+if (!data.settings.logPath) status.log = ["Client.txt introuvable. Choisis-le dans les réglages.", "Client.txt not found. Choose it in the settings."];
+makeOverlay(); shortcuts(); trayMenu(); ctx.surLangues(trayMenu);
 const parti = () => { if (over && !over.isDestroyed()) over.setBounds(fitBounds(over.getBounds())); };
 screen.on("display-removed", parti);
 checkGame(); await poll();

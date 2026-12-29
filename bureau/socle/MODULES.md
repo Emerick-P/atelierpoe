@@ -24,6 +24,13 @@ Un module est un dossier dans `resources/app/modules/<id>/`. Le socle le trouve 
 - `image` (facultatif) : image de la case, dans le dossier du module (environ 992 x 560). Inutile pour labo, craft, suivi et coffre, fournis par le socle dans `base/images`.
 - `vue` est réservé au module intégré (labo, affiché « Builds »).
 
+## Les deux langues
+L'utilisateur choisit dans la barre la langue de l'application et la langue des termes du jeu. Elles sont indépendantes, et chaque module doit suivre les deux.
+- Page et overlay : l'adresse reçoit `?app=fr|en&jeu=fr|en`. La page est rechargée à chaque changement : enregistrer ce qui doit rester.
+- Service : `ctx.langues` donne `{ app, jeu }` à l'instant, `ctx.surLangues(fn)` prévient d'un changement (menu près de l'horloge). Un message affiché dans la page s'envoie dans les deux langues, `[fr, en]`, et la page choisit.
+- Termes du jeu : noms officiels seulement, tirés de `web/i18n/gamefr.json` par `web/i18n/modules.mjs`. Un terme introuvable reste en anglais, il ne s'invente pas.
+- Ces langues ne disent rien de celle du jeu installé : un module qui lit le journal ou l'écran doit dire ce qu'il sait lire.
+
 ## Côté page
 Pas de Node ni de `require`. Si le module a un service, la page dispose de `window.module_etabli` :
 ```js

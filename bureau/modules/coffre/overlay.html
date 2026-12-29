@@ -7,7 +7,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-famil
 #t{position:absolute;left:48px;top:866px;padding:4px 12px;max-width:300px;overflow:hidden;border-radius:5px;background:rgb(8 12 12/.86);font-size:20px;line-height:28px;white-space:nowrap}
 #t b{color:#ffd37a;font-size:24px}#t span{color:#b9c6c0;margin-left:10px;font-size:16px}#t div{color:#b9c6c0;font-size:15px;line-height:20px}
 </style></head><body><div id="z"></div><script>
-const z=document.getElementById("z"),nf=(x,n)=>x.toLocaleString("fr-FR",{maximumFractionDigits:n}),div=v=>nf(v,v<10?2:v<100?1:0);
+const FRA=new URLSearchParams(location.search).get("app")!=="en",tx=(fr,en)=>FRA?fr:en;document.documentElement.lang=tx("fr","en");
+const z=document.getElementById("z"),nf=(x,n)=>x.toLocaleString(tx("fr-FR","en-US"),{maximumFractionDigits:n}),div=v=>nf(v,v<10?2:v<100?1:0);
 const el=(c,t)=>{const e=document.createElement("div");e.className=c;e.textContent=t;return e};
 module_etabli.ecouter("overlay",x=>{
   z.style.transform=`scale(${x.k/devicePixelRatio})`;z.replaceChildren();
@@ -15,9 +16,9 @@ module_etabli.ecouter("overlay",x=>{
     const e=c.inconnu?el("p q","?"):el("p "+(c.vol<5?"f":c.v>=1?"d":"e")+(c.doute?" doute":""),(c.vol<25?"⚠ ":"")+(c.v>=1?div(c.v)+"d":nf(c.v*x.ex,c.v*x.ex<10?1:0)+"ex"));
     e.style.left=c.x+3+"px";e.style.top=c.y+c.h-21+"px";if(c.w<74){e.style.fontSize="13px";e.style.padding="0 2px"}z.append(e);
   }
-  const t=document.createElement("div");t.id="t";const b=document.createElement("b");b.textContent=x.ex?div(x.total)+" div":"Prix en attente";t.append(b);
-  if(x.ex){const s=document.createElement("span");s.textContent=x.nom+" : "+(x.sous>=1?div(x.sous)+" div":nf(x.sous*x.ex,0)+" ex");t.append(s)}
-  if(x.ex&&Math.abs(x.session)>=.01){const s=document.createElement("div");s.textContent=(x.session>0?"+":"−")+div(Math.abs(x.session))+" cette session";t.append(s)}
+  const t=document.createElement("div");t.id="t";const b=document.createElement("b");b.textContent=x.ex?div(x.total)+" div":tx("Prix en attente","Waiting for prices");t.append(b);
+  if(x.ex){const s=document.createElement("span");s.textContent=x.nom+tx(" : ",": ")+(x.sous>=1?div(x.sous)+" div":nf(x.sous*x.ex,0)+" ex");t.append(s)}
+  if(x.ex&&Math.abs(x.session)>=.01){const s=document.createElement("div");s.textContent=(x.session>0?"+":"−")+div(Math.abs(x.session))+tx(" cette session"," this session");t.append(s)}
   z.append(t);
 });
 </script></body></html>
