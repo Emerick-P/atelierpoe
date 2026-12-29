@@ -8,7 +8,7 @@ let app = path.join(path.dirname(exe), 'resources', 'app'); if (src) { app = pat
 const RES = path.dirname(app), lireV = d => { try { return JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')).version; } catch { return 'absent'; } }, avant = lireV(app);
 /* ce qui doit survivre : notes, réglages, module ajouté à la main */
 const notes = path.join(src ? D : path.dirname(exe), 'notes-suivi.json'), NOTES = '{"essai":"à garder"}'; fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(notes, NOTES);
-fs.writeFileSync(path.join(D, 'etabli.json'), '{"modules":{"suivi":true,"coffre":false},"temoin":7}');
+fs.writeFileSync(path.join(D, 'etabli.json'), '{"modules":{"suivi":true,"coffre":' + WIN + '},"temoin":7}');
 const perso = path.join(app, 'modules', 'mien'); fs.mkdirSync(perso); fs.writeFileSync(path.join(perso, 'module.json'), '{"nom":{"fr":"Mien","en":"Mine"},"resume":{"fr":"","en":""},"page":"index.html","menu":[{"route":"mien","fr":"Mien","en":"Mine","ordre":90}]}'); fs.writeFileSync(path.join(perso, 'index.html'), 'mien');
 /* la fausse version */
 const neuf = path.join(T, 'neuf'), pub = path.join(T, 'pub'); fs.cpSync(app, neuf, { recursive: true }); fs.rmSync(path.join(neuf, 'modules', 'mien'), { recursive: true }); fs.writeFileSync(path.join(neuf, 'package.json'), JSON.stringify({ ...JSON.parse(fs.readFileSync(path.join(neuf, 'package.json'), 'utf8')), version: '9.9.9' }));
@@ -26,7 +26,7 @@ let g, b;
 async function joindre() { b = g = null; for (let i = 0; i < 80 && !g; i++) { await S(500); try { b = b || await p.connect({ browserURL: 'http://127.0.0.1:9467', defaultViewport: null }); g = (await b.pages()).find(x => /base\/index/.test(x.url())); } catch { b = null; } } if (!g) throw new Error("la fenêtre ne s'ouvre pas"); await g.waitForSelector('.rail', { timeout: 20000 }); }
 const texte = () => g.$eval('.majbloc', e => e.innerText.replace(/\s+/g, ' ')), attendre = async (re, ms = 20000) => { let t = ''; for (let i = 0; i < ms / 200 && !re.test(t); i++) { await S(200); try { t = await texte(); } catch { /* page en cours */ } } return t; };
 const clic = async re => { for (const h of await g.$$('.majbloc button')) if (re.test(await h.evaluate(e => e.innerText))) return h.click(); throw new Error('bouton absent : ' + re + ' ; ' + await texte()); };
-const intact = nom => verifier(nom + ' : app intacte', lireV(app) === avant && !fs.existsSync(path.join(RES, 'app-nouvelle')) && !fs.existsSync(path.join(RES, 'app-ancienne')), fs.readdirSync(RES).join(' '));
+const intact = nom => verifier(nom + ' : app intacte', lireV(app) === avant && !fs.existsSync(path.join(RES, 'app-nouvelle')) && !fs.existsSync(path.join(RES, 'app-prete')) && !fs.existsSync(path.join(RES, 'app-ancienne')), fs.readdirSync(RES).join(' '));
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`;
   const pr = spawn(exe, [...(src ? [app] : []), '--no-sandbox', '--remote-debugging-port=9467'], { cwd: T, env: { ...process.env, ETABLI_DONNEES: D, ETABLI_MAJ_ESSAI: url, ...(src ? { SUIVI_NOTES: notes } : {}) }, stdio: 'ignore' }); pr.on('error', e => { console.error(e); process.exit(1); });

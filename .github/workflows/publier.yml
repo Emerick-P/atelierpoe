@@ -31,7 +31,7 @@ jobs:
           [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "version=$V" >> "$GITHUB_OUTPUT"
           N=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"v$V\")] | length")
-          if [ "$N" = 0 ]; then echo "nouvelle=oui" >> "$GITHUB_OUTPUT"; else echo "nouvelle=non" >> "$GITHUB_OUTPUT"; echo "v$V est déjà publiée : rien à faire."; fi
+          if [ "$N" = 0 ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then echo "nouvelle=oui" >> "$GITHUB_OUTPUT"; else echo "nouvelle=non" >> "$GITHUB_OUTPUT"; echo "v$V est déjà publiée : rien à faire."; fi
       - uses: actions/setup-node@v7
         if: steps.v.outputs.nouvelle == 'oui'
         with:

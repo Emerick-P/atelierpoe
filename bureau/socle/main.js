@@ -147,18 +147,18 @@ ipcMain.on("mod", (e, ch, a) => { const m = service(e), fn = m && m.service.mess
 ipcMain.handle("mod", (e, ch, a) => { const m = service(e), fn = m && m.service.demandes.get(ch); return fn && Array.isArray(a) ? proteger(m, fn)(e, ...a) : null; });
 
 /* ---------- mise à jour : les fichiers sont remplacés sur le disque, la page propose de redémarrer ---------- */
-const FICHE = path.join(RACINE, "package.json"), marque = () => { try { return fs.statSync(FICHE).mtimeMs; } catch { return 0; } }, marque0 = marque();
-let dit = false;
+const FICHE = path.join(RACINE, "package.json"), marque = () => { try { return fs.statSync(FICHE).mtimeMs; } catch { return 0; } };
+let dit = false, marque0 = marque();
 function maj() { const m = marque(); if (!dit && m && m !== marque0 && lire(FICHE, null)) { dit = true; if (win) win.webContents.send("maj"); else dit = false; } }
 
 /* ---------- mise à jour depuis GitHub, après un clic : voir maj.js ---------- */
 const MAJ = require("./maj.js")({
   app, session, racine: RACINE, retires: RETIRES, noter: e => noter("mise à jour", e), dire: () => prevenir(),
   arreter() { dit = true; fini = true; for (const m of enFond()) arreter(m); },
-  reprendre() { fini = false; dit = false; for (const m of mods.values()) if (actif(m.id) && !m.erreur) demarrer(m); },
+  reprendre() { fini = false; dit = false; marque0 = marque(); if (!win) ouvrir("modules"); for (const m of mods.values()) if (actif(m.id) && !m.erreur) demarrer(m); },
   relancer() { app.relaunch(); quitter(); }
 });
-const chercherSeul = () => { if (reg.majAuto !== false && !["dispo", "manuel"].includes(MAJ.etat().etape)) MAJ.chercher(); };
+const chercherSeul = () => { if (reg.majAuto !== false) MAJ.chercher(); };
 
 app.whenReady().then(async () => {
   if (process.platform === "win32") app.setAppUserModelId("liargo.etabli-poe2");
@@ -169,6 +169,6 @@ app.whenReady().then(async () => {
 /* erreur qui échappe à tout le monde : on retrouve le module fautif dans la pile */
 process.on("uncaughtException", e => { const m = [...mods.values()].find(m => String(e && e.stack).includes(m.dossier)); if (m) casse(m, e); else noter("socle", e); });
 process.on("unhandledRejection", e => noter("socle", e));
-app.on("window-all-closed", () => { if (!enFond().length || fini) app.quit(); });
-app.on("before-quit", () => { fini = true; for (const m of enFond()) arreter(m); });
+app.on("window-all-closed", () => { if (MAJ.enEchange()) return; if (!enFond().length || fini) app.quit(); });
+app.on("before-quit", e => { if (MAJ.enEchange()) return e.preventDefault(); /* resources/app est en cours d'échange */ fini = true; for (const m of enFond()) arreter(m); });
 app.on("will-quit", () => globalShortcut.unregisterAll());
