@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Fabrique bureau/modules/rituel/objets.json et icones.bin : le dessin officiel de chaque objet que Ritual peut proposer.
+   python3 rituel/construire.py [dossier de cache]      (demande numpy et pillow)
+Noms, tailles et dessins : RePoE (données du jeu). Identifiants de prix : poe.ninja. À relancer à chaque nouvelle version du jeu ou nouvelle ligue.
+icones.bin : objets à la suite ; pour chacun, C x C points par case de l'inventaire, 4 octets par point (rouge, vert, bleu, opacité)."""
+import base64, concurrent.futures as cf, json, os, re, sys, urllib.parse, urllib.request
+import numpy as np
+from PIL import Image
+
+ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = ICI + '/../bureau/modules/rituel/'
+CACHE = sys.argv[1] if len(sys.argv) > 1 else '/tmp/rituel-cache'; os.makedirs(CACHE, exist_ok=True)
+R = 'https://repoe-fork.github.io/poe2/'; N = 'https://poe.ninja/poe2/api/economy/'; C = 16
+T = json.load(open(SORTIE + 'types.json'))
+
+def lire(u):
+    return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=120).read()
+def jeu(f):
+    p = f'{CACHE}/{f.replace("/", "_")}'
+    if not os.path.exists(p): open(p, 'wb').write(lire(R + f))
+    return json.load(open(p))
+
+FR = json.load(open(ICI + '/../web/i18n/gamefr.json'))['n']
+par_nom = {}
+for v in jeu('base_items.json').values(): par_nom.setdefault(v['name'], v)
+ligue = urllib.parse.quote(json.loads(lire(N + 'leagues'))[0]['id'])
+
+objets, sans = {}, []
+def ajouter(cle, nom, fr, w, h, art): objets.setdefault(cle, dict(k=cle, en=nom, fr=fr or nom, w=w, h=h, art=re.sub(r'\.dds$', '', art)))
+for t in T['echange']:
+    for i in json.loads(lire(f'{N}exchange/current/overview?league={ligue}&type={t}'))['items']:
+        v = par_nom.get(i['name'])
+        if v: ajouter(i['id'], i['name'], FR.get(i['name']), v['inventory_width'], v['inventory_height'], v['visual_identity']['dds_file'])
+        else: sans.append(i['name'])
+ufr = jeu('French/uniques.json')
+for i, v in jeu('uniques.json').items():
+    if v['visual_identity'] and not v['is_alternate_art']: ajouter('u:' + v['name'], v['name'], ufr[i]['name'], v['inventory_width'], v['inventory_height'], v['visual_identity']['dds_file'])
+for t in T['uniques']:  # uniques que RePoE ne liste pas : le lien de l'image de poe.ninja donne le dessin et la taille
+    for l in json.loads(lire(f'{N}stash/current/item/overview?league={ligue}&type={t}'))['lines']:
+        f = json.loads(base64.urlsafe_b64decode(re.search(r'/gen/image/([^/]+)/', l['icon'])[1] + '=='))[2]
+        ajouter('u:' + l['name'], l['name'], FR.get(l['name']), f['w'], f['h'], 'Art/' + f['f'])
+
+def dessin(o):
+    p = f'{CACHE}/{o["art"].replace("/", "_")}.webp'
+    if not os.path.exists(p):
+        try: b = lire(R + urllib.parse.quote(o['art']) + '.webp')
+        except Exception as e: return f'{o["en"]} ({e})'
+        open(p, 'wb').write(b)
+    o['p'] = p
+with cf.ThreadPoolExecutor(12) as x: sans += [r for r in x.map(dessin, objets.values()) if r]
+
+liste, blocs, n = [], [], 0
+for o in sorted((o for o in objets.values() if 'p' in o), key=lambda o: o['k']):
+    im = Image.open(o.pop('p')).convert('RGBA'); a = np.asarray(im).astype(np.float64); al = a[..., 3:] / 255
+    # réduire la couleur pondérée par l'opacité, sinon les bords prennent la couleur des points invisibles
+    red = lambda m: np.stack([np.asarray(Image.fromarray(m[..., i].astype(np.float32)).resize((o['w'] * C, o['h'] * C), Image.BOX)) for i in range(m.shape[2])], -1)
+    A = red(al); c = red(a[..., :3] * al) / np.maximum(A, 1e-3)
+    blocs.append(np.concatenate([c, A * 255], -1).clip(0, 255).round().astype(np.uint8).tobytes()); del o['art']; liste.append(o)
+if len(liste) < 1000: sys.exit('liste anormalement courte : rien n\'est écrit')
+open(SORTIE + 'icones.bin', 'wb').write(b''.join(blocs))
+json.dump(dict(cote=C, objets=liste), open(SORTIE + 'objets.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(liste), 'objets,', round(sum(map(len, blocs)) / 1e6, 2), 'Mo'); print(len(sans), 'sans dessin :', ', '.join(sans))
+print('uniques sans nom français distinct :', sum(o['k'][:2] == 'u:' and o['fr'] == o['en'] for o in liste)); print('autres :', [o['en'] for o in liste if o['k'][:2] != 'u:' and o['fr'] == o['en']][:30])

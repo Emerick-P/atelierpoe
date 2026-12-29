@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-en="Ritual prices">Prix de Ritual</title><style>
+:root{--bg:#16201f;--pane:#1d2a29;--line:#3a4e4b;--ink:#e6e3d6;--dim:#a3b2ab;--gold:#d8a658;--ok:#8fcf9a;--bad:#ef8a73}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Alegreya Sans","Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px max(16px,3vw) 60px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:8px 40px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:19px;line-height:1.2;margin:28px 0 8px;font-weight:700}p{margin:0}
+.dim{color:var(--dim)}.small{font-size:14.5px}.ok{color:var(--ok)}.bad{color:var(--bad)}[hidden]{display:none!important}
+#total{font-size:52px;line-height:1.1;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+#haut{grid-column:1/-1}
+button,select,input[type=number]{font:inherit;font-size:15px;color:inherit;background:#121a19;border:1px solid var(--line);border-radius:4px;min-height:38px;padding:5px 11px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}:focus-visible{outline:2px solid #f3e77a;outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:400;color:var(--dim);font-size:14px;text-align:right;padding:4px 0 6px 12px}td{padding:6px 0 6px 12px;text-align:right;white-space:nowrap;border-top:1px solid #2a3a38}
+th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:0}
+.r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}.r input[type=number]{width:92px}.r select{max-width:190px}
+.r input[type=checkbox]{width:19px;height:19px;accent-color:var(--gold)}
+.b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style></head><body><main>
+<section id="haut"><p id="total">…</p><p id="sous" class="dim"></p><p id="cap" role="status"></p><p id="pmsg" class="small bad" role="status"></p></section>
+<section>
+ <h2 data-en="Last offer read">Dernière offre lue</h2><p id="vide" class="dim" data-en="In the game, open the Favours window of a Ritual: the list fills up by itself.">Dans le jeu, ouvre la fenêtre des faveurs d'un Ritual : la liste se remplit toute seule.</p>
+ <table id="tab" hidden><thead><tr><th data-en="Item">Objet</th><th data-en="Price">Prix</th></tr></thead><tbody id="lignes"></tbody></table>
+ <h2 data-en="How to read the prices">Lire les prix</h2>
+ <p class="small dim" data-en="The gold frame marks the most expensive item of the offer. “?” means an item that was not recognised, “–” an item with no price on poe.ninja.">Le cadre doré marque l'objet le plus cher de l'offre. « ? » : objet non reconnu. « – » : objet sans prix sur poe.ninja.</p>
+ <p class="small dim" data-en="“2–40 ex”: several items share this picture, such as the normal, Greater and Perfect versions of an orb. Check the name in the game.">« 2–40 ex » : plusieurs objets ont ce dessin, par exemple un orbe normal, supérieur et parfait. Vérifie le nom dans le jeu.</p>
+ <p class="small dim" data-en="“/u”: price for one. The size of a stack is not read.">« /u » : prix pour un seul. La taille d'une pile n'est pas lue.</p>
+ <p class="small dim" data-en="⚠ few sellers or few trades: less reliable price. For a unique, it is the price of the ordinary version, whatever its rolls.">⚠ peu de vendeurs ou d'échanges : prix moins fiable. Pour une unique, c'est le prix de la version ordinaire, sans tenir compte de ses valeurs.</p>
+</section>
+<aside>
+ <h2 data-en="Settings">Réglages</h2>
+ <label class="r"><span data-en="Show prices in game">Afficher les prix en jeu</span><input type="checkbox" id="overlay"></label><p id="touche" class="small dim"></p>
+ <label class="r"><span data-en="Show “?” on unknown items">Afficher « ? » sur les inconnus</span><input type="checkbox" id="inconnus"></label>
+ <label class="r"><span data-en="League">Ligue</span><select id="ligue"></select></label>
+ <div class="b"><button id="prix" data-en="Refresh prices">Actualiser les prix</button></div><p id="plu" class="small dim" style="margin-top:6px"></p>
+ <h2 data-en="Something wrong?">Un souci ?</h2><p class="small dim" data-en="With the Favours window open in the game, come back here and save a diagnostic. The image shows the middle of the screen, where the names of your party can be seen.">Fenêtre des faveurs ouverte dans le jeu, reviens ici et enregistre un diagnostic. L'image montre le milieu de l'écran : les noms de ton groupe peuvent y apparaître.</p>
+ <div class="b"><button id="diag" data-en="Save a diagnostic">Enregistrer un diagnostic</button></div><p id="dmsg" class="small" role="status"></p>
+</aside>
+</main><script>
+/* langues : app = textes, jeu = termes du jeu (noms traduits par le service). Voir MODULES.md */
+const PARAM=new URLSearchParams(location.search),FRA=PARAM.get("app")!=="en",tx=(fr,en)=>FRA?fr:en,LOC=tx("fr-FR","en-US"),pk=x=>Array.isArray(x)?tx(...x):x||"";
+document.documentElement.lang=FRA?"fr":"en";if(!FRA)document.querySelectorAll("[data-en]").forEach(e=>e.textContent=e.dataset.en);
+const $=i=>document.getElementById(i),M=module_etabli,nf=(x,n)=>x.toLocaleString(LOC,{maximumFractionDigits:n}),h=t=>new Date(t).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"});
+const px=(v,ex)=>v>=1?nf(v,v<10?2:v<100?1:0)+" div":nf(v*ex,v*ex<10?2:0)+" ex";
+const prix=(p,ex)=>{if(!p||!ex)return tx("sans prix","no price");const a=px(p.min,ex),b=px(p.max,ex);return(p.rare?"⚠ ":"")+(a===b?a:a+tx(" à "," to ")+b)+(p.manque?" ?":"")+(p.unite?" /u":"")};
+const T=(b,t,c)=>{const e=document.createElement(b);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
+const CAP={attente:[tx("En attente de Path of Exile 2 au premier plan.","Waiting for Path of Exile 2 in the foreground."),"dim"],ferme:[tx("Jeu détecté. Ouvre la fenêtre des faveurs d'un Ritual.","Game detected. Open the Favours window of a Ritual."),"dim"],lit:[tx("Lecture de la fenêtre des faveurs.","Reading the Favours window."),"ok"],erreur:["","bad"]};
+function voir(s){
+  if(!s){$("total").textContent=tx("Module arrêté","Module stopped");$("sous").textContent=tx("Active-le dans l'écran Modules.","Turn it on in the Modules screen.");return}
+  const o=s.offre?.objets||[],m=o.find(x=>x.p);
+  $("total").textContent=m&&s.ex?prix(m.p,s.ex).replace("⚠ ",""):"…";$("sous").textContent=!s.ex?tx("Les prix arrivent.","Prices are on their way."):m?m.noms.join(tx(" ou "," or "))+tx(" : l'objet le plus cher de la dernière offre, lue à ",": the most expensive item of the last offer, read at ")+h(s.offre.t)+".":tx("Rien n'a encore été lu.","Nothing has been read yet.");
+  const[c,k]=CAP[s.etat.capture];$("cap").textContent=pk(s.etat.detail)||c;$("cap").className=k;const p=pk(s.etat.prix);$("pmsg").textContent=p;$("pmsg").className="small "+(p.endsWith("…")?"dim":"bad");
+  $("tab").hidden=!o.length;$("vide").hidden=!!o.length;
+  $("lignes").replaceChildren(...o.map(x=>{const r=T("tr");r.append(T("td",x.noms.join(tx(" ou "," or "))),T("td",prix(x.p,s.ex),x.p?"":"dim"));return r}));
+  for(const i of["overlay","inconnus"])$(i).checked=s.reglages[i];
+  $("touche").textContent=s.raccourci?tx("Raccourci en jeu : Ctrl + Alt + R","In-game shortcut: Ctrl + Alt + R"):tx("Ctrl + Alt + R est déjà pris par un autre logiciel.","Ctrl + Alt + R is already used by another program.");
+  if(document.activeElement!==$("ligue"))$("ligue").replaceChildren(...(s.ligues.length?s.ligues:[s.ligue]).map(l=>{const o=T("option",l||"…");o.value=l;o.selected=l===s.ligue;return o}));
+  $("plu").textContent=s.prixLu?tx(`Prix de poe.ninja lus à ${h(s.prixLu)}, 1 div = ${nf(s.ex,0)} ex. Relus toutes les 30 minutes.`,`poe.ninja prices read at ${h(s.prixLu)}, 1 div = ${nf(s.ex,0)} ex. Read again every 30 minutes.`):"";
+}
+for(const i of["overlay","inconnus"])$(i).onchange=()=>M.envoyer("regler",i,$(i).checked);
+$("ligue").onchange=()=>{const v=$("ligue").value;$("ligue").blur();M.envoyer("regler","ligue",v)};
+$("prix").onclick=()=>M.envoyer("prix");$("diag").onclick=async()=>{$("dmsg").textContent=pk(await M.demander("diagnostic"))};
+M.ecouter("etat",voir);M.demander("etat").then(voir);
+</script></body></html>

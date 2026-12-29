@@ -1,0 +1,10 @@
+{
+  "nom": { "fr": "Prix de Ritual", "en": "Ritual prices" },
+  "resume": { "fr": "Reconnaît les objets proposés par Ritual et affiche leur prix en jeu. Lit les prix sur poe.ninja.", "en": "Recognises the items offered by Ritual and shows their price in game. Prices from poe.ninja." },
+  "version": "0.1.0",
+  "page": "index.html",
+  "service": "service.js",
+  "reseau": ["poe.ninja"],
+  "parDefaut": false,
+  "menu": [ { "route": "rituel", "fr": "Rituel", "en": "Ritual", "ordre": 70 } ]
+}

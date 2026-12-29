@@ -1,0 +1,181 @@
+"use strict";
+/* Prix de Ritual, partie système. capture.ps1 copie la bande de l'écran où s'ouvre la fenêtre Faveurs, lecture.js y reconnaît les objets,
+   ce fichier cherche les prix et les affiche. Lecture passive : ni touche, ni clic, ni mémoire du jeu. Le socle fournit ctx (voir MODULES.md). */
+const { net, nativeImage, screen } = require("electron");
+const { spawn } = require("child_process");
+const fs = require("fs"), path = require("path");
+const L = require("./lecture.js"), TYPES = require("./types.json");
+
+const API = "https://poe.ninja/poe2/api/economy/", FRAICHEUR = 30 * 60e3, G = L.GRILLE, PAR_CLE = new Map(L.objets.map(o => [o.k, o]));
+const REGLAGES = { overlay: true, inconnus: true, ligue: "", touche: "Control+Alt+R" };
+
+module.exports = async function demarrer(ctx) {
+let fini = false;
+/* textes envoyés à la page : toujours [français, anglais], c'est elle qui choisit */
+const erreur = (fr, en) => Object.assign(new Error(fr), { en });
+const nomDe = k => { const o = PAR_CLE.get(k); return o ? o[ctx.langues.jeu] : k; };
+
+/* ---------- données ---------- */
+const fichier = path.join(ctx.donnees, "rituel.json");
+let d = { reglages: { ...REGLAGES }, prix: null, offre: null };
+try { const x = JSON.parse(fs.readFileSync(fichier, "utf8")); d = { ...d, ...x, reglages: { ...REGLAGES, ...x.reglages } }; }
+catch (e) { if (e.code !== "ENOENT") try { fs.renameSync(fichier, fichier + ".illisible"); } catch {} }
+let aEcrire = null;
+function ecrire() { clearTimeout(aEcrire); aEcrire = null; try { fs.writeFileSync(fichier + ".tmp", JSON.stringify(d)); fs.renameSync(fichier + ".tmp", fichier); } catch (e) { ctx.noter(e); } }
+const garder = () => { if (!aEcrire) aEcrire = setTimeout(ecrire, 1500); };
+
+/* ---------- prix : tout est compté en Divine ---------- */
+const etat = { capture: "attente", detail: "", prix: "" };
+let ligues = [], enCours = false;
+async function json(u) { const r = await net.fetch(API + u); if (!r.ok) throw erreur("réponse " + r.status, "answer " + r.status); return r.json(); }
+async function chercherPrix(force) {
+  if (enCours || fini || (!force && d.prix && Date.now() - d.prix.lu < FRAICHEUR)) return;
+  enCours = true; etat.prix = ["Lecture des prix…", "Reading prices…"]; pousser();
+  try {
+    const l = await json("leagues"); if (!Array.isArray(l) || !l.length) throw erreur("liste des ligues vide", "empty league list");
+    ligues = l.map(x => x.id); const ligue = ligues.includes(d.reglages.ligue) ? d.reglages.ligue : ligues[0], q = encodeURIComponent(ligue), p = {}; let ex = 0;
+    for (const type of TYPES.echange) {
+      const x = await json(`exchange/current/overview?league=${q}&type=${type}`); if (fini) return;
+      if (x.core?.primary !== "divine") throw erreur("prix donnés dans une autre monnaie que la Divine", "prices are not given in Divine");
+      if (type === "Currency") ex = x.core.rates?.exalted || 0;
+      for (const i of x.lines) if (i.primaryValue > 0) p[i.id] = { v: i.primaryValue, rare: i.volumePrimaryValue / i.primaryValue < 25 };
+    }
+    if (!(ex > 0)) throw erreur("pas assez d'échanges dans la ligue " + ligue, "not enough trades in the " + ligue + " league");
+    for (const type of TYPES.uniques) {
+      const x = await json(`stash/current/item/overview?league=${q}&type=${type}`); if (fini) return;
+      if (x.core?.primary !== "divine") throw erreur("prix donnés dans une autre monnaie que la Divine", "prices are not given in Divine");
+      for (const i of x.lines) {
+        /* une même unique peut exister sur une base Runeforged ou Runemastered, et corrompue : on garde la version ordinaire */
+        if (/^Rune(forged|mastered) /.test(i.baseType) || i.corrupted || !(i.primaryValue > 0)) continue;
+        const k = "u:" + i.name, a = p[k]; if (a && a.n >= i.listingCount) continue;
+        p[k] = { v: i.primaryValue, n: i.listingCount, rare: i.listingCount < 10 };
+      }
+    }
+    d.prix = { ligue, lu: Date.now(), ex, p }; etat.prix = ""; garder();
+  } catch (e) { etat.prix = ["Les prix n'ont pas pu être lus sur poe.ninja (" + e.message + ")." + (d.prix ? " Les derniers prix connus sont gardés." : ""), "Prices could not be read from poe.ninja (" + (e.en || e.message) + ")." + (d.prix ? " The last known prices are kept." : "")]; }
+  finally { enCours = false; pousser(); peindre(); }
+}
+/** prix d'un objet lu. Plusieurs objets peuvent partager un dessin : de min à max. manque : l'un d'eux n'a pas de prix connu. */
+function prixDe(ids) {
+  const l = ids.map(k => d.prix?.p[k]).filter(Boolean); if (!l.length) return null;
+  const v = l.map(x => x.v); return { min: Math.min(...v), max: Math.max(...v), rare: l.some(x => x.rare), manque: l.length < ids.length, unite: !ids[0].startsWith("u:") };
+}
+
+/* ---------- lecture ---------- */
+let image = null, pos = null, vus = [], doutes = new Map(), connus = [], rates = 0, bandeLue = null, taille = "";
+const cle = q => [q.c, q.l, q.w, q.h].join(), touche = (a, b) => a.c < b.c + b.w && b.c < a.c + a.w && a.l < b.l + b.h && b.l < a.l + a.h;
+function fermer() { if (++rates < 2 && pos) return; pos = null; bandeLue = null; vus = []; connus = []; doutes.clear(); montrer(false); dire("ferme"); }
+function recu(t, px) {
+  if (fini) return;
+  if (t.etat === 0) { rates = 9; fermer(); return dire("attente"); }
+  if (t.etat === 2) { if (!pos || !image) return; if (compter()) peindre(); return; }
+  image = { ...t, px };
+  const bgr = t.methode > 0, voir = q => L.lire(L.decouper(px, t.rw, t.rh, bgr, q)), res = t.w + "x" + t.h; if (res !== taille) { taille = res; pos = null; }
+  let q = L.reperer(px, t.rw, t.rh, pos); if (!q) return fermer();
+  let lus = voir(q); if (!pos) { if (!lus.some(x => x.ids.length)) return; /* le cadre seul ne suffit pas : il faut un objet reconnu dans sa grille */ q = L.ajuster(px, t.rw, t.rh, bgr, q); lus = voir(q); }
+  const surs = lus.filter(x => x.ids.length);
+  pos = q; rates = 0; vus = lus;
+  for (const x of surs) { connus = connus.filter(y => !touche(x, y)); connus.push(x); }
+  compter(); dire("lit"); noterOffre(); placer(t); peindre(); montrer(true);
+}
+/* un « ? » n'apparaît qu'après trois lectures, et jamais sur un objet déjà reconnu : une infobulle peut en cacher un morceau */
+function compter() {
+  let change = false; const ici = new Set();
+  for (const x of vus) { if (x.ids.length || connus.some(y => touche(x, y))) continue; const k = cle(x), n = (doutes.get(k) || 0) + 1; ici.add(k); doutes.set(k, n); if (n === 3) change = true; }
+  for (const k of doutes.keys()) if (!ici.has(k)) { doutes.delete(k); change = true; }
+  return change;
+}
+/* la page garde la dernière offre. Une infobulle cache des objets : on n'oublie que ce qui a été remplacé. */
+function noterOffre() {
+  const s = connus.map(x => ({ ids: x.ids, c: x.c, l: x.l })).sort((a, b) => a.c - b.c || a.l - b.l), j = JSON.stringify(s);
+  if (j !== bandeLue) { bandeLue = j; d.offre = { t: Date.now(), objets: s }; garder(); pousser(); }
+}
+function dire(x, detail = "") { if (etat.capture !== x || String(etat.detail) !== String(detail)) { etat.capture = x; etat.detail = detail; pousser(); } }
+
+/* ---------- capture : un petit programme PowerShell, relancé s'il s'arrête ---------- */
+let proc = null, essais = 0, relance = null;
+function capturer() {
+  if (fini) return;
+  if (process.env.RITUEL_ESSAI) return essai();
+  if (process.platform !== "win32") return dire("erreur", ["La lecture de l'écran ne marche que sous Windows.", "Screen reading only works on Windows."]);
+  let tampon = [], taille = 0, tete = null, plainte = "", recus = 0;
+  const prendre = n => { const b = tampon.length === 1 ? tampon[0] : Buffer.concat(tampon, taille); tampon = b.length > n ? [b.subarray(n)] : []; taille = b.length - n; return b.subarray(0, n); };
+  const p = proc = spawn(path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+    ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(__dirname, "capture.ps1"), L.BANDE.y, L.BANDE.h].map(String), { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+  p.stderr.on("data", x => { plainte = (plainte + x).slice(-1500); });
+  p.stdout.on("data", ctx.protege(x => {
+    if (proc !== p) return; tampon.push(x); taille += x.length;
+    for (;;) {
+      if (!tete) {
+        if (taille < 36) return; const b = prendre(36), v = i => b.readInt32LE(i * 4);
+        if (v(0) !== 0x46464F43) { plainte = "réponse illisible du lecteur d'écran"; p.kill(); return; }
+        tete = { etat: v(1), x: v(2), y: v(3), w: v(4), h: v(5), rw: v(6), rh: v(7), methode: v(8) };
+      }
+      const n = tete.etat === 1 ? tete.rw * tete.rh * 3 : 0; if (taille < n) return;
+      const px = n ? Buffer.from(prendre(n)) : null, t = tete; tete = null; if (++recus > 20) essais = 0; recu(t, px);
+    }
+  }));
+  const fin = ctx.protege(e => {
+    if (proc !== p) return; proc = null; if (fini) return; rates = 9; fermer();
+    ctx.noter("lecteur d'écran arrêté : " + (e && e.message || plainte || e));
+    if (++essais > 3) return dire("erreur", ["Le lecteur d'écran ne démarre pas. ", "The screen reader does not start. "].map(t => t + (e && e.message || plainte).toString().trim().slice(0, 300)));
+    relance = setTimeout(capturer, 3000 * essais);
+  });
+  p.on("error", fin); p.on("exit", fin);
+}
+/* essai sans le jeu : RITUEL_ESSAI = fichier de points de la bande, 1280 x 416, 3 octets par point (rouge, vert, bleu) */
+function essai() { relance = setInterval(ctx.protege(() => recu({ etat: 1, x: 0, y: 0, w: 2560, h: 1440, rw: 1280, rh: L.BANDE.h / 2, methode: 0 }, fs.readFileSync(process.env.RITUEL_ESSAI))), 400); }
+
+/* ---------- overlay : posé sur la grille ---------- */
+let over = null, visible = false, pret = false, dernierRect = "";
+function fabriquer() {
+  over = ctx.fenetre({ width: 400, height: 400, show: false, frame: false, transparent: true, hasShadow: false, skipTaskbar: true, focusable: false, fullscreenable: false, maximizable: false, minimizable: false, resizable: false, title: "Overlay Rituel PoE2" }, "overlay.html");
+  over.setAlwaysOnTop(true, "screen-saver"); over.setIgnoreMouseEvents(true);
+  over.webContents.on("did-finish-load", () => { pret = true; peindre(); });
+}
+function placer(t) {
+  const k = t.h / 720, r = { x: t.x + Math.round(pos.x * k), y: t.y + Math.round((L.BANDE.y / 2 + pos.y) * k), width: Math.round(G.cols * G.pas * k), height: Math.round(G.lignes * G.pas * k) }, s = JSON.stringify(r);
+  if (s === dernierRect || !over || over.isDestroyed()) return; dernierRect = s;
+  over.setBounds(screen.screenToDipRect ? screen.screenToDipRect(null, r) : r);
+}
+function montrer(v) {
+  v = v && d.reglages.overlay; if (v === visible || !over || over.isDestroyed()) return; visible = v;
+  if (v) { over.showInactive(); over.setAlwaysOnTop(true, "screen-saver"); } else over.hide();
+}
+function peindre() {
+  if (!pret || !pos || !image) return;
+  const objets = vus.map(x => { const { c, l, w, h } = x; if (x.ids.length) return { c, l, w, h, p: prixDe(x.ids) }; return d.reglages.inconnus && doutes.get(cle(x)) >= 3 ? { c, l, w, h, inconnu: true } : null; }).filter(Boolean);
+  ctx.envoyer("overlay", { pas: G.pas * image.h / 720, objets, ex: d.prix?.ex || 0 });
+}
+function basculer() { d.reglages.overlay = !d.reglages.overlay; montrer(!!pos); garder(); pousser(); menu(); }
+function menu() { ctx.menu = [{ label: ctx.langues.app === "fr" ? "Afficher les prix de Ritual en jeu" : "Show Ritual prices in game", type: "checkbox", checked: d.reglages.overlay, click: ctx.protege(basculer) }]; ctx.majMenu(); }
+
+/* ---------- page ---------- */
+let envoi = null;
+const pousser = () => { if (!envoi) envoi = setTimeout(ctx.protege(() => { envoi = null; if (!fini) ctx.envoyer("etat", photo()); }), 120); };
+function photo() {
+  const objets = (d.offre?.objets || []).map(o => ({ noms: o.ids.map(nomDe), p: prixDe(o.ids) })).sort((a, b) => (b.p?.max || 0) - (a.p?.max || 0));
+  return { etat, reglages: d.reglages, ex: d.prix?.ex || 0, ligue: d.prix?.ligue || "", prixLu: d.prix?.lu || 0, ligues, offre: d.offre ? { t: d.offre.t, objets } : null, raccourci: raccourciOk };
+}
+ctx.repondre("etat", photo);
+ctx.recevoir("regler", (e, k, v) => {
+  if (k === "overlay") return basculer();
+  if (k === "inconnus") d.reglages.inconnus = !!v; else if (k === "ligue" && ligues.includes(v)) { d.reglages.ligue = v; chercherPrix(true); } else return;
+  garder(); pousser(); peindre();
+});
+ctx.recevoir("prix", () => chercherPrix(true));
+ctx.repondre("diagnostic", () => {
+  const base = path.join(ctx.dossierExe, "rituel-diagnostic"), infos = { date: new Date().toISOString(), version: ctx.version, etat, position: pos, image: image && { ...image, px: undefined }, ecrans: screen.getAllDisplays().map(s => ({ b: s.bounds, f: s.scaleFactor })), overlay: over && !over.isDestroyed() ? over.getBounds() : null, visible, lus: vus, offre: d.offre };
+  try {
+    fs.writeFileSync(base + ".json", JSON.stringify(infos, null, 1));
+    if (image) { const { px, rw: w, rh: h } = image, i0 = image.methode > 0 ? 0 : 2, b = Buffer.alloc(w * h * 4, 255); for (let i = 0; i < w * h; i++) { b[i * 4] = px[i * 3 + i0]; b[i * 4 + 1] = px[i * 3 + 1]; b[i * 4 + 2] = px[i * 3 + 2 - i0]; } fs.writeFileSync(base + ".png", nativeImage.createFromBitmap(b, { width: w, height: h }).toPNG()); }
+    return ["Enregistré à côté de l'application : rituel-diagnostic" + (image ? ".json et .png" : ".json (aucune image du jeu reçue)") + ".", "Saved next to the application: rituel-diagnostic" + (image ? ".json and .png" : ".json (no game image received)") + "."];
+  } catch (e) { return ["Impossible d'enregistrer : " + e.message, "Could not save: " + e.message]; }
+});
+
+ctx.surLangues(() => { menu(); pousser(); });
+const raccourciOk = ctx.raccourci(d.reglages.touche, basculer);
+fabriquer(); menu(); capturer(); chercherPrix();
+const T = setInterval(ctx.protege(() => chercherPrix()), 60e3);
+return () => { fini = true; clearInterval(T); clearTimeout(relance); clearInterval(relance); clearTimeout(envoi); if (proc) { const p = proc; proc = null; p.kill(); } ecrire(); };
+};
