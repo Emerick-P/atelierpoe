@@ -40,7 +40,7 @@ const effacer = d => fs.rmSync(d, { recursive: true, force: true, maxRetries: 8,
 module.exports = function miseAJour(o) {
   const ESSAI = process.env.ETABLI_MAJ_ESSAI || "", ici = o.app.getVersion(), RES = path.dirname(o.racine), NEUF = path.join(RES, "app-nouvelle"), PRETE = path.join(RES, "app-prete"), VIEUX = path.join(RES, "app-ancienne");
   const possible = o.app.isPackaged || !!ESSAI; // depuis les sources, bureau/app est produit par la construction
-  const e = { possible, etape: "repos", version: "", taille: 0, recu: 0, erreur: "" }; let fiche = null, S = null, occupe = false, echange = false;
+  const e = { possible, etape: "repos", version: "", taille: 0, recu: 0, erreur: "" }; let fiche = null, S = null, occupe = false, echange = false, casse = false;
   const adresse = f => ESSAI ? ESSAI + f : f === "maj.json" ? `${DEPOT}/latest/download/${f}` : `${DEPOT}/download/v${fiche.version}/${f}`;
   const dire = x => { Object.assign(e, x); o.dire(); };
   /* session à part : les pages gardent leur réseau filtré, et celle-ci ne joint que GitHub */
@@ -91,9 +91,10 @@ module.exports = function miseAJour(o) {
       const mis = placer([PRETE, VIEUX], o.racine); if (mis === VIEUX) throw new Refus("ecriture", "la nouvelle version n'a pas pu être mise en place");
       echange = false; o.relancer();
     } catch (x) {
-      const debout = fs.existsSync(path.join(o.racine, "package.json")); if (debout) for (const d of [NEUF, PRETE]) try { effacer(d); } catch {}
+      const debout = fs.existsSync(path.join(o.racine, "package.json")); casse = !debout; // dans ce cas, le message reste affiché et plus rien n'est tenté
+      if (debout) for (const d of [NEUF, PRETE]) try { effacer(d); } catch {}
       if (echange) { echange = false; o.reprendre(); } rate(debout ? x : new Refus("casse", String((x && x.stack) || x)));
-    } finally { occupe = false; }
+    } finally { occupe = casse; }
   }
   return { etat: () => ({ ...e }), enEchange: () => echange, chercher, installer };
 };
