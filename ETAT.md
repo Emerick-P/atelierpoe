@@ -52,6 +52,11 @@
 - Page Calculs, carte et tableaux : la recherche trouve une ligne en français et en anglais, quelles que soient les langues choisies, sans tenir compte des accents ni de l'ordre des mots. Contrôlé dans les 4 combinaisons de langues : mêmes résultats.
 - Suivi : retrait, à la demande de l'utilisateur, de trois lignes d'Abandoned Prison (G4_5_1) : Veron, l'Armoury, Forgotten Cells.
 
+## Version à télécharger
+- Fabriquée par `bureau/empaqueter.sh`, notice dans `bureau/LISEZMOI.txt`, publiée dans les Releases du dépôt. Première : 2.1.15.
+- Premier démarrage à neuf contrôlé sous Linux avec le contenu du paquet. Jamais lancée sous Windows depuis le zip.
+- Suivi : le niveau et les phrases des personnages sont reconnus en anglais seulement.
+
 ## À faire
 1. Craft : recontrôler les recettes et l'écart entre les données 1.0.0 et le jeu 1.0.1.
 2. Faire essayer en jeu l'overlay et F1 à F9 du Suivi, et les autres onglets du Coffre.

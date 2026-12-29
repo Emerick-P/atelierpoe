@@ -1,0 +1,30 @@
+L'ÉTABLI : comprendre, tester et suivre Path of Exile 2
+Projet de fan, non affilié à Grinding Gear Games. Windows 10 ou 11, 64 bits.
+
+INSTALLER
+1. Clic droit sur le zip, puis « Extraire tout ». Ne lance pas l'app depuis l'intérieur du zip.
+2. Choisis un dossier à toi (Documents, Jeux...), pas « Program Files » : Windows y bloque l'enregistrement des notes.
+3. Double-clique sur « Etabli PoE2.exe » et garde tous les fichiers ensemble.
+L'app n'est pas signée : Windows peut afficher un avertissement bleu. C'est « Informations complémentaires », puis « Exécuter quand même ». Fais-le seulement si le zip vient bien de https://github.com/Emerick-P/atelierpoe
+
+MODULES
+Active seulement ceux que tu veux : un module désactivé n'est pas chargé. Tu peux changer d'avis avec le bouton Modules, à gauche.
+- Builds : colle un code Path of Building, ou prends un build préfait. Compte environ 500 Mo de mémoire. Fonctionne sans Internet.
+- Craft : la recette la moins chère pour un objet. Prix lus sur poe.ninja. Ses données datent du jeu 1.0.0 : vérifie avant de dépenser.
+- Suivi Campagne : coche la campagne en lisant le journal du jeu (Client.txt). S'il ne le trouve pas, indique-le dans ses réglages. Il reconnaît les phrases du jeu en anglais : avec un jeu dans une autre langue, les zones sont suivies, mais ni le niveau ni la plupart des objectifs ne se cochent seuls.
+- Valeur du coffre : lit ton coffre à l'écran et affiche les prix. Essayé en jeu sur l'onglet Monnaie, en 1440 px de haut.
+Craft, Suivi et Coffre sont en français seulement.
+
+L'app ne joue pas à ta place et ne lit pas la mémoire du jeu.
+
+FERMER
+Suivi et Coffre restent actifs quand tu fermes la fenêtre. Pour quitter : clic droit sur l'icône près de l'horloge, puis Quitter.
+
+METTRE À JOUR
+Quitte l'app, extrais la nouvelle version dans un nouveau dossier, puis recopies-y notes-suivi.json si tu en as un (il est à côté de l'exe). Tes réglages sont ailleurs, dans %APPDATA%\Etabli PoE2, et sont gardés.
+
+EN CAS DE PANNE
+Envoie le fichier journal.txt, dans %APPDATA%\Etabli PoE2. Relis-le avant : il peut contenir le chemin de tes dossiers.
+
+LICENCES
+Voir LICENCES.txt. Code source : https://github.com/Emerick-P/atelierpoe

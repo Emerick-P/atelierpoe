@@ -4,6 +4,13 @@ Application de bureau (Windows) pour comprendre et optimiser un build **Path of 
 
 Projet de fan, non affilié à Grinding Gear Games et non approuvé par eux. Aucune action automatisée en jeu, aucune lecture de la mémoire du jeu.
 
+## Télécharger (Windows 10 ou 11, 64 bits)
+1. Prends le fichier `Etabli-PoE2-…-windows.zip` dans la [dernière version](https://github.com/Emerick-P/atelierpoe/releases/latest).
+2. Clic droit, « Extraire tout », dans un dossier à toi (pas « Program Files »).
+3. Lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
+
+Le fichier `LISEZMOI.txt` du dossier explique les modules, la mise à jour et quoi envoyer en cas de panne.
+
 ## Lancer depuis les sources
 Sous Linux (Debian ou Ubuntu), avec Node.js :
 

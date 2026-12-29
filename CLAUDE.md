@@ -24,6 +24,7 @@ bash installer.sh             # première fois : dépendances, liens, constructi
 bash installer.sh --moteur    # en plus : PoB d'origine et LuaJIT, pour la parité
 cd web && npx tsc -p . && node build.mjs     # -> dist/ (navigateur) et bureau/app/ (= resources/app)
 bash craft/construire.sh [--verifier]        # moteur du module Craft
+bash bureau/empaqueter.sh ~/paquet           # version Windows à télécharger (zip), après la construction ; se publie dans une Release vX.Y.Z
 ```
 Les tests utilisent des chemins fixes, que `installer.sh` relie : `/home/claude/{poelab,e2e,eltest,ref}`.
 ```bash
