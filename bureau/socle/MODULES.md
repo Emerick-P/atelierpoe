@@ -19,7 +19,7 @@ Un module est un dossier dans `resources/app/modules/<id>/`. Le socle le trouve 
 - `service` (facultatif) : code système qui tourne tant que le module est activé (overlay, lecture de fichiers, raccourcis). Sans lui, rien ne tourne en fond.
 - `reseau` (facultatif) : seuls sites joignables, en https. Tout le reste est bloqué.
 - `menu` : une seule entrée pour un module à `page` ; son nom s'affiche dans la barre de gauche. S'il te faut plusieurs onglets, fais-les dans ta page, en haut : la barre de gauche est réservée au passage d'un module à l'autre.
-- `ordre` : le plus petit `ordre` d'un module fixe sa place dans la barre de gauche. Déjà pris : Builds 10 à 90, craft 40, suivi 50, coffre 60.
+- `ordre` : le plus petit `ordre` d'un module fixe sa place dans la barre de gauche. Déjà pris : Builds 10 à 90, craft 40, suivi 50, coffre 60, rituel 70.
 - `resume` : affiché sur la case de l'accueil. Une ou deux phrases, qui disent ce que le module fait.
 - `image` (facultatif) : image de la case, dans le dossier du module (environ 992 x 560). Inutile pour labo, craft, suivi et coffre, fournis par le socle dans `base/images`.
 - `vue` est réservé au module intégré (labo, affiché « Builds »).
