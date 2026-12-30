@@ -10,7 +10,7 @@
 | Craft | 2.15.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.0 | |
-| Prix de Ritual (`rituel`) | 0.2.0 | dessins de RePoE, prix de poe.ninja |
+| Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -53,6 +53,12 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Prêt, pas encore publié (Rituel 0.2.1)
+- La grille est réglée à l'ouverture, au demi-point près. Si l'offre change ensuite, un dessin fin pouvait passer sous le seuil (Cursecarver : 0,87 pour 0,88 demandé). Un objet non reconnu est donc réessayé avec la grille décalée d'un demi-point.
+- Objets grisés, faute de tribut : comparés à des dessins gris. Deux présages de même forme n'y sont plus distincts : « ≥ », sauf si le nom a été lu en couleur juste avant dans la même case.
+- Tant que la grille ne change pas à l'écran, la dernière lecture est gardée.
+- Contrôlé sous Linux : 9 captures réelles, tous les objets reconnus ; dessins simulés en couleur (1 256, 0 erreur, 0 « ? ») et en gris (419, 0 erreur, 9 « ? »). Le gris n'a été vu que sur une capture recadrée et réduite.
 
 ## Changements de la 2.4.0
 - Nouveau module `rituel`. `capture.ps1` envoie la bande de l'écran où s'ouvre la fenêtre, `lecture.js` la trouve par son cadre puis compare chaque case aux dessins (`icones.bin`, `objets.json`), `service.js` y met les prix.
