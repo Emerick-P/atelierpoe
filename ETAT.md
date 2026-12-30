@@ -5,7 +5,7 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.4.0 | module Prix de Ritual, recettes du Craft corrigées |
+| App (`package.json`) | 2.4.1 | Prix de Ritual : objets grisés, armes fines |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.15.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
@@ -54,7 +54,7 @@
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
 
-## Prêt, pas encore publié (Rituel 0.2.1)
+## Changements de la 2.4.1 (Rituel 0.2.1)
 - La grille est réglée à l'ouverture, au demi-point près. Si l'offre change ensuite, un dessin fin pouvait passer sous le seuil (Cursecarver : 0,87 pour 0,88 demandé). Un objet non reconnu est donc réessayé avec la grille décalée d'un demi-point.
 - Objets grisés, faute de tribut : comparés à des dessins gris. Deux présages de même forme n'y sont plus distincts : « ≥ », sauf si le nom a été lu en couleur juste avant dans la même case.
 - Tant que la grille ne change pas à l'écran, la dernière lecture est gardée.
