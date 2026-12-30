@@ -34,6 +34,7 @@ node hit.js                    # chaque bouton est cliquable à la souris, 4 lar
 node lang.js fr/en 5           # app/jeu, n° du build ; attendu : anomalies 0
 node c2.js 0,dual,vlich        # carte des calculs complète ; attendu : cartes à revoir 0
 node t13.js 3 0,5              # gains d'objets prédits = obtenus, jamais plus de 3/3
+node craft-choix.js            # module Craft, recherche d'un affixe ; attendu : anomalies 0
 node craft-langues.js fr/en    # module Craft, une combinaison de langues : 2 min ; attendu : anomalies 0
 bash "$(git rev-parse --show-toplevel)"/tests/craft/rejouer.sh hasard:30:4 3   # module Craft : joue les recettes sur de vrais objets simulés ; attendu : recettes à revoir 0
 node suivi-textes.js           # chaque texte du Suivi existe dans les deux langues ; attendu : anomalies 0

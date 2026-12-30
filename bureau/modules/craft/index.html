@@ -46,6 +46,11 @@ main.shut #drb{position:sticky;top:12px;flex-direction:column;gap:7px;padding:10
 .bd{justify-self:start;font-size:12px;line-height:1;font-weight:700;padding:5px 0;width:32px;text-align:center;border-radius:2px;color:#a9b0ff;background:#171b33;border:1px solid #2c3462}.bd.s{color:#d0a9ff;background:#221633;border-color:#45305f}.free .bd,.bd.v{background:none;border-style:dashed;color:#7d7768;border-color:#4a463c}.fr .bd{color:#d9c07a;background:#2a2210;border-color:#5b4a20}.now .bd{border-color:var(--gold);color:#ffe2ae}
 .item .sep{height:16px;margin:4px 0;background:var(--s) center/min(364px,92%) 16px no-repeat}
 .item .pick{color:inherit;font-size:17px}.pick{position:relative;display:block;padding:4px 2px;border-radius:3px}.pick select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}.pick:hover{background:#ffffff0d}.pick:focus-within{outline:2px solid var(--rare)}.pick .st::after,.pick .tx::after{content:" ▾";color:#6d6759;font-style:normal;font-size:12px}
+button.pick{width:100%;min-height:0;background:none;border:0;text-align:center;line-height:inherit}
+#choix{width:min(620px,calc(100vw - 24px));height:min(740px,calc(100dvh - 40px));margin:20px auto;padding:0;background:var(--pane);color:var(--ink);border:1px solid var(--gold);border-radius:4px;box-shadow:0 20px 60px #000c}#choix[open]{display:flex;flex-direction:column}#choix::backdrop{background:#0009}
+#choix header{display:block;padding:14px 16px 10px}#choix .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}#choix .hd button{min-height:44px;width:44px;padding:0;background:none;border-color:transparent;color:var(--dim)}#cn{margin-top:6px}
+#cl{overflow-y:auto;flex:1;padding-bottom:10px;overscroll-behavior:contain;scroll-padding-top:38px}#cl h3{position:sticky;top:0;background:var(--pane);color:var(--gold);padding:10px 16px 5px;font-size:18px}
+#cl [role=option]{padding:8px 16px;line-height:1.3;cursor:pointer;border-left:3px solid transparent}#cl [role=option]:hover{background:#ffffff0d}#cl .on{background:#ffffff14;border-left-color:var(--gold)}#cl [aria-selected=true]{color:var(--rare)}#cl [aria-disabled=true]{color:var(--dim);cursor:not-allowed}#cl [role=option] small{display:block;font-size:14px;color:var(--dim)}
 .item li>button{min-height:34px;width:34px;padding:0;background:none;border-color:transparent;color:#7d7768;justify-self:end}.item li>button:hover{color:var(--bad);border-color:var(--line)}
 .ic{display:inline-grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;vertical-align:middle;overflow:hidden}.ic img,.ic svg{width:100%;height:100%;object-fit:contain;display:block}
 .coin{width:1.15em;height:1.15em;margin:-.15em .1em 0 .12em}.big .coin{width:.95em;height:.95em}
@@ -56,6 +61,8 @@ main.shut #drb{position:sticky;top:12px;flex-direction:column;gap:7px;padding:10
 </style>
 <header><div><h1 data-en="Crafting assistant">Assistant de craft</h1><p class="dim" data-en="Say what you want, it finds the cheapest way to get it.">Dis ce que tu veux, il cherche la façon la moins chère de l’obtenir.</p></div>
 </header>
+<dialog id="choix" aria-labelledby="ct"><header><div class="hd"><h2 id="ct"></h2><button id="cx" aria-label="Fermer" data-en-al="Close">✕</button></div>
+<input id="cq" type="search" role="combobox" aria-expanded="true" aria-controls="cl" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Rechercher un affixe" data-en-al="Search for an affix" placeholder="Tape un ou plusieurs mots, par ex. résistance feu" data-en-ph="Type one or more words, e.g. fire resistance"><p class="small dim" id="cn" role="status"></p></header><div id="cl" role="listbox" aria-labelledby="ct"></div></dialog>
 <main id="app">
 <aside id="dr"><button id="drb" aria-controls="setup"></button>
 <section class="form" id="setup" aria-label="Objet voulu" data-en-al="Item you want">
@@ -273,8 +280,8 @@ const bdg=(m,t)=>`<span class="bd ${m.type==='suffix'?'s':''}">${m.type==='prefi
 const count=L=>{const c=d=>L.filter(i=>grp(S.aff[i][0]).type===d).length;return tx(`Préfixes ${c('prefix')} sur 3 · Suffixes ${c('suffix')} sur 3`,`Prefixes ${c('prefix')} of 3 · Suffixes ${c('suffix')} of 3`)};
 const frame=(cls,ttl,line2,body)=>`<div class="nm">${ttl?`<span>${ttl}</span>`:''}<span>${line2}</span></div><div class="art">${baseIco()}</div>${body}`;
 const head=L=>{const b=model();return `<div class="pr">${b[3].map(([k,v])=>`${stat(k)}${tx(' :',':')} <b>${v}</b>`).join('<br>')}${b[3].length?'<br>':''}${tx('Niveau d’objet :','Item level:')} <b>${+S.ilvl||'?'}</b><br>${count(L)}</div>${b[2]?`<div class="sep"></div><div class="imp">${esc(FRT.i[b[2]]||b[2])}</div>`:''}<div class="sep"></div>`};
-function want(){const P=[],X=[];S.aff.forEach(([id,t],i)=>{const m=grp(id),ok=x=>x.tiers.some(t=>t.ilvl<=S.ilvl);
-  const Q=m.type==='prefix'?P:X;Q.push(`<li class="${m.source==='desecrated'?'ab':''}"><small>${Q.length?'':Q===P?PRE_:SUF_}</small><div><label class="pick"><span class="tx">${esc(line(m,t))}</span><select id="g${i}" data-g="${i}" aria-label="${tx('Affixe','Affix')} ${i+1}">${mods().map(([n,L])=>{const q=L.filter(ok);return q.length?`<optgroup label="${n}">${q.map(x=>`<option value="${x.id}" ${x.id===id?'selected':''} ${x.id!==id&&!fits(x,i)?'disabled':''}>${esc(best1(x)?line(x,0):fill(x,[]))}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>${best1(m)?`<span class="st">${esc(nom(nice(tag1(m,t))))}</span>`:`<label class="pick"><span class="st">${tn(m,t)>1?tx(`palier ${tn(m,t)}`,`tier ${tn(m,t)}`)+OUM:tx('meilleur palier','best tier')}</span><select id="l${i}" data-l="${i}" aria-label="${tx('Palier minimum de','Lowest tier for')} ${qt(sname(m))}">${m.tiers.map((x,k)=>[x,k]).reverse().map(([x,k])=>x.ilvl>S.ilvl?'':`<option value="${k}" ${k===t?'selected':''}>T${tn(m,k)}${tn(m,k)>1?OUM:''}${tx(' :',':')} ${(x.ranges||[]).map(rng).join(' / ')}</option>`).join('')}</select></label>`}</div><button data-x="${i}" aria-label="${tx('Retirer','Remove')} ${qt(sname(m))}">✕</button></li>`)});
+function want(){const P=[],X=[];S.aff.forEach(([id,t],i)=>{const m=grp(id);
+  const Q=m.type==='prefix'?P:X;Q.push(`<li class="${m.source==='desecrated'?'ab':''}"><small>${Q.length?'':Q===P?PRE_:SUF_}</small><div><button class="pick" id="g${i}" data-g="${i}" aria-haspopup="dialog" title="${tx('Changer cet affixe','Change this affix')}"><span class="tx">${esc(line(m,t))}</span></button>${best1(m)?`<span class="st">${esc(nom(nice(tag1(m,t))))}</span>`:`<label class="pick"><span class="st">${tn(m,t)>1?tx(`palier ${tn(m,t)}`,`tier ${tn(m,t)}`)+OUM:tx('meilleur palier','best tier')}</span><select id="l${i}" data-l="${i}" aria-label="${tx('Palier minimum de','Lowest tier for')} ${qt(sname(m))}">${m.tiers.map((x,k)=>[x,k]).reverse().map(([x,k])=>x.ilvl>S.ilvl?'':`<option value="${k}" ${k===t?'selected':''}>T${tn(m,k)}${tn(m,k)>1?OUM:''}${tx(' :',':')} ${(x.ranges||[]).map(rng).join(' / ')}</option>`).join('')}</select></label>`}</div><button data-x="${i}" aria-label="${tx('Retirer','Remove')} ${qt(sname(m))}">✕</button></li>`)});
  const fr=(n,d,s)=>n?`<li class="free"><small>${n>2?s:''}</small><span class="st">${FRA?n>1?n+' '+d+'s libres':d+' libre':(n>1?n+' free '+d+'es':'free '+d)}</span></li>`:'';
  $('want').innerHTML=frame('',tx('Ton objectif','Your goal'),esc(nom(model()[0])),head(S.aff.map((_,i)=>i))+`<ul class="gm">${P.join('')}${fr(3-P.length,tx('préfixe','prefix'),PRE_)}${X.join('')}${fr(3-X.length,tx('suffixe','suffix'),SUF_)}</ul>`)}
 
@@ -299,7 +306,7 @@ const pickTier=m=>{const L=m.tiers.map((t,k)=>k).filter(k=>m.tiers[k].ilvl<=S.il
 const first=()=>mods().slice(0,2).flatMap(x=>x[1]).find(m=>fits(m,-1)&&m.tiers.some(t=>t.ilvl<=S.ilvl));
 
 let pret=false;
-function run(now){save();clearTimeout(timer);timer=setTimeout(async()=>{
+function run(now){n++;save();clearTimeout(timer);timer=setTimeout(async()=>{
  const stop=t=>{n++;if(wk){wk.terminate();wk=null}$('result').hidden=true;$('prog').hidden=true;$('status').innerHTML=t};
  if(!S.aff.length)return stop(tx('Ajoute au moins un affixe pour obtenir une recette.','Add at least one affix to get a recipe.'));
  if(!(S.bprice>0))return stop(tx('<span class="bad">Indique le prix d’une base blanche.</span> Même une base ramassée a une valeur, et à 0 l’outil en gaspillerait des centaines.','<span class="bad">Enter the price of a white base.</span> Even a base you picked up has a value, and at 0 the tool would waste hundreds of them.'));
@@ -575,6 +582,7 @@ function tab(t){if(!TABS.includes(t))t='map';if(t!=='map')halt();S.tab=t;save();
 // ---- événements
 const change=now=>{form();run(now)};
 document.addEventListener('click',e=>{const nd=e.target.closest('[data-node]');if(nd&&lanes.length){const k=nd.dataset.node,l=lanes[+k.slice(4)];return pick(k.startsWith('done')?l.ks.at(-1):+k)}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.g!=null)return choisir(+d.g);
  if(d.x!=null){S.aff.splice(+d.x,1);change()}
  else if(d.m!=null){if(d.m!=='')pick(+d.m)}
  else if(d.s!=null){hist.push({pos,spent,orbs});pos={k:plan.view[+d.s].src[0]};tab('live');$('t-live').scrollIntoView({block:'start'})}
@@ -586,8 +594,28 @@ for(const x of TABS){$('t-'+x).onclick=()=>tab(x);$('t-'+x).onkeydown=e=>{if(/Ar
 // ---- volet des réglages
 function volet(){$('app').classList.toggle('shut',!!S.dr);const b=$('drb');b.setAttribute('aria-expanded',!S.dr);b.innerHTML=S.dr?`${baseIco()}${S.aff.map(([id,t])=>bdg(grp(id),t)).join('')}<span class="vt">${tx('Modifier l’objectif','Change the goal')}</span>`:tx('◂ Replier les réglages','◂ Fold the settings')}
 $('drb').onclick=()=>{S.dr=S.dr?0:1;save();volet()};
-$('addaff').onclick=()=>{const m=first();if(!m)return;S.aff.push([m.id,pickTier(m)]);change();$('g'+(S.aff.length-1)).focus()};
-$('want').onchange=e=>{const d=e.target.dataset;if(d.g!=null){const m=grp(e.target.value);S.aff[d.g]=[m.id,pickTier(m)]}else S.aff[d.l][1]=+e.target.value;const f=e.target.id;change();$(f)?.focus()};
+$('addaff').onclick=()=>choisir(-1);
+// ---- choix d'un affixe (-1 : en ajouter un). La recherche lit les deux langues, sans accents, par début de mot, dans n'importe quel ordre.
+const plat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const foin=m=>{const n=best1(m)?nice(tag1(m,0)):'',F=self.CRAFT_FR;return ' '+plat([m.text,n,best1(m)?line(m,0):'',F?.m[m.text]||'',F?.n[n.replace(/’/g,"'")]||''].join(' '))};
+const refus=(m,i)=>{const n=Math.min(...m.tiers.map(t=>t.ilvl)),o=S.aff.filter((_,k)=>k!==i).map(a=>grp(a[0]));if(n>S.ilvl)return tx(`demande un niveau d’objet ${n}`,`needs item level ${n}`);if(fits(m,i))return'';
+ if(o.some(x=>x.id===m.id))return tx('déjà sur l’objet','already on the item');if(o.filter(x=>x.type===m.type).length>=3)return m.type==='prefix'?tx('déjà 3 préfixes','already 3 prefixes'):tx('déjà 3 suffixes','already 3 suffixes');
+ const f=x=>[x.family,...(x.families||[])].filter(Boolean),c=o.find(x=>f(x).some(y=>f(m).includes(y)));if(c)return tx('incompatible avec : ','cannot go with: ')+sname(c);
+ return m.source==='desecrated'?tx('un seul affixe désécré par objet','only one desecrated affix per item'):tx('un seul affixe de ce type par objet','only one affix of this kind per item')};
+let vise=-1,choixL=[];
+function filtre(){const W=plat($('cq').value).split(' ').filter(Boolean),cur=vise<0?'':S.aff[vise][0];let n=0,all=0,h='';choixL=[];
+ for(const[t,L]of mods()){all+=L.length;const q=L.filter(m=>{const x=foin(m);return W.every(w=>x.includes(' '+w))});if(!q.length)continue;n+=q.length;
+  h+=`<div role="group" aria-label="${t}"><h3 aria-hidden="true">${t}</h3>${q.map(m=>{const no=refus(m,vise),k=no?-1:choixL.push(m.id)-1,e=best1(m)&&m.source==='perfect_essence'?nom(nice(tag1(m,0))):'';return `<div role="option" ${no?'aria-disabled="true"':`id="co${k}" data-k="${k}"`} aria-selected="${m.id===cur}">${esc(best1(m)?line(m,0):fill(m,[]))}${e||no?`<small>${esc([e,no].filter(Boolean).join(' · '))}</small>`:''}</div>`}).join('')}</div>`}
+ $('cl').innerHTML=h;$('cl').scrollTop=0;$('cn').textContent=n?W.length?tx(`${n} affixe${n>1?'s':''} sur ${all}`,`${n} of ${all} affixes`):tx(`${all} affixes sur cette base`,`${all} affixes on this base`):tx('Aucun affixe de cette base ne correspond. Essaie un seul mot, en français ou en anglais.','No affix on this base matches. Try a single word, in English or French.');
+ pointe(W.length?0:Math.max(0,choixL.indexOf(cur)),!W.length&&!!cur)}
+function pointe(k,mid){$('cl').querySelector('.on')?.classList.remove('on');const e=$('co'+k);if(!e)return $('cq').removeAttribute('aria-activedescendant');e.classList.add('on');$('cq').setAttribute('aria-activedescendant',e.id);if(k||mid)e.scrollIntoView({block:mid?'center':'nearest'});else $('cl').scrollTop=0}
+function choisir(i){vise=i;$('ct').textContent=i<0?tx('Ajouter un affixe','Add an affix'):tx('Changer l’affixe','Change the affix');$('cq').value='';$('choix').showModal();filtre();$('cq').focus();
+ if(!self.CRAFT_FR&&!$('frjs')){const s=document.createElement('script');s.id='frjs';s.src='fr.js';s.onload=()=>{if($('choix').open&&$('cq').value)filtre()};document.head.append(s)}}
+function prend(k){const m=choixL[k]&&grp(choixL[k]);if(!m)return;const i=vise<0?S.aff.length:vise,neuf=S.aff[i]?.[0]!==m.id;$('choix').close();if(neuf){S.aff[i]=[m.id,pickTier(m)];change()}$('g'+i).focus()}
+$('cq').oninput=filtre;$('cx').onclick=()=>$('choix').close();$('choix').onclick=e=>{if(e.target===$('choix'))$('choix').close()};
+$('cl').onclick=e=>{const o=e.target.closest('[data-k]');if(o)prend(+o.dataset.k)};
+$('cq').onkeydown=e=>{const k=+($('cl').querySelector('.on')?.dataset.k??-1),d={ArrowDown:1,ArrowUp:-1,PageDown:8,PageUp:-8}[e.key];if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();prend(k)}else if(d&&choixL.length){e.preventDefault();pointe(Math.min(choixL.length-1,Math.max(0,k+d)))}};
+$('want').onchange=e=>{const d=e.target.dataset;S.aff[d.l][1]=+e.target.value;const f=e.target.id;change();$(f)?.focus()};
 const preset=k=>{Object.assign(S,JSON.parse(JSON.stringify(PRE[k])),{model:''});change(1)};
 $('p-sword').onclick=()=>preset('sword');$('p-amulet').onclick=()=>preset('amulet');$('p-robe').onclick=()=>preset('robe');
 // Changer de base garde les affixes qui existent aussi sur la nouvelle.
