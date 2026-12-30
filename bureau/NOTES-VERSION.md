@@ -2,7 +2,12 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.4.1** : Prix de Ritual reconnaît les objets grisés, quand le tribut manque, et ne rate plus certaines armes fines.
+**Nouveau dans la 2.5.0**, module Craft
+- Recherche d'affixes : tape quelques lettres, en français ou en anglais. Un affixe impossible reste visible, avec la raison.
+- Les étapes à plusieurs cas sont rangées par affixe manquant, avec une condition claire pour chaque orbe.
+- Le maximum de bases est mieux utilisé : certaines recettes coûtent moins cher. En échange, le calcul peut durer plus longtemps, jusqu'à 2 min 30 avec 4 affixes.
+
+**Dans la 2.4.1** : Prix de Ritual reconnaît les objets grisés, quand le tribut manque, et ne rate plus certaines armes fines.
 
 **Dans la 2.4.0**
 - Module **Prix de Ritual** : dans la fenêtre des faveurs de Ritual, affiche le prix poe.ninja des objets uniques, des présages et des monnaies. Il est éteint au départ : active-le depuis l'accueil. Ctrl + Alt + R masque ou affiche les prix.

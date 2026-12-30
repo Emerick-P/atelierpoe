@@ -451,9 +451,19 @@ export function plan(data: Any, prices: Any, cfg: Any, tell: (f: number) => void
     M = hi.m; cfg = M.cfg;
     seen.sort((a, b) => b.bases - a.bases); for (const p of seen) if (p.bases > max * 1.15 && (!offers.length || p.bases < offers.at(-1).bases * .6)) offers.push({ bases: p.bases, total: p.total });
   }
-  tell(.15); let pick = choose(M, (f) => tell(.15 + .8 * f)); if (!pick) return { error: WHY_NOT };
-  // La recette simplifiée peut jeter un peu plus de bases que la sonde.
-  for (let k = 0; k < 2 && visits(M, pick.sol.pol)[M.start]! > max * 1.3; k++) { const M2 = model(data, prices, { ...cfg, hunt: Math.max(cfg.hunt ?? 0, pick.sol.R / max / 4) * 2.5 }), q = choose(M2, () => {}); if (!q || visits(M2, q.sol.pol)[M2.start]! >= visits(M, pick.sol.pol)[M.start]!) break; M = M2; cfg = M.cfg; pick = q; }
+  tell(.15);
+  // Une recette lisible ne prend pas le même nombre de bases que la sonde : on juge donc de vraies recettes, et on garde la moins chère qui respecte le maximum.
+  const tried: Any[] = [], few = M.n <= 3 ? 4 : 2, trial = (hunt: number, m?: Any): Any => {
+    const Q = m ?? model(data, prices, { ...cfg, hunt }), p = choose(Q, (f) => tell(tried.length ? .8 + .03 * tried.length : .15 + .65 * f)); if (!p) return null;
+    const bases = visits(Q, p.sol.pol)[Q.start]!, t = { M: Q, pick: p, hunt, bases, cost: p.sol.R - hunt * bases, total: evaluate(Q, p.sol.pol, true)!.R, ok: bases <= max * 1.3 }; tried.push(t); return t; };
+  const one = trial(cfg.hunt ?? 0, M); if (!one) return { error: WHY_NOT };
+  if (one.ok && one.bases > 8 && M.n <= 3) trial(one.hunt + one.cost / one.bases / 12); // renchérir un peu la base mène parfois à une recette meilleure
+  let lo = one.ok ? 0 : one.hunt, hi = one.ok ? one.hunt : 0;
+  if (!one.ok || one.hunt && one.bases < max * .6) for (let k = 0; k < few; k++) {
+    const h = hi && lo ? Math.sqrt(lo * hi) : hi ? hi / 6 : Math.max(lo * 4, one.cost / max / (k ? 1 : 8)); if (hi && lo && hi < lo * 1.3) break;
+    const t = trial(h); if (!t) break; if (t.ok) hi = h; else lo = h;
+  }
+  const fit = tried.filter((t) => t.ok), top = (fit.length ? fit : tried).reduce((a, b) => (fit.length ? b.cost < a.cost && b.total <= a.total : b.bases < a.bases) ? b : a), pick = top.pick; M = top.M; cfg = M.cfg;
   const { sol } = pick, { pol, F, alias } = sol, x = visits(M, pol), n = M.n, S = M.S, desc = M.acts.map((a: Any) => describe(M, a));
   const real = evaluate(M, pol, true)!, canon = new Map<string, Any>(F.info.map((g: Any) => [g.ph, g]));
   const phase = (i: number) => { const g = F.info[F.of[i]]; return canon.get(alias.get(g.ph) ?? g.ph); };
@@ -499,9 +509,12 @@ export function plan(data: Any, prices: Any, cfg: Any, tell: (f: number) => void
       free: { p: all.some((i) => S[i].used.prefix < S[i].max.prefix), s: all.some((i) => S[i].used.suffix < S[i].max.suffix) }, out: s.out.map((o: Any) => ({ ...o, to: no(o.to) })) };
   });
   const buy = new Map<string, Any>(); for (const s of outSteps) for (const r of s.rows) for (const u of r.use) { const b = buy.get(u.name) ?? { name: u.name, id: u.id, n: 0, ex: 0 }; b.n += r.uses * u.n; b.ex += r.uses * u.n * u.price; buy.set(u.name, b); }
-  if (cfg.keep) cfg.keep.M = M, cfg.keep.sol = sol;
+  if (cfg.keep) cfg.keep.tried = tried, cfg.keep.M = M, cfg.keep.sol = sol;
   const clicks = outSteps.reduce((a, s) => a + s.uses, 0);
   // Les sondes viennent du plan libre, toujours un peu moins cher que la recette lisible : même écart que celui constaté ici.
   if (offers.length) { const e = evaluate(M, freePolicy(M), true), k = Math.min(1.4, Math.max(1, e ? real.R / e.R : 1.15), 1.4); offers = offers.map((o) => ({ ...o, total: o.total * Math.max(1.1, k) })); }
+  // Une vraie recette au-dessus du maximum vaut mieux qu'une estimation voisine.
+  const over = tried.filter((t) => !t.ok).map((t) => ({ bases: t.bases, total: t.total })).sort((a, b) => a.total - b.total).filter((t, i, L) => !L.slice(0, i).some((u) => u.bases <= t.bases * 1.5));
+  offers = [...offers.filter((o) => !over.some((t) => t.bases < o.bases * 2 && o.bases < t.bases * 2)), ...over].sort((a, b) => a.bases - b.bases).reduce((L: Any[], o) => L.length && o.total > L.at(-1).total * .95 ? L : [...L, o], []).reverse(); // plus de bases doit valoir le coup
   return { total: real.R, withTime: sol.R, best: Math.min(M.free, sol.R), bases: x[M.start], offers, limited: (cfg.hunt ?? 0) > 0, clicks, hours: (clicks * ORB_S + x[M.start]! * BASE_S) / 3600, steps: outSteps, order: F.ords.find((o: number[]) => o[0] === pick.lead), alts: F.ords.map((o: number[]) => o[0]).filter((t: number) => t !== pick.lead), starts: pick.starts, buy: [...buy.values()], luck: luck(M, pol, per), sides: M.side, count: M.N };
 }

@@ -106,6 +106,8 @@ const cas: Any = {
   desecre: () => ['Amulets', 82, 2, [[/all Elemental Resistances/, 3], [/./, 1, 'desecrated']]],
   // Demande de Liargo, 30/12/2026 : « +4 » Minion Skills, Spirit T2, vitesse des alliés T3, 20 bases au plus.
   sceptre: () => ['Sceptres', 82, 5, [[/all Minion Skills/, 1], [/increased Spirit$/, 2], [/Presence have #% increased Attack Speed/, 3]], { maxBases: 20 }],
+  // Même objet avec 40 bases : la recette doit s'en servir (72 div, et non 91).
+  sceptre40: () => ['Sceptres', 82, 5, [[/all Minion Skills/, 1], [/increased Spirit$/, 2], [/Presence have #% increased Attack Speed/, 3]], { maxBases: 40 }],
   parfaite: () => ['Rings', 82, 2, [[/maximum Life$/, 3], [/./, 1, 'perfect_essence']]],
 };
 // « hasard:12:3 » : douze objectifs tirés au sort à partir de la graine 3.
