@@ -73,7 +73,7 @@ function recu(t, px, fin) {
   if (t.etat === 0) { rates = 9; fermer(); return dire("attente"); }
   if (t.etat === 2) { if (!pos || !image) return; if (compter()) peindre(); return; }
   image = { ...t, px, fin };
-  const bgr = t.methode > 0, voir = q => L.lire(grille = L.decouper(px, t.rw, t.rh, bgr, q)), res = t.w + "x" + t.h; if (res !== taille) { taille = res; pos = null; }
+  const bgr = t.methode > 0, voir = q => L.lire(grille = L.decouper(px, t.rw, t.rh, bgr, q), (dx, dy) => L.decouper(px, t.rw, t.rh, bgr, { ...q, x: q.x + dx, y: q.y + dy })), res = t.w + "x" + t.h; if (res !== taille) { taille = res; pos = null; }
   let q = L.reperer(px, t.rw, t.rh, pos); if (!q) return fermer();
   let lus = voir(q); if (!pos) { if (!lus.some(x => x.ids.length)) return; /* le cadre seul ne suffit pas : il faut un objet reconnu dans sa grille */ q = L.ajuster(px, t.rw, t.rh, bgr, q); lus = voir(q); }
   const gx = Math.floor(q.x * 2), gy = Math.floor(L.BANDE.y + q.y * 2), z = gx + " " + gy;

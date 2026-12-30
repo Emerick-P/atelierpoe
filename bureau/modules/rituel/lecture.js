@@ -101,11 +101,14 @@ function occupee(im, c, l) {
   return clair > 22 * 196 && t > 12;
 }
 const doree = (im, c, l) => { for (let x = 3; x < C - 3; x++) { const o = (l * C * GW + c * C + x) * 3; if (im[o] < 80 || im[o] - im[o + 2] < 40) return false; } return true; };
-/** objets de la fenêtre : { c, l, w, h, s, ids }. ids : tous les objets qui ont ce dessin ; vide si rien de connu ne ressemble assez. */
-function lire(im) {
-  const { cols, lignes } = GRILLE, pleine = Array.from({ length: cols * lignes }, (_, i) => occupee(im, i % cols, Math.floor(i / cols))), pris = new Set(), r = [];
+/* la grille est réglée une fois, à l'ouverture, sur les objets présents : un demi-point de travers suffit à faire passer un dessin fin sous le seuil */
+const DECALAGES = [[0, -.5], [0, .5], [-.5, 0], [.5, 0], [-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]];
+/** objets de la fenêtre : { c, l, w, h, s, ids }. ids : tous les objets qui ont ce dessin ; vide si rien de connu ne ressemble assez.
+    decaler(dx, dy), facultatif : la même grille décalée, pour réessayer ce qui n'est pas reconnu. */
+function lire(im, decaler) {
+  const { cols, lignes } = GRILLE, pleine = Array.from({ length: cols * lignes }, (_, i) => occupee(im, i % cols, Math.floor(i / cols))), pris = new Set(), r = [], autres = [];
   const cases = q => { const t = []; for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) t.push((q.l + y) * cols + q.c + x); return t; };
-  const chercher = modeles => {
+  const chercher = (modeles, im) => {
     const cand = [];
     for (let l = 0; l < lignes; l++) for (let c = 0; c < cols; c++) {
       if (!pleine[l * cols + c] || pris.has(l * cols + c)) continue; const o0 = (l * C * GW + c * C) * 3, dif = doree(im, c, l);
@@ -120,12 +123,17 @@ function lire(im) {
     for (const q of cand) {
       if (q.s < SUR || cases(q).some(i => pris.has(i))) continue; cases(q).forEach(i => pris.add(i));
       const o0 = (q.l * C * GW + q.c * C) * 3; let g = q; const l = cand.filter(x => x.c === q.c && x.l === q.l && x.w === q.w && x.h === q.h && x.s > q.s - PROCHE);
-      for (const x of l) if (x !== g) { const t = departager(im, o0, g.o, x.o, q.dif); if (t !== null && t < .5) g = x; }
-      r.push({ c: q.c, l: q.l, w: q.w, h: q.h, s: g.s, dif: q.dif, ids: [...new Set(l.filter(x => { const t = x === g ? 1 : departager(im, o0, g.o, x.o, q.dif); return x === g || t === null || t < .7; }).map(x => x.k))] });
+      /* départager demande une grille bien calée : on prend le décalage où le dessin ressemble le plus */
+      let net = im; if (l.length > 1 && decaler) { let b = q.s; DECALAGES.forEach((d, i) => { const v = autres[i] ||= decaler(...d); let s = 0; for (const [, tout] of modeles(q.o, q.dif)) s = Math.max(s, ressemble(v, o0, tout)); if (s > b) { b = s; net = v; } }); }
+      for (const x of l) if (x !== g) { const t = departager(net, o0, g.o, x.o, q.dif); if (t !== null && t < .5) g = x; }
+      r.push({ c: q.c, l: q.l, w: q.w, h: q.h, s: g.s, dif: q.dif, ids: [...new Set(l.filter(x => { const t = x === g ? 1 : departager(net, o0, g.o, x.o, q.dif); return x === g || t === null || t < .7; }).map(x => x.k))] });
     }
   };
-  chercher((o, dif) => dif ? o.differe : o.normal);
-  if (pleine.some((p, i) => p && !pris.has(i))) chercher(chasses);
+  const reste = () => pleine.some((p, i) => p && !pris.has(i));
+  for (const m of [(o, dif) => dif ? o.differe : o.normal, chasses]) {
+    if (reste()) chercher(m, im);
+    if (decaler) for (let i = 0; i < DECALAGES.length && reste(); i++) chercher(m, autres[i] ||= decaler(...DECALAGES[i]));
+  }
   /* le reste, non reconnu, est regroupé par cases voisines */
   for (let i = 0; i < pleine.length; i++) {
     if (!pleine[i] || pris.has(i)) continue; const f = [i], t = []; pris.add(i);

@@ -1,5 +1,5 @@
 /* Reconnaissance du module Rituel, sans le jeu.   node tests/rituel.js [capture.raw]
-   1. Chaque objet connu, posé dans une fenêtre simulée (fond du jeu, bruit, position au demi-point près), doit être reconnu et rien d'autre.
+   1. Chaque objet connu, posé dans une fenêtre simulée (fond du jeu, bruit, position et réglage au demi-point près), doit être reconnu et rien d'autre.
    2. Sans fenêtre, rien n'est trouvé. 3. Une case d'un dessin inconnu donne « ? », jamais un nom.
    capture.raw : bande réelle 1280 x 416 en rouge vert bleu ; ne pas en mettre dans le dépôt, on y voit des noms de joueurs. */
 const L = require('../bureau/modules/rituel/lecture.js'), fs = require('fs'), path = require('path');
@@ -21,7 +21,9 @@ function poser(px, o, c, l, x0, y0, art) {
     for (let k = 0; k < 3; k++) px[(y * W + x) * 3 + k] = Math.max(0, Math.min(255, (s[k] * s[3] + fond[k] * (255 - s[3])) / 255 * gain + 10 * (al() - .5)));
   }
 }
-const lire = px => { const q = L.reperer(px, W, H); return q && L.lire(L.decouper(px, W, H, false, L.ajuster(px, W, H, false, q))); };
+/* comme service.js, mais avec une grille d'un demi-point de travers : c'est ce qui arrive en jeu quand elle a été réglée sur d'autres objets */
+const lire = px => { let q = L.reperer(px, W, H); if (!q) return null; q = L.ajuster(px, W, H, false, q); q.x += [-.5, 0, .5][Math.floor(al() * 3)]; q.y += [-.5, 0, .5][Math.floor(al() * 3)];
+  const f = (dx, dy) => L.decouper(px, W, H, false, { x: q.x + dx, y: q.y + dy }); return L.lire(f(0, 0), f); };
 const nom = k => objets.find(o => o.k === k).en;
 
 const reste = [...objets].sort((a, b) => b.h - a.h || b.w - a.w), faux = [], rates = [], flou = []; let poses = 0, perdus = 0;
