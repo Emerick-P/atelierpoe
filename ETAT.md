@@ -5,9 +5,9 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.5.1 | Craft : ossement sur un côté plein corrigé, omens of Erasure essayés, étape à plusieurs cas : où reprendre |
+| App (`package.json`) | 2.5.2 | Craft : ossement de nouveau conseillé sur un côté plein, règle vue en jeu |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
-| Craft | 2.18.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
+| Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.0 | |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
@@ -54,8 +54,13 @@
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
 
+## Changements de la 2.5.2 : ossement sur un côté plein (Craft 2.18.1)
+- Vu en jeu par Liargo le 30/12/2026 : objet avec 3 préfixes et 2 suffixes, Omen of Sinistral Necromancy, un des 3 préfixes est retiré. La règle de POE2HTC est donc juste, le retrait fait dans la 2.5.1 est annulé. Côté suffixe avec Dextral Necromancy : même règle par symétrie, pas encore essayé en jeu.
+- L'étape le dit sous l'os : « Retire d'abord un préfixe au hasard, même s'il reste un suffixe libre ». Sceptre de Liargo : 91,2 div (20 bases), 71,7 div (40 bases).
+- Contrôlé sous Linux : `rejouer.sh` (sceptre, sceptre40, erasure, epee, robe, anneau, desecre : 0 à revoir), `craft-etapes.js`, `craft-choix.js`, `craft-langues.js`, `n1.js`, `langues.js`.
+
 ## Changements de la 2.5.1 : ossement et protection (Craft 2.18.0)
-- Ossement avec un Omen of Necromancy : POE2HTC supposait qu'il remplace un affixe du côté visé même s'il reste une place de l'autre côté. Aucune source ne le confirme (poe2db : un affixe part « if modifiers are full »). Il n'est plus conseillé que sur un objet plein ou avec une place libre du bon côté (`model()` dans `guide.ts`). À essayer en jeu : 3 préfixes, un suffixe libre, Sinistral Necromancy. Non confirmé en jeu non plus : sur un objet plein, l'omen choisit le côté de l'affixe retiré.
+- (Annulé dans la 2.5.2.) Ossement avec un Omen of Necromancy : POE2HTC supposait qu'il remplace un affixe du côté visé même s'il reste une place de l'autre côté. Aucune source ne le confirme (poe2db : un affixe part « if modifiers are full »). Il n'est plus conseillé que sur un objet plein ou avec une place libre du bon côté (`model()` dans `guide.ts`). À essayer en jeu : 3 préfixes, un suffixe libre, Sinistral Necromancy. Non confirmé en jeu non plus : sur un objet plein, l'omen choisit le côté de l'affixe retiré.
 - Omens of Sinistral / Dextral Erasure avec les Chaos : composés dans `model()`, essayés à la fin par `protect()`, gardés seulement si la recette devient moins chère. Sceptre de Liargo, prix du fichier : 92,3 div sans. Une fois le +4 obtenu, il reste 27 div sans protection (21 % de risque par Orb of Annulment) contre 32 div avec Dextral Annulment (déjà comparé par POE2HTC, rentable sous environ 5,4 div) et 72 div avec Dextral Erasure. Attack Speed obtenue : 50 div sans, plus de 600 avec Sinistral Annulment. Dextral Erasure devient utile sous environ 3,7 div, Sinistral Erasure sous environ 0,3 div.
 - Étape à plusieurs cas : chaque Chaos ou Annulment dit ce qu'il peut retirer, et un encadré dit où reprendre si l'affixe gardé saute.
 - Contrôlé sous Linux : `rejouer.sh` (sceptre, sceptre40, erasure, epee, robe, anneau, desecre : 0 à revoir), `craft-etapes.js`, `craft-choix.js`, `craft-langues.js` (fr/en, en/fr), `n1.js`, `langues.js`.

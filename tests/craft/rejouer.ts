@@ -48,7 +48,6 @@ export function rejouer(cfg: Any, secondes: number): Any {
   };
   const ligne = new Map<string, number>(), best = (H: Any[]) => H.reduce((a, b) => b.v < a.v ? b : a), prixEcho = prices.omens.OmenofAbyssalEchoes;
   const os = (it: Any, a: Any, i: number): [Any, number] => {
-    if (a.side && !room(it, a.side) && room(it, a.side === 'prefix' ? 'suffix' : 'prefix')) throw Error('os sur un côté plein, alors que l’objet ne l’est pas');
     if (a.side ? !room(it, a.side) : !room(it, 'prefix') && !room(it, 'suffix')) oter(it, a.side ? side(it, a.side) : it.L);
     const h = best(montre(it, a)); if (!a.echoes) return [h.n, 0];
     // Relancer si le meilleur des trois vaut moins qu'un nouveau tirage, présage compris (moyenne estimée une fois par situation).
