@@ -1,4 +1,4 @@
-{ "nom": { "fr": "Craft", "en": "Craft" }, "version": "2.16.0",
+{ "nom": { "fr": "Craft", "en": "Craft" }, "version": "2.17.0",
   "resume": { "fr": "La recette la moins chère pour un objet voulu, avec le moteur POE2HTC. Lit les prix sur poe.ninja.", "en": "The cheapest recipe for the item you want, on the POE2HTC engine. Reads prices from poe.ninja." },
   "page": "index.html", "reseau": ["poe.ninja", "repoe-fork.github.io"],
   "menu": [ { "route": "craft", "fr": "Craft", "en": "Craft", "ordre": 40 } ] }
