@@ -7,7 +7,7 @@
 |---|---|---|
 | App (`package.json`) | 2.4.1 | Prix de Ritual : objets grisés, armes fines |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
-| Craft | 2.15.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
+| Craft | 2.16.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.0 | |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
@@ -53,6 +53,12 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Craft 2.16.0, pas encore publié
+- Choix d'un affixe dans une fenêtre avec recherche : français et anglais quelle que soit la langue du jeu, sans accents, par début de mot, dans n'importe quel ordre. « Ajouter un affixe » n'ajoute plus rien avant le choix.
+- Un affixe impossible reste dans la liste, grisé, avec la raison (3 préfixes, même famille, niveau d'objet).
+- Corrigé : changer l'objectif juste quand un calcul finissait pouvait afficher l'ancienne recette ou une erreur.
+- Contrôlé sous Linux : `craft-choix.js` (souris, clavier, 390 px, 4 combinaisons de langues ; 2 521 textes d'affixes retapés, tous retrouvés).
 
 ## Changements de la 2.4.1 (Rituel 0.2.1)
 - La grille est réglée à l'ouverture, au demi-point près. Si l'offre change ensuite, un dessin fin pouvait passer sous le seuil (Cursecarver : 0,87 pour 0,88 demandé). Un objet non reconnu est donc réessayé avec la grille décalée d'un demi-point.
