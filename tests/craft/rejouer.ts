@@ -48,6 +48,7 @@ export function rejouer(cfg: Any, secondes: number): Any {
   };
   const ligne = new Map<string, number>(), best = (H: Any[]) => H.reduce((a, b) => b.v < a.v ? b : a), prixEcho = prices.omens.OmenofAbyssalEchoes;
   const os = (it: Any, a: Any, i: number): [Any, number] => {
+    if (a.side && !room(it, a.side) && room(it, a.side === 'prefix' ? 'suffix' : 'prefix')) throw Error('os sur un côté plein, alors que l’objet ne l’est pas');
     if (a.side ? !room(it, a.side) : !room(it, 'prefix') && !room(it, 'suffix')) oter(it, a.side ? side(it, a.side) : it.L);
     const h = best(montre(it, a)); if (!a.echoes) return [h.n, 0];
     // Relancer si le meilleur des trois vaut moins qu'un nouveau tirage, présage compris (moyenne estimée une fois par situation).
@@ -60,7 +61,7 @@ export function rejouer(cfg: Any, secondes: number): Any {
     else if (c === 'exalt') tirer(it, f, a.side, a.catalyst && TAGS[a.catalyst]);
     else if (c === 'alchemy') { it.r = 2; it.L = []; for (let k = 0; k < 4; k++) tirer(it, 0); }
     else if (c === 'annul') oter(it, a.light ? it.L.filter((x: Any) => x.d) : a.side ? side(it, a.side) : it.L);
-    else if (c === 'chaos') { let L = it.L.filter((x: Any) => !x.f); if (a.whittling) { const lv = (x: Any) => x.m.tiers[x.i].ilvl, lo = Math.min(...L.map(lv)); L = L.filter((x: Any) => lv(x) === lo); } oter(it, L); tirer(it, f); }
+    else if (c === 'chaos') { let L = it.L.filter((x: Any) => !x.f); if (a.whittling) { const lv = (x: Any) => x.m.tiers[x.i].ilvl, lo = Math.min(...L.map(lv)); L = L.filter((x: Any) => lv(x) === lo); } if (a.erase) L = L.filter((x: Any) => x.m.type === a.side); oter(it, L); tirer(it, f); }
     else if (c === 'fracture') { const L = it.L.filter((x: Any) => !x.d); if (it.r !== 2 || L.length < 4 || it.L.some((x: Any) => x.f)) throw Error('fracture interdite'); const x = one(L) as Any; it.L = it.L.map((y: Any) => y === x ? { ...y, f: 1 } : y); }
     else if (c === 'essence' || c === 'perfect-essence') {
       const m = MOD.get(a.target), p = c === 'perfect-essence'; if (it.r !== (p ? 2 : 1)) throw Error(c + ' sur mauvaise rareté');
@@ -86,7 +87,7 @@ export function rejouer(cfg: Any, secondes: number): Any {
     n++; s += c; s2 += c * c;
   }
   const m = s / n, se = Math.sqrt((s2 / n - m * m) / n);
-  return { joueT: (s + tps * (cfg.tick ?? 0)) / n, libre: r.best, temps: r.withTime, bases: r.bases, annonce: r.total, joue: m, ecart: m / r.total - 1, bruit: se / m, n, calc, gestes: [...vus].map(([k]) => { const a = JSON.parse(k); return [a.strength !== 'base' && a.strength, a.ancient && 'ancient', a.currency, a.side, a.boss, a.light && 'light', a.whittling && 'whittling', a.echoes && 'echoes', a.catalyst].filter(Boolean).join(' '); }) };
+  return { joueT: (s + tps * (cfg.tick ?? 0)) / n, libre: r.best, temps: r.withTime, bases: r.bases, annonce: r.total, joue: m, ecart: m / r.total - 1, bruit: se / m, n, calc, gestes: [...vus].map(([k]) => { const a = JSON.parse(k); return [a.strength !== 'base' && a.strength, a.ancient && 'ancient', a.currency, a.side, a.boss, a.light && 'light', a.whittling && 'whittling', a.erase && 'erasure', a.echoes && 'echoes', a.catalyst].filter(Boolean).join(' '); }) };
 }
 
 const T = (id: string, t: number) => ({ modId: id, minTierIndex: Math.max(0, MOD.get(id).tiers.length - t) }), nom = (b: string, r: RegExp, src = 'normal') => { const m = D.mods.mods.find((m: Any) => m.id.startsWith(b + '/') && m.source === src && !m.id.includes('Rune_') && r.test(m.text)); if (!m) throw Error('affixe introuvable ' + b + r); return m.id; };
@@ -108,6 +109,8 @@ const cas: Any = {
   sceptre: () => ['Sceptres', 82, 5, [[/all Minion Skills/, 1], [/increased Spirit$/, 2], [/Presence have #% increased Attack Speed/, 3]], { maxBases: 20 }],
   // Même objet avec 40 bases : la recette doit s'en servir (72 div, et non 91).
   sceptre40: () => ['Sceptres', 82, 5, [[/all Minion Skills/, 1], [/increased Spirit$/, 2], [/Presence have #% increased Attack Speed/, 3]], { maxBases: 40 }],
+  // Même objet, omens of Erasure vingt fois moins chers : la recette doit s'en servir, et le jeu simulé doit retrouver son prix.
+  erasure: () => ['Sceptres', 82, 5, [[/all Minion Skills/, 1], [/increased Spirit$/, 2], [/Presence have #% increased Attack Speed/, 3]], { maxBases: 20, erase: .05 }],
   parfaite: () => ['Rings', 82, 2, [[/maximum Life$/, 3], [/./, 1, 'perfect_essence']]],
 };
 // « hasard:12:3 » : douze objectifs tirés au sort à partir de la graine 3.
@@ -127,6 +130,7 @@ const quoi = (process.argv[2] || '').split(',').filter(Boolean), sec = +process.
 if (quoi[0]?.startsWith('hasard')) { const [, k, g] = quoi.splice(0)[0]!.split(':'); for (const c in cas) delete cas[c]; hasard(+k!, +g!); }
 for (const c of quoi.length ? quoi : Object.keys(cas)) {
   const [base, ilvl, cost, L, plus] = cas[c](), cfg = { base, ilvl, cost, tick: 5 * D.sheet.prices.divine / 3600, maxBases: 0, clean: false, targets: L.map((x: Any) => x.modId ? x : T(nom(base, x[0], x[2]), x[1])), ...plus };
+  for (const k of ['OmenofSinistralErasure', 'OmenofDextralErasure']) prices.omens[k] = D.sheet.omens[k] * (cfg.erase ?? 1);
   try { const r = rejouer(cfg, sec); if (r.error) { console.log('sans  ', c, base, ilvl, cfg.targets.map((t: Any) => t.modId + '#' + t.minTierIndex).join(' '), ':', r.error); continue; }
     /* 5 % : le moteur regroupe les affixes inutiles, d'où jusqu'à 4 % d'écart sur quelques bases */ const mal = Math.abs(r.ecart) > Math.max(.05, 3 * r.bruit); if (mal) ko++;
     console.log(`${mal ? 'ÉCART ' : 'ok    '}${c}${c[0] === 'h' && c.includes('.') ? ' ' + base + ' ' + ilvl + ' ' + cfg.targets.map((t: Any) => t.modId.split('/')[1] + '#' + t.minTierIndex).join(' ') : ''} : annoncé ${r.annonce.toFixed(1)} ex, joué ${r.joue.toFixed(1)} ex (${(100 * r.ecart).toFixed(1)} %, bruit ${(100 * r.bruit).toFixed(1)} %, ${r.n} objets, calcul ${r.calc.toFixed(0)} s, ${r.bases.toFixed(1)} bases ; temps compté : ${r.temps.toFixed(1)}, joué ${r.joueT.toFixed(1)}, plan sans contrainte ${r.libre.toFixed(1)}) | ${r.gestes.join(', ')}`);

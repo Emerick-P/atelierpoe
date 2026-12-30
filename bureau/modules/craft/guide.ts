@@ -14,7 +14,7 @@ import { decodeState, prefUsed, sufUsed } from '../dboire9/poe2_htc/packages/opt
 import { pricedStepOf } from '../dboire9/poe2_htc/packages/optimizer/src/markovActionTypes.ts';
 import { actionCostOf } from '../dboire9/poe2_htc/packages/optimizer/src/markovActions.ts';
 import { withEssenceTwins } from '../dboire9/poe2_htc/packages/optimizer/src/essenceTwins.ts';
-import { indexPrices, pricesForBase, stepPriceParts, stepAvailable, essenceLevelOf } from '../dboire9/poe2_htc/packages/optimizer/src/cost.ts';
+import { indexPrices, pricesForBase, stepCost, stepPriceParts, stepAvailable, essenceLevelOf } from '../dboire9/poe2_htc/packages/optimizer/src/cost.ts';
 import { limitsOf } from '../dboire9/poe2_htc/packages/engine/src/item.ts';
 import { desecrationBoneFor } from '../dboire9/poe2_htc/packages/engine/src/probability.ts';
 import { indexPatch } from '../dboire9/poe2_htc/packages/engine/src/indexPatch.ts';
@@ -64,8 +64,6 @@ export function model(data: Any, rawPrices: Any, cfg: Any): Any {
   if ('answer' in problem) return { error: problem.answer.reason ?? WHY_NOT };
   const lat: Any = buildLattice(problem, opts, refuse);
   if ('answer' in lat) return { error: lat.answer.reason ?? WHY_NOT };
-  const sol: Any = solveLattice(problem, lat, opts, refuse);
-  if ('answer' in sol) return { error: sol.answer.reason ?? WHY_NOT };
 
   // Emplacements demandés, dans l'ordre de cfg.targets.
   const slotOf = cfg.targets.map((t: Any) => problem.slotMasks.findIndex((mask: number) => problem.list.some((x: Any, i: number) => (mask >> i & 1) && x.mods.some((m: Any) => m.mod.id === t.modId))));
@@ -85,6 +83,13 @@ export function model(data: Any, rawPrices: Any, cfg: Any): Any {
       fr: !f || brick ? 0 : good >= 0 ? good + 1 : n + 1, junk: { prefix: s.jp, suffix: s.js }, fjp: brick || !f ? 0 : f.fjp, fjs: brick || !f ? 0 : f.fjs,
       flag: s.flagged === 0 ? 0 : s.flagged === 1 ? -1 : s.flagged === 2 ? -2 : 1 + Math.max(0, masks.findIndex((m) => m >> (s.flagged - 3) & 1)) };
   });
+
+  /* Un os sur un côté plein : POE2HTC suppose qu'avec un Omen of Necromancy il remplace un affixe de ce côté même s'il reste de la place
+     de l'autre. Aucune source ne le confirme : le jeu dit seulement qu'un affixe part quand l'objet est plein (poe2db, Desecrated Modifiers).
+     On ne le conseille donc que sur un objet plein. */
+  for (let i = 0; i < lat.N; i++) { const s = S[i], open = (d: string) => s.used[d] < s.max[d]; if (s.r === 2 && open('prefix') !== open('suffix')) lat.compiled[i] = lat.compiled[i].filter((c: Any) => { const a = c.def.action; return a.currency !== 'desecrate' || !a.side || open(a.side); }); }
+  const sol: Any = solveLattice(problem, lat, opts, refuse);
+  if ('answer' in sol) return { error: sol.answer.reason ?? WHY_NOT };
 
   const acts: Any[] = [], actIdx = new Map<string, number>();
   const actOf = (a: Any) => { const k = JSON.stringify(a); let i = actIdx.get(k); if (i === undefined) { i = acts.length; actIdx.set(k, i); acts.push(a); } return i; };
@@ -114,6 +119,24 @@ export function model(data: Any, rawPrices: Any, cfg: Any): Any {
       const mix = new Map<number, number>(); let ok = true;
       for (const d of ['low', 'prefix', 'suffix']) { if (!(P[d] > 0)) continue; const j = at(d), L = j === undefined ? [] : outs(j, ex); if (!L.length) { ok = false; break; } for (const [z, p] of L) mix.set(z, (mix.get(z) ?? 0) + P[d] * p); }
       if (ok) moves[i]!.push({ a: wa, r: 0, cost, to: [...mix.keys()], p: [...mix.values()], c: { offer: 1, cost, def: { action: WHITTLE, cost } }, thrown: 0, i });
+    }
+  }
+  /* Omens of Erasure : le Chaos ne retire qu'un préfixe (Sinistral) ou qu'un suffixe (Dextral), puis ajoute un affixe au hasard.
+     POE2HTC sait les chiffrer mais ne les joue pas : on les compose, retrait d'un seul côté puis ajout. Essayé dès qu'un affixe
+     voulu, non fracturé, est à l'abri de l'autre côté. */
+  for (const d of ['prefix', 'suffix']) for (const strength of ['base', 'greater', 'perfect']) {
+    const E: Any = { currency: 'chaos', strength, erase: 1, side: d }, id = d === 'prefix' ? 'OmenofSinistralErasure' : 'OmenofDextralErasure', st = pricedOf(E);
+    if (!(rawPrices.omens?.[id] > 0) || excluded.has(id) || !stepAvailable(rawPrices, opts.policy, st)) continue;
+    const cost = stepCost(prices, st), an = actOf({ currency: 'annul' }), ex = actOf({ currency: 'exalt', strength }); if (!isFinite(cost)) continue;
+    let ea = -1; const ix = moves.map((L) => new Map(L.map((m) => [m.a, m]))), memo = new Map<number, [number, number][]>();
+    const outs = (i: number, a: number) => { const m = ix[i]!.get(a), L: [number, number][] = []; if (m) forEachOutcome(m.c, i, (j, p) => { if (p > 0) L.push([j, p]); }); return L; };
+    const adds = (j: number) => { let L = memo.get(j); if (!L) memo.set(j, L = outs(j, ex)); return L; };
+    for (let i = 0; i < N; i++) {
+      const s = S[i]; if (s.r !== 2 || s.brick || s.goal || !s.used[d] || !s.t.some((v: number, k: number) => v === 2 && s.fr !== k + 1 && side[k] !== d)) continue;
+      const gone = outs(i, an).filter(([j]) => S[j].used[d] < s.used[d]), q = gone.reduce((a, [, p]) => a + p, 0); if (!(q > 0)) continue;
+      const mix = new Map<number, number>(); let ok = true;
+      for (const [j, p] of gone) { const L = adds(j); if (!L.length) { ok = false; break; } for (const [z, w] of L) mix.set(z, (mix.get(z) ?? 0) + p / q * w); }
+      if (ok) { if (ea < 0) ea = actOf(E); moves[i]!.push({ a: ea, r: 0, cost, to: [...mix.keys()], p: [...mix.values()], c: { offer: 1, cost, def: { action: E, cost } }, thrown: 0, i }); }
     }
   }
   const M0: Any = {};
@@ -190,9 +213,10 @@ function frame(M: Any, ords: number[][], fine = false): Any {
     const many = !!M.cfg.clean && s.r === 2 && s.fr > 0 && s.fr <= n && s.junk.prefix + s.junk.suffix + s.t.filter((v: number) => v === 1).length >= 2;
     const two = fine && s.r === 2 && s.max[d] - s.used[d] >= 2; // vue fine : reste-t-il au moins deux places du bon côté ?
     const oj = s.r === 2 && s.junk[d === 'prefix' ? 'suffix' : 'prefix'] > 0; // un affixe inutile de l'autre côté
-    const cell = [s.r, room ? 1 : 0, low ? 1 : 0, s.flag ? 1 : 0, s.r === 1 ? c : four ? 1 : 0, s.r === 2 && !room && s.junk[d] ? 1 : 0, two ? 1 : 0, many ? 1 : 0, oj ? 1 : 0, aim < 0 ? (s.junk.prefix ? 2 : 0) + (s.junk.suffix ? 1 : 0) : 0].join('|');
+    const o = d === 'prefix' ? 'suffix' : 'prefix', cap = s.r === 2 && !room && s.used[o] >= s.max[o]; // objet plein : un os y remplace un affixe
+    const cell = [s.r, room ? 1 : 0, low ? 1 : 0, s.flag ? 1 : 0, s.r === 1 ? c : four ? 1 : 0, s.r === 2 && !room && s.junk[d] ? 1 : 0, two ? 1 : 0, many ? 1 : 0, oj ? 1 : 0, aim < 0 ? (s.junk.prefix ? 2 : 0) + (s.junk.suffix ? 1 : 0) : 0, cap ? 1 : 0].join('|');
     const k = ph + '#' + cell; let g = keys.get(k);
-    if (g === undefined) { g = info.length; keys.set(k, g); info.push({ k, ph, cell, have, aim, r: s.r, room, low, four, two, many, oj, flag: !!s.flag, fc: s.fr, st: [] }); }
+    if (g === undefined) { g = info.length; keys.set(k, g); info.push({ k, ph, cell, have, aim, r: s.r, room, low, four, two, many, oj, cap, c, flag: !!s.flag, fc: s.fr, st: [] }); }
     of[i] = g; info[g].st.push(i);
   }
   // Quand l'autre côté est plein, le moteur n'offre plus l'orbe avec l'omen de côté : l'orbe nu fait la même chose.
@@ -200,7 +224,7 @@ function frame(M: Any, ords: number[][], fine = false): Any {
   const table = M.table ??= M.moves.map((L: Any[], i: number) => { const t = new Map<number, number>(), s = S[i]; L.forEach((v, j) => { if (!t.has(v.a)) t.set(v.a, j); });
     for (const [a, b] of twins) { const d = M.acts[a!].side as 'prefix' | 'suffix', o = d === 'prefix' ? 'suffix' : 'prefix'; if (!t.has(a!) && t.has(b!) && s.r === 2 && s.used[d] < s.max[d] && s.used[o] >= s.max[o]) t.set(a!, t.get(b!)!); }
     return t; });
-  for (const g of info) { const c = new Map<number, number>(); for (const i of g.st) for (const a of table[i].keys()) c.set(a, (c.get(a) ?? 0) + 1); g.opts = [...c].filter(([a, x]) => (x >= g.st.length * .5 || M.acts[a].light) && (g.have.length || !slotAim(M, a) || slotAim(M, a) === g.aim + 1)).map(([a]) => a); if (!g.opts.length) g.opts = [M.restart]; }
+  for (const g of info) { const c = new Map<number, number>(); for (const i of g.st) for (const a of table[i].keys()) c.set(a, (c.get(a) ?? 0) + 1); g.opts = [...c].filter(([a, x]) => (x >= g.st.length * .5 || M.acts[a].light) && (g.have.length || !slotAim(M, a) || slotAim(M, a) === g.aim + 1)).map(([a]) => a); g.era = g.opts.filter((a: number) => M.acts[a].erase); g.opts = g.opts.filter((a: number) => !M.acts[a].erase); if (!g.opts.length) g.opts = [M.restart]; }
   return { ords, ord: main, of, info, table, keys };
 }
 /* 1 + l'affixe voulu que garantit une essence, sinon 0. */
@@ -346,6 +370,21 @@ function finish(M: Any, cur: Any): Any {
   }
   return top;
 }
+/* Protéger ce qu'on a déjà : un Chaos avec un Omen of Erasure, qui ne touche qu'à l'autre côté. Essayé à la fin, sur la recette déjà
+   réglée, et gardé seulement s'il la rend moins chère : elle ne peut donc jamais coûter plus cher à cause de lui. */
+function protect(M: Any, cur: Any): Any {
+  const F = cur.F, x = visits(M, cur.pol), use = new Map<string, number>(); F.info.forEach((g: Any) => { const h = cur.alias.get(g.ph) ?? g.ph; use.set(h, (use.get(h) ?? 0) + g.st.reduce((a: number, i: number) => a + x[i]!, 0)); });
+  let top = cur;
+  for (const [ph, u] of use) {
+    const mine = F.info.map((g: Any) => g.r === 2 && g.have.length > 0 && g.aim >= 0 && (g.ph === ph || cur.alias.get(g.ph) === ph)), eras = new Set<number>(F.info.flatMap((g: Any, q: number) => mine[q] ? g.era : [])); if (!(u > .02)) continue;
+    const from = top;
+    for (const a of eras) for (const f of [(g: Any) => !g.room && !g.flag, (g: Any) => !g.room, (g: Any) => !g.flag, (g: Any, c: number) => M.acts[c].currency === 'chaos', () => true]) {
+      const ch = from.ch.map((c: number, q: number) => mine[q] && F.info[q].era.includes(a) && f(F.info[q], c) ? a : c), e = ch.some((c: number, q: number) => c !== from.ch[q]) && evalChoice(M, F, ch); if (e && e.R < top.R * .998) top = also(e, { alias: cur.alias, k: cur.k }); }
+  }
+  if (top === cur) return cur;
+  F.info.forEach((g: Any) => { g.opts = [...g.opts, ...g.era]; }); // les réglages suivants peuvent s'en servir
+  const fine = tidy(M, improve(M, top, 8)); return fine.R < top.R ? fine : top;
+}
 /* Part des bases jetées juste après y avoir mis un affixe garanti : une recette qui fait ça marche mal pour un joueur. */
 function waste(M: Any, cur: Any): number {
   const x = visits(M, cur.pol); let w = 0;
@@ -392,7 +431,7 @@ export function choose(M: Any, tell: (f: number) => void = () => {}): Any {
       if (!tr.length || tr[0].R > z.r.R * (g ? .85 : .93)) break; z.r = tr[0];
     } });
   near.splice(2); lap('départs', near);
-  near.forEach((z, i) => { z.r = tidy(M, z.r); lap('tidy', [z]); z.r = combos(M, z.r); lap('combos', [z]); z.r = tidy(M, z.r); lap('tidy', [z]); z.r = combos(M, z.r); lap('combos', [z]); z.r = finish(M, z.r); lap('finish', [z]); z.score = z.r.R * (1 + .012 * z.r.k) * (1 - .015 * rare(z.o)) * (waste(M, z.r) > .1 ? 1.5 : 1) * (undo(M, z.r) > 4 ? 1.1 : 1); tell(.75 + .15 * (i + 1) / near.length); });
+  near.forEach((z, i) => { z.r = tidy(M, z.r); lap('tidy', [z]); z.r = combos(M, z.r); lap('combos', [z]); z.r = tidy(M, z.r); lap('tidy', [z]); z.r = combos(M, z.r); lap('combos', [z]); z.r = protect(M, finish(M, z.r)); lap('finish', [z]); z.score = z.r.R * (1 + .012 * z.r.k) * (1 - .015 * rare(z.o)) * (waste(M, z.r) > .1 ? 1.5 : 1) * (undo(M, z.r) > 4 ? 1.1 : 1); tell(.75 + .15 * (i + 1) / near.length); });
   lap('rangement'); near.sort((a, b) => a.score - b.score); let cur = near[0]!.r;
   if (cur.F.ords.length > 1) {
     const x = visits(M, cur.pol), hit = new Map<number, number>();
@@ -412,20 +451,22 @@ const G: Any = { base: '', greater: 'Greater ', perfect: 'Perfect ' }, SD: Any =
 const BOSS: Any = { blackblooded: 'Omen of the Blackblooded', liege: 'Omen of the Liege', sovereign: 'Omen of the Sovereign' };
 const OMEN = (id: string) => id.replace(/^Omen(of)?(the)?/, (_, o, t) => 'Omen ' + (o ? 'of ' : '') + (t ? 'the ' : '')).replace(/([a-z])([A-Z])/g, '$1 $2');
 const CAT: Any = { life: 'Flesh', mana: 'Neural', defences: 'Carapace', physical: "Uul-Netol's", fire: "Xoph's", cold: "Tul's", lightning: "Esh's", chaos: "Chayula's", attack: 'Reaver', caster: 'Sibilant', speed: 'Skittering', attribute: 'Adaptive', minion: 'Necrotic' };
+// Un Chaos avec un Omen of Erasure n'existe pas chez POE2HTC : son prix se demande directement.
+function pricedOf(a: Any): Any { return a.erase ? { currency: 'chaos', tier: a.strength, omen: a.side === 'prefix' ? 'sinistral' : 'dextral' } : pricedStepOf(a); }
 function describe(M: Any, a: Any): Any {
   const { data, prices } = M, bone = desecrationBoneFor(M.base.category), B = bone ? bone[0]!.toUpperCase() + bone.slice(1) : 'Bone';
   if (a.currency === 'restart') return { kind: 'restart', use: [] };
   const orb: Any = { transmute: 'Orb of Transmutation', augment: 'Orb of Augmentation', regal: 'Regal Orb', exalt: 'Exalted Orb', chaos: 'Chaos Orb', annul: 'Orb of Annulment', alchemy: 'Orb of Alchemy', fracture: 'Fracturing Orb' };
   const mod = a.target ? data.mods.get(a.target) : null;
   const main = a.currency === 'essence' ? mod.tiers[a.tierIndex].name : a.currency === 'perfect-essence' ? mod.tiers[0].name : a.currency === 'desecrate' ? (a.ancient ? 'Ancient ' : 'Preserved ') + B : (G[a.strength ?? 'base'] ?? '') + orb[a.currency];
-  const parts = stepPriceParts(prices, pricedStepOf(a));
+  const parts = stepPriceParts(prices, pricedOf(a));
   const use = parts.map((p: Any) => ({ id: p.key, n: p.count ?? 1, price: p.price, name: p.kind === 'omen' ? OMEN(p.key) : p.key.startsWith('catalyst_') ? CAT[p.key.slice(9)] + ' Catalyst' : main }));
   use.sort((x: Any, y: Any) => (x.name === main ? 1 : 0) - (y.name === main ? 1 : 0));
   if (a.echoes) use.unshift({ id: 'OmenofAbyssalEchoes', n: -1, price: prices.omens.OmenofAbyssalEchoes, name: 'Omen of Abyssal Echoes' });
   const kind: Any = { transmute: 'trans', augment: 'aug', essence: 'ess', 'perfect-essence': 'pess', desecrate: 'bone', fracture: 'frac', alchemy: 'alch' };
   const lv = a.currency === 'desecrate' ? (a.ancient ? 40 : 0) : (CURRENCY_FLOOR as Any)[a.currency === 'chaos' ? 'exalt' : a.currency]?.[a.strength ?? 'base'] ?? 0; // le niveau affiché est celui du calcul
   const slot = a.target ? M.masks.findIndex((m: number) => M.problem.list.some((t: Any, i: number) => (m >> i & 1) && t.mods.some((x: Any) => x.mod.id === a.target))) : -1;
-  return { kind: kind[a.currency] ?? a.currency, side: a.side ?? '', use, lv: lv ?? 0, light: !!a.light, whittle: !!a.whittling, echoes: !!a.echoes, boss: !!a.boss, catalyst: a.catalyst ?? '', target: slot };
+  return { kind: kind[a.currency] ?? a.currency, side: a.side ?? '', use, lv: lv ?? 0, light: !!a.light, whittle: !!a.whittling, erase: !!a.erase, echoes: !!a.echoes, boss: !!a.boss, catalyst: a.catalyst ?? '', target: slot };
 }
 function rng(s: number) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function luck(M: Any, pol: Int32Array, per: number): number[] {
@@ -501,7 +542,7 @@ export function plan(data: Any, prices: Any, cfg: Any, tell: (f: number) => void
   const line: Any[] = [], good = (o: Any) => o.to === 'done' ? 1 : o.to === 'restart' || line.includes(o.to) || o.loss.length || o.fr > n ? 0 : 1;
   for (let s = first.step; s && s !== 'done';) { line.push(s); s = s.out.filter(good).sort((a: Any, b: Any) => (b.p - a.p))[0]?.to; }
   const rest = steps.filter((s) => !line.includes(s)).sort((a, b) => a.g.have.length - b.g.have.length || b.uses - a.uses), order = [...line, ...rest], no = (t: Any) => typeof t === 'object' ? order.indexOf(t) : t;
-  const cellText = (r: Any) => { const c = new Map<string, number>(); for (const i of r.st) { const g = F.info[F.of[i]], k = [g.r, +g.room, +g.low, +g.four, +g.flag, +!!g.two, +!!g.many, +!!g.oj].join(''); c.set(k, (c.get(k) ?? 0) + x[i]!); } return [...c].filter(([, v]) => v > r.uses * .002).map(([k]) => ({ r: +k[0]!, room: +k[1]!, low: +k[2]!, four: +k[3]!, flag: +k[4]!, two: +k[5]!, many: +k[6]!, oj: +k[7]! })); };
+  const cellText = (r: Any) => { const c = new Map<string, number>(); for (const i of r.st) { const g = F.info[F.of[i]], k = [g.r, +g.room, +g.low, +g.four, +g.flag, +!!g.two, +!!g.many, +!!g.oj, +!!g.cap, g.r === 1 ? g.c : 0].join(''); c.set(k, (c.get(k) ?? 0) + x[i]!); } return [...c].filter(([, v]) => v > r.uses * .002).map(([k, v]) => ({ p: v / r.uses, r: +k[0]!, room: +k[1]!, low: +k[2]!, four: +k[3]!, flag: +k[4]!, two: +k[5]!, many: +k[6]!, oj: +k[7]!, cap: +k[8]!, c: +k[9]! })); };
   const outSteps = order.map((s, no0) => {
     const sweep = (r: Any) => M.acts[r.a].currency === 'annul' && !M.acts[r.a].light && s.g.aim >= 0 && r.st.every((i: number) => F.info[F.of[i]].many), two = (r: Any) => sweep(r) || s.g.fc && r.st.every((i: number) => F.info[F.of[i]].two) ? 0 : 1, rw = s.rows.sort((a: Any, b: Any) => S[a.st[0]].r - S[b.st[0]].r || two(a) - two(b) || b.uses - a.uses).map((r: Any) => { const d = desc[r.a], thr = r.thrown / r.uses; return { ...d, sweep: sweep(r), use: d.use.map((u: Any) => u.n < 0 ? { ...u, n: thr } : u), cost: r.spend / r.uses, uses: r.uses, spend: r.spend, hit: r.hit / r.uses, when: cellText(r), stay: r.stay / r.uses, out: [...r.out.values()].map((o: Any) => ({ ...o, to: no(o.to), p: o.p / r.uses })) }; });
     const all = s.rows.flatMap((r: Any) => r.st) as number[], rep = all.reduce((a, b) => x[b]! > x[a]! ? b : a), u = s.uses, avg = (V: Float64Array) => all.reduce((a, i) => a + x[i]! * V[i]!, 0) / u;

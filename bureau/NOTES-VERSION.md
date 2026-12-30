@@ -2,7 +2,12 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.5.0**, module Craft
+**Nouveau dans la 2.5.1**, module Craft
+- Un ossement n'est plus conseillé quand un côté est plein et qu'il reste une place de l'autre : rien ne confirme qu'il marche alors.
+- Dans une étape à plusieurs cas, chaque orbe dit ce qu'il peut retirer, et l'étape dit où reprendre si l'affixe gardé saute.
+- Le calcul essaie aussi de protéger un affixe avec Omen of Sinistral Erasure ou Dextral Erasure, et ne le propose que si c'est moins cher.
+
+**Dans la 2.5.0**, module Craft
 - Recherche d'affixes : tape quelques lettres, en français ou en anglais. Un affixe impossible reste visible, avec la raison.
 - Les étapes à plusieurs cas sont rangées par affixe manquant, avec une condition claire pour chaque orbe.
 - Le maximum de bases est mieux utilisé : certaines recettes coûtent moins cher. En échange, le calcul peut durer plus longtemps, jusqu'à 2 min 30 avec 4 affixes.

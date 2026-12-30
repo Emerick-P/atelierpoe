@@ -5,9 +5,9 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.5.0 | Craft : recherche d'affixes, dernière étape lisible, maximum de bases mieux utilisé |
+| App (`package.json`) | 2.5.1 | Craft : ossement sur un côté plein corrigé, omens of Erasure essayés, étape à plusieurs cas : où reprendre |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
-| Craft | 2.17.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
+| Craft | 2.18.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.0 | |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
@@ -53,6 +53,12 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.5.1 : ossement et protection (Craft 2.18.0)
+- Ossement avec un Omen of Necromancy : POE2HTC supposait qu'il remplace un affixe du côté visé même s'il reste une place de l'autre côté. Aucune source ne le confirme (poe2db : un affixe part « if modifiers are full »). Il n'est plus conseillé que sur un objet plein ou avec une place libre du bon côté (`model()` dans `guide.ts`). À essayer en jeu : 3 préfixes, un suffixe libre, Sinistral Necromancy. Non confirmé en jeu non plus : sur un objet plein, l'omen choisit le côté de l'affixe retiré.
+- Omens of Sinistral / Dextral Erasure avec les Chaos : composés dans `model()`, essayés à la fin par `protect()`, gardés seulement si la recette devient moins chère. Sceptre de Liargo, prix du fichier : 92,3 div sans. Une fois le +4 obtenu, il reste 27 div sans protection (21 % de risque par Orb of Annulment) contre 32 div avec Dextral Annulment (déjà comparé par POE2HTC, rentable sous environ 5,4 div) et 72 div avec Dextral Erasure. Attack Speed obtenue : 50 div sans, plus de 600 avec Sinistral Annulment. Dextral Erasure devient utile sous environ 3,7 div, Sinistral Erasure sous environ 0,3 div.
+- Étape à plusieurs cas : chaque Chaos ou Annulment dit ce qu'il peut retirer, et un encadré dit où reprendre si l'affixe gardé saute.
+- Contrôlé sous Linux : `rejouer.sh` (sceptre, sceptre40, erasure, epee, robe, anneau, desecre : 0 à revoir), `craft-etapes.js`, `craft-choix.js`, `craft-langues.js` (fr/en, en/fr), `n1.js`, `langues.js`.
 
 ## Changements de la 2.5.0 : recherche d'affixes (Craft 2.16.0)
 - Choix d'un affixe dans une fenêtre avec recherche : français et anglais quelle que soit la langue du jeu, sans accents, par début de mot, dans n'importe quel ordre. « Ajouter un affixe » n'ajoute plus rien avant le choix.

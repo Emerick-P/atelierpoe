@@ -3955,8 +3955,6 @@
     if ("answer" in problem) return { error: problem.answer.reason ?? WHY_NOT };
     const lat = buildLattice(problem, opts, refuse);
     if ("answer" in lat) return { error: lat.answer.reason ?? WHY_NOT };
-    const sol = solveLattice(problem, lat, opts, refuse);
-    if ("answer" in sol) return { error: sol.answer.reason ?? WHY_NOT };
     const slotOf = cfg.targets.map((t) => problem.slotMasks.findIndex((mask) => problem.list.some((x, i) => mask >> i & 1 && x.mods.some((m) => m.mod.id === t.modId))));
     const masks = slotOf.map((s) => problem.slotMasks[s]);
     const n = masks.length, N = lat.N, startIdx = lat.idxOfState.get(problem.restartKey);
@@ -3984,6 +3982,15 @@
         flag: s.flagged === 0 ? 0 : s.flagged === 1 ? -1 : s.flagged === 2 ? -2 : 1 + Math.max(0, masks.findIndex((m) => m >> s.flagged - 3 & 1))
       };
     });
+    for (let i = 0; i < lat.N; i++) {
+      const s = S[i], open = (d) => s.used[d] < s.max[d];
+      if (s.r === 2 && open("prefix") !== open("suffix")) lat.compiled[i] = lat.compiled[i].filter((c) => {
+        const a = c.def.action;
+        return a.currency !== "desecrate" || !a.side || open(a.side);
+      });
+    }
+    const sol = solveLattice(problem, lat, opts, refuse);
+    if ("answer" in sol) return { error: sol.answer.reason ?? WHY_NOT };
     const acts = [], actIdx = /* @__PURE__ */ new Map();
     const actOf = (a) => {
       const k = JSON.stringify(a);
@@ -4056,6 +4063,46 @@
           for (const [z, p] of L) mix.set(z, (mix.get(z) ?? 0) + P[d] * p);
         }
         if (ok) moves[i].push({ a: wa, r: 0, cost, to: [...mix.keys()], p: [...mix.values()], c: { offer: 1, cost, def: { action: WHITTLE, cost } }, thrown: 0, i });
+      }
+    }
+    for (const d of ["prefix", "suffix"]) for (const strength of ["base", "greater", "perfect"]) {
+      const E = { currency: "chaos", strength, erase: 1, side: d }, id = d === "prefix" ? "OmenofSinistralErasure" : "OmenofDextralErasure", st = pricedOf(E);
+      if (!(rawPrices.omens?.[id] > 0) || excluded2.has(id) || !stepAvailable(rawPrices, opts.policy, st)) continue;
+      const cost = stepCost(prices, st), an = actOf({ currency: "annul" }), ex = actOf({ currency: "exalt", strength });
+      if (!isFinite(cost)) continue;
+      let ea = -1;
+      const ix = moves.map((L) => new Map(L.map((m) => [m.a, m]))), memo = /* @__PURE__ */ new Map();
+      const outs = (i, a) => {
+        const m = ix[i].get(a), L = [];
+        if (m) forEachOutcome(m.c, i, (j, p) => {
+          if (p > 0) L.push([j, p]);
+        });
+        return L;
+      };
+      const adds = (j) => {
+        let L = memo.get(j);
+        if (!L) memo.set(j, L = outs(j, ex));
+        return L;
+      };
+      for (let i = 0; i < N; i++) {
+        const s = S[i];
+        if (s.r !== 2 || s.brick || s.goal || !s.used[d] || !s.t.some((v, k) => v === 2 && s.fr !== k + 1 && side[k] !== d)) continue;
+        const gone = outs(i, an).filter(([j]) => S[j].used[d] < s.used[d]), q = gone.reduce((a, [, p]) => a + p, 0);
+        if (!(q > 0)) continue;
+        const mix = /* @__PURE__ */ new Map();
+        let ok = true;
+        for (const [j, p] of gone) {
+          const L = adds(j);
+          if (!L.length) {
+            ok = false;
+            break;
+          }
+          for (const [z, w] of L) mix.set(z, (mix.get(z) ?? 0) + p / q * w);
+        }
+        if (ok) {
+          if (ea < 0) ea = actOf(E);
+          moves[i].push({ a: ea, r: 0, cost, to: [...mix.keys()], p: [...mix.values()], c: { offer: 1, cost, def: { action: E, cost } }, thrown: 0, i });
+        }
       }
     }
     const M0 = {};
@@ -4173,20 +4220,21 @@
     for (let i = 0; i < N; i++) {
       const s = S[i];
       if (s.goal || s.brick) continue;
-      const ord = ords.find((o) => s.fr === o[0] + 1) ?? ords.find((o) => s.t[o[0]] === 2) ?? main, on = s.t[ord[0]] === 2 || s.fr >= 1 && s.fr <= n;
+      const ord = ords.find((o2) => s.fr === o2[0] + 1) ?? ords.find((o2) => s.t[o2[0]] === 2) ?? main, on = s.t[ord[0]] === 2 || s.fr >= 1 && s.fr <= n;
       const have = on ? ord.filter((t) => s.t[t] === 2) : [], aim = ord.find((t) => !have.includes(t)) ?? -1, d = aim < 0 ? s.junk.suffix ? "suffix" : "prefix" : side[aim];
       const low = s.t[aim] === 1, c = s.used.prefix + s.used.suffix, room = s.used[d] < s.max[d], four = s.r === 2 && !s.fr && c >= 4;
       const ph = have.slice().sort().join("") + "/" + s.fr;
       const many = !!M.cfg.clean && s.r === 2 && s.fr > 0 && s.fr <= n && s.junk.prefix + s.junk.suffix + s.t.filter((v) => v === 1).length >= 2;
       const two = fine && s.r === 2 && s.max[d] - s.used[d] >= 2;
       const oj = s.r === 2 && s.junk[d === "prefix" ? "suffix" : "prefix"] > 0;
-      const cell = [s.r, room ? 1 : 0, low ? 1 : 0, s.flag ? 1 : 0, s.r === 1 ? c : four ? 1 : 0, s.r === 2 && !room && s.junk[d] ? 1 : 0, two ? 1 : 0, many ? 1 : 0, oj ? 1 : 0, aim < 0 ? (s.junk.prefix ? 2 : 0) + (s.junk.suffix ? 1 : 0) : 0].join("|");
+      const o = d === "prefix" ? "suffix" : "prefix", cap = s.r === 2 && !room && s.used[o] >= s.max[o];
+      const cell = [s.r, room ? 1 : 0, low ? 1 : 0, s.flag ? 1 : 0, s.r === 1 ? c : four ? 1 : 0, s.r === 2 && !room && s.junk[d] ? 1 : 0, two ? 1 : 0, many ? 1 : 0, oj ? 1 : 0, aim < 0 ? (s.junk.prefix ? 2 : 0) + (s.junk.suffix ? 1 : 0) : 0, cap ? 1 : 0].join("|");
       const k = ph + "#" + cell;
       let g2 = keys.get(k);
       if (g2 === void 0) {
         g2 = info.length;
         keys.set(k, g2);
-        info.push({ k, ph, cell, have, aim, r: s.r, room, low, four, two, many, oj, flag: !!s.flag, fc: s.fr, st: [] });
+        info.push({ k, ph, cell, have, aim, r: s.r, room, low, four, two, many, oj, cap, c, flag: !!s.flag, fc: s.fr, st: [] });
       }
       of[i] = g2;
       info[g2].st.push(i);
@@ -4211,6 +4259,8 @@
       const c = /* @__PURE__ */ new Map();
       for (const i of g2.st) for (const a of table[i].keys()) c.set(a, (c.get(a) ?? 0) + 1);
       g2.opts = [...c].filter(([a, x]) => (x >= g2.st.length * 0.5 || M.acts[a].light) && (g2.have.length || !slotAim(M, a) || slotAim(M, a) === g2.aim + 1)).map(([a]) => a);
+      g2.era = g2.opts.filter((a) => M.acts[a].erase);
+      g2.opts = g2.opts.filter((a) => !M.acts[a].erase);
       if (!g2.opts.length) g2.opts = [M.restart];
     }
     return { ords, ord: main, of, info, table, keys };
@@ -4548,6 +4598,29 @@
     }
     return top;
   }
+  function protect(M, cur) {
+    const F2 = cur.F, x = visits(M, cur.pol), use = /* @__PURE__ */ new Map();
+    F2.info.forEach((g2) => {
+      const h = cur.alias.get(g2.ph) ?? g2.ph;
+      use.set(h, (use.get(h) ?? 0) + g2.st.reduce((a, i) => a + x[i], 0));
+    });
+    let top = cur;
+    for (const [ph, u] of use) {
+      const mine = F2.info.map((g2) => g2.r === 2 && g2.have.length > 0 && g2.aim >= 0 && (g2.ph === ph || cur.alias.get(g2.ph) === ph)), eras = new Set(F2.info.flatMap((g2, q) => mine[q] ? g2.era : []));
+      if (!(u > 0.02)) continue;
+      const from = top;
+      for (const a of eras) for (const f of [(g2) => !g2.room && !g2.flag, (g2) => !g2.room, (g2) => !g2.flag, (g2, c) => M.acts[c].currency === "chaos", () => true]) {
+        const ch = from.ch.map((c, q) => mine[q] && F2.info[q].era.includes(a) && f(F2.info[q], c) ? a : c), e = ch.some((c, q) => c !== from.ch[q]) && evalChoice(M, F2, ch);
+        if (e && e.R < top.R * 0.998) top = also(e, { alias: cur.alias, k: cur.k });
+      }
+    }
+    if (top === cur) return cur;
+    F2.info.forEach((g2) => {
+      g2.opts = [...g2.opts, ...g2.era];
+    });
+    const fine = tidy(M, improve(M, top, 8));
+    return fine.R < top.R ? fine : top;
+  }
   function waste(M, cur) {
     const x = visits(M, cur.pol);
     let w = 0;
@@ -4658,7 +4731,7 @@
       lap("tidy", [z]);
       z.r = combos(M, z.r);
       lap("combos", [z]);
-      z.r = finish(M, z.r);
+      z.r = protect(M, finish(M, z.r));
       lap("finish", [z]);
       z.score = z.r.R * (1 + 0.012 * z.r.k) * (1 - 0.015 * rare(z.o)) * (waste(M, z.r) > 0.1 ? 1.5 : 1) * (undo(M, z.r) > 4 ? 1.1 : 1);
       tell(0.75 + 0.15 * (i + 1) / near.length);
@@ -4699,20 +4772,23 @@
   var G = { base: "", greater: "Greater ", perfect: "Perfect " };
   var OMEN = (id) => id.replace(/^Omen(of)?(the)?/, (_, o, t) => "Omen " + (o ? "of " : "") + (t ? "the " : "")).replace(/([a-z])([A-Z])/g, "$1 $2");
   var CAT = { life: "Flesh", mana: "Neural", defences: "Carapace", physical: "Uul-Netol's", fire: "Xoph's", cold: "Tul's", lightning: "Esh's", chaos: "Chayula's", attack: "Reaver", caster: "Sibilant", speed: "Skittering", attribute: "Adaptive", minion: "Necrotic" };
+  function pricedOf(a) {
+    return a.erase ? { currency: "chaos", tier: a.strength, omen: a.side === "prefix" ? "sinistral" : "dextral" } : pricedStepOf(a);
+  }
   function describe(M, a) {
     const { data: data2, prices } = M, bone = desecrationBoneFor(M.base.category), B = bone ? bone[0].toUpperCase() + bone.slice(1) : "Bone";
     if (a.currency === "restart") return { kind: "restart", use: [] };
     const orb = { transmute: "Orb of Transmutation", augment: "Orb of Augmentation", regal: "Regal Orb", exalt: "Exalted Orb", chaos: "Chaos Orb", annul: "Orb of Annulment", alchemy: "Orb of Alchemy", fracture: "Fracturing Orb" };
     const mod = a.target ? data2.mods.get(a.target) : null;
     const main = a.currency === "essence" ? mod.tiers[a.tierIndex].name : a.currency === "perfect-essence" ? mod.tiers[0].name : a.currency === "desecrate" ? (a.ancient ? "Ancient " : "Preserved ") + B : (G[a.strength ?? "base"] ?? "") + orb[a.currency];
-    const parts = stepPriceParts(prices, pricedStepOf(a));
+    const parts = stepPriceParts(prices, pricedOf(a));
     const use = parts.map((p) => ({ id: p.key, n: p.count ?? 1, price: p.price, name: p.kind === "omen" ? OMEN(p.key) : p.key.startsWith("catalyst_") ? CAT[p.key.slice(9)] + " Catalyst" : main }));
     use.sort((x, y) => (x.name === main ? 1 : 0) - (y.name === main ? 1 : 0));
     if (a.echoes) use.unshift({ id: "OmenofAbyssalEchoes", n: -1, price: prices.omens.OmenofAbyssalEchoes, name: "Omen of Abyssal Echoes" });
     const kind = { transmute: "trans", augment: "aug", essence: "ess", "perfect-essence": "pess", desecrate: "bone", fracture: "frac", alchemy: "alch" };
     const lv = a.currency === "desecrate" ? a.ancient ? 40 : 0 : CURRENCY_FLOOR[a.currency === "chaos" ? "exalt" : a.currency]?.[a.strength ?? "base"] ?? 0;
     const slot = a.target ? M.masks.findIndex((m) => M.problem.list.some((t, i) => m >> i & 1 && t.mods.some((x) => x.mod.id === a.target))) : -1;
-    return { kind: kind[a.currency] ?? a.currency, side: a.side ?? "", use, lv: lv ?? 0, light: !!a.light, whittle: !!a.whittling, echoes: !!a.echoes, boss: !!a.boss, catalyst: a.catalyst ?? "", target: slot };
+    return { kind: kind[a.currency] ?? a.currency, side: a.side ?? "", use, lv: lv ?? 0, light: !!a.light, whittle: !!a.whittling, erase: !!a.erase, echoes: !!a.echoes, boss: !!a.boss, catalyst: a.catalyst ?? "", target: slot };
   }
   function rng(s) {
     return () => {
@@ -4908,10 +4984,10 @@
     const cellText = (r) => {
       const c = /* @__PURE__ */ new Map();
       for (const i of r.st) {
-        const g2 = F2.info[F2.of[i]], k = [g2.r, +g2.room, +g2.low, +g2.four, +g2.flag, +!!g2.two, +!!g2.many, +!!g2.oj].join("");
+        const g2 = F2.info[F2.of[i]], k = [g2.r, +g2.room, +g2.low, +g2.four, +g2.flag, +!!g2.two, +!!g2.many, +!!g2.oj, +!!g2.cap, g2.r === 1 ? g2.c : 0].join("");
         c.set(k, (c.get(k) ?? 0) + x[i]);
       }
-      return [...c].filter(([, v]) => v > r.uses * 2e-3).map(([k]) => ({ r: +k[0], room: +k[1], low: +k[2], four: +k[3], flag: +k[4], two: +k[5], many: +k[6], oj: +k[7] }));
+      return [...c].filter(([, v]) => v > r.uses * 2e-3).map(([k, v]) => ({ p: v / r.uses, r: +k[0], room: +k[1], low: +k[2], four: +k[3], flag: +k[4], two: +k[5], many: +k[6], oj: +k[7], cap: +k[8], c: +k[9] }));
     };
     const outSteps = order.map((s, no0) => {
       const sweep2 = (r) => M.acts[r.a].currency === "annul" && !M.acts[r.a].light && s.g.aim >= 0 && r.st.every((i) => F2.info[F2.of[i]].many), two = (r) => sweep2(r) || s.g.fc && r.st.every((i) => F2.info[F2.of[i]].two) ? 0 : 1, rw = s.rows.sort((a, b) => S[a.st[0]].r - S[b.st[0]].r || two(a) - two(b) || b.uses - a.uses).map((r) => {
