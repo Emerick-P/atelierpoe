@@ -37,7 +37,7 @@ node t13.js 3 0,5              # gains d'objets prédits = obtenus, jamais plus 
 node craft-langues.js fr/en    # module Craft, une combinaison de langues : 2 min ; attendu : anomalies 0
 bash "$(git rev-parse --show-toplevel)"/tests/craft/rejouer.sh hasard:30:4 3   # module Craft : joue les recettes sur de vrais objets simulés ; attendu : recettes à revoir 0
 node suivi-textes.js           # chaque texte du Suivi existe dans les deux langues ; attendu : anomalies 0
-node ../poelab/tests/rituel.js  # reconnaissance du module Prix de Ritual, 2 min ; attendu : tout passe
+node ../poelab/tests/rituel.js  # reconnaissance du module Prix de Ritual, 4 min (RITUEL_PASSE=couleur ou gris : la moitié) ; attendu : tout passe
 node s1.js ; node c5.js ; node t12.js fr
 cd /home/claude/eltest
 xvfb-run -a -s "-screen 0 1700x1100x24" node n1.js   # app Electron : navigation, modules ; t1 (suivi), t2 (mémoire), t3

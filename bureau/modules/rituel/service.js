@@ -68,18 +68,31 @@ function ecrireZone(z) { if (z === zoneEcrite) return; zoneEcrite = z; try { fs.
 let image = null, grille = null, pos = null, vus = [], doutes = new Map(), connus = [], rates = 0, bandeLue = null, taille = "";
 const cle = q => [q.c, q.l, q.w, q.h].join(), touche = (a, b) => a.c < b.c + b.w && b.c < a.c + a.w && a.l < b.l + b.h && b.l < a.l + a.h;
 function fermer() { if (++rates < 2 && pos) return; pos = null; bandeLue = null; vus = []; connus = []; doutes.clear(); ecrireZone(""); montrer(false); dire("ferme"); }
+let derniere = null;
+/* a et b : deux grilles ; comparées par quarts de case, pour voir un petit changement */
+function memes(a, b) {
+  const D = L.C / 2, W = G.cols * L.C, n = D * D * 3; for (let y0 = 0; y0 < G.lignes * L.C; y0 += D) for (let x0 = 0; x0 < W; x0 += D) { let s = 0; for (let y = y0; y < y0 + D; y++) for (let i = (y * W + x0) * 3, f = i + D * 3; i < f; i++) s += Math.abs(a[i] - b[i]); if (s > n * 3) return false; }
+  return true;
+}
 function recu(t, px, fin) {
   if (fini) return;
   if (t.etat === 0) { rates = 9; fermer(); return dire("attente"); }
   if (t.etat === 2) { if (!pos || !image) return; if (compter()) peindre(); return; }
   image = { ...t, px, fin };
-  const bgr = t.methode > 0, voir = q => L.lire(grille = L.decouper(px, t.rw, t.rh, bgr, q)), res = t.w + "x" + t.h; if (res !== taille) { taille = res; pos = null; }
+  const bgr = t.methode > 0, voir = q => {
+    /* la fenêtre ne bouge presque jamais : tant que ses cases sont les mêmes, on garde la dernière lecture (environ 0,1 à 0,4 s d'économisées à chaque image) */
+    const g = L.decouper(px, t.rw, t.rh, bgr, q), place = q.x + " " + q.y; if (!derniere || derniere.place !== place || !memes(g, derniere.g)) derniere = { place, g, lus: L.lire(g, (dx, dy) => L.decouper(px, t.rw, t.rh, bgr, { ...q, x: q.x + dx, y: q.y + dy })) };
+    grille = g; return derniere.lus.map(x => ({ ...x }));
+  }, res = t.w + "x" + t.h; if (res !== taille) { taille = res; pos = null; }
   let q = L.reperer(px, t.rw, t.rh, pos); if (!q) return fermer();
   let lus = voir(q); if (!pos) { if (!lus.some(x => x.ids.length)) return; /* le cadre seul ne suffit pas : il faut un objet reconnu dans sa grille */ q = L.ajuster(px, t.rw, t.rh, bgr, q); lus = voir(q); }
   const gx = Math.floor(q.x * 2), gy = Math.floor(L.BANDE.y + q.y * 2), z = gx + " " + gy;
   if (fin && z === zoneEcrite) L.preciser(lus, { px: fin, w: L.FIN.w, h: L.FIN.h, x: q.x * 2 - gx, y: L.BANDE.y + q.y * 2 - gy }, t.methode !== 2); /* methode 2 : notre propre prix est dans l'image et cache le chiffre romain */
   ecrireZone(z);
   const surs = lus.filter(x => x.ids.length);
+  /* en gris, deux omens de même forme ne se distinguent plus : si l'offre n'a pas été relancée, on garde le nom lu en couleur dans la même case */
+  if (!connus.some(y => surs.some(x => touche(x, y) && (cle(x) !== cle(y) || !y.ids.some(k => x.ids.includes(k))))))
+    for (const x of surs) if (x.gris && x.ids.length > 1) { const y = connus.find(y => cle(y) === cle(x)); if (y && y.ids.length < x.ids.length && y.ids.every(k => x.ids.includes(k))) { x.ids = y.ids; x.n ||= y.n; } }
   suivreDifferes(surs);
   pos = q; rates = 0; vus = lus;
   /* objets déjà reconnus et cachés en partie par une infobulle : on s'en souvient tant que ce qui dépasse n'a pas changé */
