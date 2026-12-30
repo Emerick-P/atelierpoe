@@ -7,7 +7,7 @@
 |---|---|---|
 | App (`package.json`) | 2.4.1 | Prix de Ritual : objets grisés, armes fines |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
-| Craft | 2.16.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
+| Craft | 2.17.0 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.0 | |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
@@ -59,6 +59,13 @@
 - Un affixe impossible reste dans la liste, grisé, avec la raison (3 préfixes, même famille, niveau d'objet).
 - Corrigé : changer l'objectif juste quand un calcul finissait pouvait afficher l'ancienne recette ou une erreur.
 - Contrôlé sous Linux : `craft-choix.js` (souris, clavier, 390 px, 4 combinaisons de langues ; 2 521 textes d'affixes retapés, tous retrouvés).
+
+## Craft 2.17.0, pas encore publié
+- Étape à plusieurs cas (souvent la dernière) : un bloc par cas, titré par ce qui manque (« S'il manque… »), et non plus une liste mêlée où le nom en gras était l'affixe déjà obtenu. Chaque ligne d'un cas a sa propre condition.
+- « Et si… » ne cite plus deux fois le même affixe et dit à quelle étape il tombe.
+- Corrigé dans `guide.ts` : un plan à plusieurs départs pouvait arrêter le calcul par une erreur. Aucun prix ni aucun ordre ne change.
+- Contrôlé sous Linux : `craft-etapes.js` (6 objectifs), `craft-langues.js`, `craft-choix.js`, `n1.js`. Cas `sceptre` ajouté à `rejouer.sh` : annoncé 33 598 ex, joué 33 663 ex sur 4 033 objets.
+- Constaté, non corrigé : « Bases à acheter, au maximum » est mal exploité. Sur ce sceptre, avec 30 ou 40 bases permises, la recette n'en prend que 3,8 et coûte 91 div, alors qu'une recette à 33-36 bases coûte 72 div.
 
 ## Changements de la 2.4.1 (Rituel 0.2.1)
 - La grille est réglée à l'ouverture, au demi-point près. Si l'offre change ensuite, un dessin fin pouvait passer sous le seuil (Cursecarver : 0,87 pour 0,88 demandé). Un objet non reconnu est donc réessayé avec la grille décalée d'un demi-point.

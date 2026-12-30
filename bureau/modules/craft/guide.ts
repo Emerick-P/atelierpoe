@@ -396,7 +396,7 @@ export function choose(M: Any, tell: (f: number) => void = () => {}): Any {
   lap('rangement'); near.sort((a, b) => a.score - b.score); let cur = near[0]!.r;
   if (cur.F.ords.length > 1) {
     const x = visits(M, cur.pol), hit = new Map<number, number>();
-    for (let i = 0; i < M.N; i++) { const g = F0(cur, i); if (!(x[i]! > 0) || !g || g.have.length || g.fc) continue; const m = M.moves[i][cur.pol[i]]; if (m.r) continue; m.to.forEach((j: number, k: number) => { const h = F0(cur, j); if (h?.have.length) { const o = cur.F.ords.find((o: number[]) => h.have.includes(o[0]!)); hit.set(o[0], (hit.get(o[0]) ?? 0) + x[i]! * m.p[k]); } }); }
+    for (let i = 0; i < M.N; i++) { const g = F0(cur, i); if (!(x[i]! > 0) || !g || g.have.length || g.fc) continue; const m = M.moves[i][cur.pol[i]]; if (m.r) continue; m.to.forEach((j: number, k: number) => { const h = F0(cur, j); if (h?.have.length) { const o = cur.F.ords.find((o: number[]) => h.have.includes(o[0]!)); if (o) hit.set(o[0], (hit.get(o[0]) ?? 0) + x[i]! * m.p[k]); } }); }
     cur.lead = [...hit].sort((a, b) => b[1] - a[1])[0]?.[0];
   }
   const lead = cur.lead;

@@ -4677,7 +4677,7 @@
           const h = F0(cur, j);
           if (h?.have.length) {
             const o = cur.F.ords.find((o2) => h.have.includes(o2[0]));
-            hit.set(o[0], (hit.get(o[0]) ?? 0) + x[i] * m.p[k]);
+            if (o) hit.set(o[0], (hit.get(o[0]) ?? 0) + x[i] * m.p[k]);
           }
         });
       }
