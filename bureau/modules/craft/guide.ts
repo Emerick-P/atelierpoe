@@ -84,10 +84,8 @@ export function model(data: Any, rawPrices: Any, cfg: Any): Any {
       flag: s.flagged === 0 ? 0 : s.flagged === 1 ? -1 : s.flagged === 2 ? -2 : 1 + Math.max(0, masks.findIndex((m) => m >> (s.flagged - 3) & 1)) };
   });
 
-  /* Un os sur un côté plein : POE2HTC suppose qu'avec un Omen of Necromancy il remplace un affixe de ce côté même s'il reste de la place
-     de l'autre. Aucune source ne le confirme : le jeu dit seulement qu'un affixe part quand l'objet est plein (poe2db, Desecrated Modifiers).
-     On ne le conseille donc que sur un objet plein. */
-  for (let i = 0; i < lat.N; i++) { const s = S[i], open = (d: string) => s.used[d] < s.max[d]; if (s.r === 2 && open('prefix') !== open('suffix')) lat.compiled[i] = lat.compiled[i].filter((c: Any) => { const a = c.def.action; return a.currency !== 'desecrate' || !a.side || open(a.side); }); }
+  /* Un os sur un côté plein, avec un Omen of Necromancy : il remplace un affixe de ce côté même s'il reste de la place de l'autre, comme
+     le suppose POE2HTC. Vu en jeu par Liargo le 30/12/2026 : 3 préfixes, 2 suffixes, Sinistral Necromancy, un des 3 préfixes part. */
   const sol: Any = solveLattice(problem, lat, opts, refuse);
   if ('answer' in sol) return { error: sol.answer.reason ?? WHY_NOT };
 
@@ -213,8 +211,8 @@ function frame(M: Any, ords: number[][], fine = false): Any {
     const many = !!M.cfg.clean && s.r === 2 && s.fr > 0 && s.fr <= n && s.junk.prefix + s.junk.suffix + s.t.filter((v: number) => v === 1).length >= 2;
     const two = fine && s.r === 2 && s.max[d] - s.used[d] >= 2; // vue fine : reste-t-il au moins deux places du bon côté ?
     const oj = s.r === 2 && s.junk[d === 'prefix' ? 'suffix' : 'prefix'] > 0; // un affixe inutile de l'autre côté
-    const o = d === 'prefix' ? 'suffix' : 'prefix', cap = s.r === 2 && !room && s.used[o] >= s.max[o]; // objet plein : un os y remplace un affixe
-    const cell = [s.r, room ? 1 : 0, low ? 1 : 0, s.flag ? 1 : 0, s.r === 1 ? c : four ? 1 : 0, s.r === 2 && !room && s.junk[d] ? 1 : 0, two ? 1 : 0, many ? 1 : 0, oj ? 1 : 0, aim < 0 ? (s.junk.prefix ? 2 : 0) + (s.junk.suffix ? 1 : 0) : 0, cap ? 1 : 0].join('|');
+    const cap = s.r === 2 && !room; // côté visé plein : un os y remplace un affixe
+    const cell = [s.r, room ? 1 : 0, low ? 1 : 0, s.flag ? 1 : 0, s.r === 1 ? c : four ? 1 : 0, s.r === 2 && !room && s.junk[d] ? 1 : 0, two ? 1 : 0, many ? 1 : 0, oj ? 1 : 0, aim < 0 ? (s.junk.prefix ? 2 : 0) + (s.junk.suffix ? 1 : 0) : 0].join('|');
     const k = ph + '#' + cell; let g = keys.get(k);
     if (g === undefined) { g = info.length; keys.set(k, g); info.push({ k, ph, cell, have, aim, r: s.r, room, low, four, two, many, oj, cap, c, flag: !!s.flag, fc: s.fr, st: [] }); }
     of[i] = g; info[g].st.push(i);

@@ -2,8 +2,10 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.5.1**, module Craft
-- Un ossement n'est plus conseillé quand un côté est plein et qu'il reste une place de l'autre : rien ne confirme qu'il marche alors.
+**Nouveau dans la 2.5.2**, module Craft
+- Un ossement avec un Omen of Necromancy remplace un affixe du côté visé quand ce côté est plein, même s'il reste une place de l'autre : vu en jeu. La 2.5.1 l'évitait. L'étape l'explique maintenant sous l'os.
+
+**Dans la 2.5.1**, module Craft
 - Dans une étape à plusieurs cas, chaque orbe dit ce qu'il peut retirer, et l'étape dit où reprendre si l'affixe gardé saute.
 - Le calcul essaie aussi de protéger un affixe avec Omen of Sinistral Erasure ou Dextral Erasure, et ne le propose que si c'est moins cher.
 

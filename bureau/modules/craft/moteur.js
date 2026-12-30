@@ -3982,13 +3982,6 @@
         flag: s.flagged === 0 ? 0 : s.flagged === 1 ? -1 : s.flagged === 2 ? -2 : 1 + Math.max(0, masks.findIndex((m) => m >> s.flagged - 3 & 1))
       };
     });
-    for (let i = 0; i < lat.N; i++) {
-      const s = S[i], open = (d) => s.used[d] < s.max[d];
-      if (s.r === 2 && open("prefix") !== open("suffix")) lat.compiled[i] = lat.compiled[i].filter((c) => {
-        const a = c.def.action;
-        return a.currency !== "desecrate" || !a.side || open(a.side);
-      });
-    }
     const sol = solveLattice(problem, lat, opts, refuse);
     if ("answer" in sol) return { error: sol.answer.reason ?? WHY_NOT };
     const acts = [], actIdx = /* @__PURE__ */ new Map();
@@ -4220,15 +4213,15 @@
     for (let i = 0; i < N; i++) {
       const s = S[i];
       if (s.goal || s.brick) continue;
-      const ord = ords.find((o2) => s.fr === o2[0] + 1) ?? ords.find((o2) => s.t[o2[0]] === 2) ?? main, on = s.t[ord[0]] === 2 || s.fr >= 1 && s.fr <= n;
+      const ord = ords.find((o) => s.fr === o[0] + 1) ?? ords.find((o) => s.t[o[0]] === 2) ?? main, on = s.t[ord[0]] === 2 || s.fr >= 1 && s.fr <= n;
       const have = on ? ord.filter((t) => s.t[t] === 2) : [], aim = ord.find((t) => !have.includes(t)) ?? -1, d = aim < 0 ? s.junk.suffix ? "suffix" : "prefix" : side[aim];
       const low = s.t[aim] === 1, c = s.used.prefix + s.used.suffix, room = s.used[d] < s.max[d], four = s.r === 2 && !s.fr && c >= 4;
       const ph = have.slice().sort().join("") + "/" + s.fr;
       const many = !!M.cfg.clean && s.r === 2 && s.fr > 0 && s.fr <= n && s.junk.prefix + s.junk.suffix + s.t.filter((v) => v === 1).length >= 2;
       const two = fine && s.r === 2 && s.max[d] - s.used[d] >= 2;
       const oj = s.r === 2 && s.junk[d === "prefix" ? "suffix" : "prefix"] > 0;
-      const o = d === "prefix" ? "suffix" : "prefix", cap = s.r === 2 && !room && s.used[o] >= s.max[o];
-      const cell = [s.r, room ? 1 : 0, low ? 1 : 0, s.flag ? 1 : 0, s.r === 1 ? c : four ? 1 : 0, s.r === 2 && !room && s.junk[d] ? 1 : 0, two ? 1 : 0, many ? 1 : 0, oj ? 1 : 0, aim < 0 ? (s.junk.prefix ? 2 : 0) + (s.junk.suffix ? 1 : 0) : 0, cap ? 1 : 0].join("|");
+      const cap = s.r === 2 && !room;
+      const cell = [s.r, room ? 1 : 0, low ? 1 : 0, s.flag ? 1 : 0, s.r === 1 ? c : four ? 1 : 0, s.r === 2 && !room && s.junk[d] ? 1 : 0, two ? 1 : 0, many ? 1 : 0, oj ? 1 : 0, aim < 0 ? (s.junk.prefix ? 2 : 0) + (s.junk.suffix ? 1 : 0) : 0].join("|");
       const k = ph + "#" + cell;
       let g2 = keys.get(k);
       if (g2 === void 0) {
