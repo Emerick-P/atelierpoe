@@ -6,7 +6,7 @@ Lis `ETAT.md` avant toute tâche : versions, vérifié / non vérifié, limites,
 | Dossier | Contenu |
 |---|---|
 | `bureau/socle/` | socle Electron : `main.js`, `preload.js`, `package.json` (version de l'app), `MODULES.md` (contrat des modules, à lire avant de toucher à un module) |
-| `bureau/modules/{craft,coffre,suivi,rituel}/` | modules autonomes : ces fichiers sont livrés tels quels |
+| `bureau/modules/{craft,coffre,suivi,rituel,temple}/` | modules autonomes : ces fichiers sont livrés tels quels |
 | `bureau/modules/labo/module.json` | fiche du module Builds ; son code est dans `web/src` |
 | `bureau/images/` | images de l'accueil et de la barre |
 | `web/src/` | base (`base.tsx`), module Builds (`vue-builds.tsx`, `lab.tsx`, `carte.tsx`, `items.ts`, guide, bac à sable, formules, lexique), styles, textes |
@@ -14,6 +14,7 @@ Lis `ETAT.md` avant toute tâche : versions, vérifié / non vérifié, limites,
 | `engine/` | moteur Path of Building : `api.lua` (API JSON), `families.lua`, `collect.py` + `transpile.py` (PoB vers Lua 5.2), `build.sh` (WebAssembly), `build/` (résultat, versionné) |
 | `craft/` | `worker.ts` et `construire.sh` : reconstruisent `moteur.js` du module Craft |
 | `rituel/` | `construire.py` : fabrique les dessins et la liste d'objets du module Prix de Ritual |
+| `temple/` | `temple-solver/` (copie non modifiée de Temple Solver, MPL-2.0), `moteur.mjs` (notre couche) et `construire.sh` : fabriquent `moteur.js`, `modeles.bin` et les dessins du module Temple |
 | `builds/` | les 7 builds préfaits et leurs générateurs |
 | `tests/` | `navigateur/` et `electron/` (puppeteer), `parite/`, `builds-essai/`, contrôle des formules |
 
@@ -25,6 +26,7 @@ bash installer.sh             # première fois : dépendances, liens, constructi
 bash installer.sh --moteur    # en plus : PoB d'origine et LuaJIT, pour la parité
 cd web && npx tsc -p . && node build.mjs     # -> dist/ (navigateur) et bureau/app/ (= resources/app)
 bash craft/construire.sh [--verifier]        # moteur du module Craft
+bash temple/construire.sh [--verifier]       # moteur et dessins du module Temple
 bash bureau/empaqueter.sh ~/paquet           # version Windows à télécharger (zip), après la construction 
 ```
 Les tests utilisent des chemins fixes, que `installer.sh` relie : `/home/claude/{poelab,e2e,eltest,ref}`.
@@ -41,10 +43,12 @@ bash "$(git rev-parse --show-toplevel)"/tests/craft/rejouer.sh hasard:30:4 3   #
 node ../poelab/tests/coffre.js  # cases libres du Coffre, quelques secondes ; attendu : tout passe
 node suivi-textes.js           # chaque texte du Suivi existe dans les deux langues ; attendu : anomalies 0
 node ../poelab/tests/rituel.js  # reconnaissance du module Prix de Ritual, 4 min (RITUEL_PASSE=couleur ou gris : la moitié) ; attendu : tout passe
+node ../poelab/tests/temple/moteur.js  # module Temple : calcul, lecture d'une fausse console, tour suivi carte après carte, quelques secondes ; attendu : tout passe
 node s1.js ; node c5.js ; node t12.js fr
 cd /home/claude/eltest
 xvfb-run -a -s "-screen 0 1700x1100x24" node n1.js   # app Electron : navigation, modules ; t1 (suivi), t2 (mémoire), t3
 xvfb-run -a -s "-screen 0 1700x1100x24" node langues.js   # les deux langues dans tous les modules et l'overlay
+xvfb-run -a -s "-screen 0 2600x1500x24" node temple.js   # module Temple : page, overlay, wiki, plan, 4 langues, 1 min ; attendu : tout passe
 R=/home/claude/poelab/engine/tmp/run.sh              # parité du moteur, demande --moteur
 bash $R lj /tmp/par_lj.lua ; bash $R 52 /tmp/par_52.lua ; python3 /tmp/cmp.py          # attendu : 0 écart
 bash $R lj /home/claude/poelab/tests/extract.lua ; bash /home/claude/poelab/tests/check.sh   # attendu : 2 écarts connus (titan)

@@ -8,7 +8,7 @@ let app = path.join(path.dirname(exe), 'resources', 'app'); if (src) { app = pat
 const RES = path.dirname(app), lireV = d => { try { return JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')).version; } catch { return 'absent'; } }, avant = lireV(app);
 /* ce qui doit survivre : notes, réglages, module ajouté à la main */
 const notes = path.join(src ? D : path.dirname(exe), 'notes-suivi.json'), NOTES = '{"essai":"à garder"}'; fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(notes, NOTES);
-fs.writeFileSync(path.join(D, 'etabli.json'), '{"modules":{"suivi":true,"coffre":' + WIN + ',"rituel":' + WIN + '},"temoin":7}');
+fs.writeFileSync(path.join(D, 'etabli.json'), '{"modules":{"suivi":true,"coffre":' + WIN + ',"rituel":' + WIN + ',"temple":' + WIN + '},"temoin":7}');
 const perso = path.join(app, 'modules', 'mien'); fs.mkdirSync(perso); fs.writeFileSync(path.join(perso, 'module.json'), '{"nom":{"fr":"Mien","en":"Mine"},"resume":{"fr":"","en":""},"page":"index.html","menu":[{"route":"mien","fr":"Mien","en":"Mine","ordre":90}]}'); fs.writeFileSync(path.join(perso, 'index.html'), 'mien');
 /* la fausse version */
 const neuf = path.join(T, 'neuf'), pub = path.join(T, 'pub'); fs.cpSync(app, neuf, { recursive: true }); fs.rmSync(path.join(neuf, 'modules', 'mien'), { recursive: true }); fs.writeFileSync(path.join(neuf, 'package.json'), JSON.stringify({ ...JSON.parse(fs.readFileSync(path.join(neuf, 'package.json'), 'utf8')), version: '9.9.9' }));

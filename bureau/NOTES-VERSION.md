@@ -2,7 +2,11 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.5.3**, module Valeur du coffre
+**Nouveau dans la 2.6.0** : module **Temple d'Atziri**. Il est éteint au départ : active-le depuis l'accueil.
+- En jeu, ouvre la console du temple : l'overlay montre où poser chaque carte, dans quel ordre et pourquoi, selon ton objectif (butin, infuseurs, Atziri, ou un plan que tu dessines). Ctrl + Alt + T le masque.
+- Dans l'app : le même calcul avec les bonus avant et après, une fiche par salle (dessin, liens, synergies, bonus, butin), les règles, les médaillons et les passifs d'atlas.
+
+**Dans la 2.5.3**, module Valeur du coffre
 - Le Siphonneur vaal (Vaal Siphoner), du temple d'Atziri, est reconnu : il affichait « ? ».
 
 **Dans la 2.5.2**, module Craft
@@ -27,13 +31,14 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Mettre à jour** : depuis la 2.2.0, l'app annonce la nouvelle version et l'installe après un clic (bouton Modules). Tu as la 2.1.15 ? Télécharge ce zip une dernière fois à la main, dans un nouveau dossier, et recopies-y `notes-suivi.json` s'il existe à côté de l'exe. Les fichiers `maj…` ci-dessous sont pour l'app : inutile de les télécharger.
 
-**Modules** : Builds, Craft, Suivi Campagne, Valeur du coffre et Prix de Ritual, en français et en anglais. Active seulement ceux que tu veux.
+**Modules** : Builds, Craft, Suivi Campagne, Valeur du coffre, Prix de Ritual et Temple d'Atziri, en français et en anglais. Active seulement ceux que tu veux.
 
 **Limites connues**
 - Quelques noms sans traduction officielle trouvée restent en anglais.
 - Suivi : reconnaît les phrases du jeu en anglais. Dans une autre langue, le niveau et la plupart des objectifs ne se cochent pas seuls.
 - Coffre : essayé en jeu sur l'onglet Monnaie, en 1440 px de haut.
 - Prix de Ritual : essayé en jeu en 2560 x 1440, inventaire ouvert. Pas encore vérifié en jeu : inventaire fermé, souris posée sur un objet, autres résolutions, orbes parfaits (chiffre III), objets grisés. En gris, deux présages de même forme ne se distinguent pas toujours. Un objet non reconnu affiche « ? ». Le prix d'un unique est celui de sa version ordinaire : ses valeurs ne sont pas lues. « ≥ » : plusieurs objets ont ce dessin, le prix est celui du moins cher.
+- Temple d'Atziri : la lecture est contrôlée sur une seule vraie capture (2560 x 1440). L'overlay n'a pas encore été essayé en jeu. Le conseil est bon pour la main en cours, pas un optimum garanti : les cartes et les pertes sont tirées au hasard. Pas d'objectif pour l'expérience ni pour les membres modifiés.
 - Craft : contrôlé par simulation, pas en jeu. Les fréquences des affixes sont des mesures de la communauté. Pas de recette pour les pièges, les talismans et les joyaux.
 
 Projet de fan, non affilié à Grinding Gear Games.

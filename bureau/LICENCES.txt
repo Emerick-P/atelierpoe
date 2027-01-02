@@ -1607,3 +1607,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ######## Illustrations des modules
 Les images de l'accueil et de la barre de gauche sont des illustrations de Path of Exile 2, (c) Grinding Gear Games, reprises des données de Path of Building Community. Outil de fan, sans lien avec Grinding Gear Games. Usage personnel.
+
+TEMPLE SOLVER, par HonorCodes (module Temple d'Atziri)
+Licence : Mozilla Public License 2.0, texte complet dans resources\app\modules\temple\MOTEUR-LICENCE.txt.
+Code d'origine : https://github.com/HonorCodes/a-temple-solver. Copie utilisée et notre couche : dossier temple/ de https://github.com/Emerick-P/atelierpoe
+L'image de la case Temple vient du même projet.

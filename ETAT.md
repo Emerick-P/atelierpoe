@@ -5,12 +5,13 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.5.3 | Coffre : Vaal Siphoner reconnu |
+| App (`package.json`) | 2.6.0 | module Temple d'Atziri |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.1 | Vaal Siphoner reconnu |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
+| Temple d'Atziri (`temple`) | 0.1.0 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -26,6 +27,8 @@
 
 **Prix de Ritual** : lit la fenêtre des faveurs, reconnaît chaque objet à son dessin où qu'il soit dans la grille, affiche le prix de la pile. Désactivé par défaut. Raccourci Ctrl+Alt+R.
 
+**Temple d'Atziri** : lit la Temple Console à ses dessins (la langue du jeu ne compte pas), calcule où poser les cartes selon l'objectif, l'affiche en jeu avec la raison. Page : temple saisi à la main ou lu, plan à dessiner, fiches des salles, règles. Désactivé par défaut. Raccourci Ctrl+Alt+T.
+
 ## Vérifié le 29 décembre, sous Linux, à partir de ces sources
 - Installation à neuf et reconstruction : interface identique à l'app installée. Seul `base/app.js` diffère de 24 octets, car il contient une copie des fiches des modules.
 - Moteur contre PoB d'origine : 14 926 nombres, 0 écart.
@@ -40,6 +43,7 @@
 - Prix de Ritual 0.1.0 : les prix s'affichent au bon endroit et suivent les relances, en 2560 x 1440, inventaire ouvert. Les corrections de la 0.2.0 ne sont contrôlées que sur ses 7 captures.
 
 ## Jamais vérifié ici
+- Temple d'Atziri en jeu et sous Windows : overlay, raccourci, suivi carte après carte, console de l'Architecte, cases vertes, souris ou infobulle sur le temple, autres résolutions.
 - Prix de Ritual en jeu : inventaire fermé, souris posée sur un objet, autres résolutions, orbes parfaits (chiffre III), orbe différé après lecture de son chiffre.
 - Le comportement sous Windows, l'overlay et les touches F1 à F9 du Suivi par-dessus le jeu depuis L'Établi.
 - Les autres onglets du Coffre en jeu, et les résolutions autres que 1440 px de haut (l'image est ramenée à cette taille).
@@ -53,6 +57,15 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.6.0 : module Temple d'Atziri (0.1.0)
+- Demandé par Liargo le 02/01/2027 : overlay de placement, plus un wiki des salles.
+- `capture.ps1` envoie une image de 360 px de haut toutes les 0,9 s ; console trouvée, `service.js` écrit « 1 » dans `ordre.txt` et elle passe à 1080 px au plus. `lecteur.js` (worker) lit et calcule. Une lecture ne compte qu'après deux images au même contenu. L'overlay couvre tout le jeu ; son panneau tient dans le vide entre les cartes et le losange.
+- Vraie capture de Liargo (2560 x 1440, pas dans le dépôt) : salles, paliers, 6 cartes, médaillon lus sans écart aux trois tailles ; les quatre bonus calculés sont ceux de « Temple Mods ». Ses 11 autres captures (coffre, Ritual...) ne sont pas prises pour un temple ; 40 à 75 ms chacune en 360 px.
+- Suivi d'un tour carte après carte et d'une salle perdue : contrôlé sur une console dessinée seulement (`tests/temple/console.js`).
+- Guide de joueur fourni par Liargo (Reddit, jeu 1.0), cité dans la page Règles. Il contredit Temple Solver sur deux points, écrits dans la page : les bouts isolés partent-ils en premier, et faut-il une longue chaîne. Le calcul suit Temple Solver ; le réglage « une seule longue chaîne » permet l'autre choix.
+- Pas certain : salles renforcées par l'Atelier des golems et le Maître-espion (les données brutes semblent les inverser). Une infobulle en jeu tranchera.
+- Pas fait : objectifs Expérience et Membres modifiés. Les noms français des paliers n'ont pas été trouvés.
 
 ## Changements de la 2.5.3 : Vaal Siphoner (Coffre 0.4.1)
 - Vu en jeu par Liargo le 02/01/2027 : « ? » sur une pile de Vaal Siphoner, dans une case libre. Son dessin manquait dans `icones.json` (`couleur`) ; c'était le seul objet de la page Currency de poe.ninja dans ce cas. Son prix y est, avec très peu d'échanges : il s'affiche avec ⚠.

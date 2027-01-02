@@ -1,0 +1,8 @@
+Le calcul des poses et la lecture de la console viennent de Temple Solver, par HonorCodes :
+https://github.com/HonorCodes/a-temple-solver (version 0736c57416b737151a4e9bd7e88016138079018a)
+Licence : Mozilla Public License 2.0, texte complet dans MOTEUR-LICENCE.txt.
+
+moteur.js et modeles.bin en sont tirés. Les fichiers d'origine, non modifiés, et notre couche (temple/moteur.mjs)
+sont publiés dans le dossier temple/ de https://github.com/Emerick-P/atelierpoe
+
+Les dessins des salles et des médaillons appartiennent à Grinding Gear Games. Projet de fan, non affilié.

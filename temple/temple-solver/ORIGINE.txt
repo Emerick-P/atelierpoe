@@ -1,0 +1,8 @@
+Ces fichiers viennent de Temple Solver, de HonorCodes : https://github.com/HonorCodes/a-temple-solver
+Version : commit 0736c57416b737151a4e9bd7e88016138079018a. Licence : MPL-2.0 (voir LICENSE).
+
+Ils sont copiés sans aucun changement. Seuls le calcul et la lecture d'image sont repris, pas la page du site.
+Notre couche est à part, dans ../moteur.mjs. Pour mettre à jour : recopier les mêmes fichiers d'un commit plus récent,
+changer le numéro ci-dessus, lancer bash temple/construire.sh, puis node tests/temple/moteur.js.
+
+Les dessins de images/ appartiennent à Grinding Gear Games.
