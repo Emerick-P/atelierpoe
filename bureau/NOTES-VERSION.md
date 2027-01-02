@@ -2,7 +2,9 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.7.0**, module Temple d'Atziri
+**Nouveau dans la 2.7.1** : ouvrir la carte du temple pendant le passage n'affiche plus de conseils de placement ni de médaillons. L'aide revient à la console, après la sortie. Les médaillons d'amélioration ont un numéro comme les cartes et disent quelle salle améliorer. Quand un boss est accessible, l'aide les utilise au lieu de les garder, si une salle y gagne nettement.
+
+**Dans la 2.7.0**, module Temple d'Atziri
 - Le plan du temple reste affiché en petit, à gauche, pendant le passage : plus besoin d'ouvrir la carte du jeu. Ce sont les salles lues sur la console avant d'entrer, sans ta position. L'app lit le journal du jeu (Client.txt) pour savoir quand tu entres et quand tu sors. À éteindre dans les réglages du module si tu n'en veux pas.
 - Médaillons : quand la route vers Atziri est ouverte, l'aide propose aussi les médaillons qui posent une salle utile. Elle dit lesquels garder.
 - Quand Atziri est accessible, l'aide signale si l'Architecte peut l'être aussi sans rien retirer aux autres salles. À faire après Atziri ; vaincre les deux peut coûter plus de salles.

@@ -6729,16 +6729,16 @@ var Temple = (() => {
       dispo.delete(choix.n);
       stock--;
     }
-    const spend = plan.spend.slice();
+    const spend = plan.spend.slice(), boss = !!etat.rush && ouverte;
     let b = mieux2.b;
     etat.inventory.forEach((k, n) => {
       if (k !== "upgrade" || spend.some((x) => x.n === n)) return;
       const actif = reachable(b), base = rapport(b, actif, regles), plein = etat.inventory.length - spend.length >= 4;
-      const choix = [...actif].filter((i) => b[i].id !== "path" && !b[i].upgraded && !b[i].locked && b[i].t < Math.min(cap, rooms[b[i].id].max) && !(b[i].id === "alchemy" && b[i].t > 1) && (plein || PAYANTES.has(b[i].id) && b[i].t > 1)).map((i) => {
+      const choix = [...actif].filter((i) => b[i].id !== "path" && !b[i].upgraded && !b[i].locked && b[i].t < Math.min(cap, rooms[b[i].id].max) && !(b[i].id === "alchemy" && b[i].t > 1) && (plein || boss || PAYANTES.has(b[i].id) && b[i].t > 1)).map((i) => {
         const x = raiseRoom(b, i, cap);
         return { i, x, gain: rapport(x, actif, regles) - base };
       }).sort((x, y) => y.gain - x.gain)[0];
-      if (choix?.gain > 0) {
+      if (choix?.gain > (boss && !plein && !(PAYANTES.has(b[choix.i].id) && b[choix.i].t > 1) ? SEUIL : 0)) {
         b = choix.x;
         spend.push({ n, i: choix.i });
       }
@@ -6935,7 +6935,7 @@ var Temple = (() => {
       });
       for (const s of plan.spend) {
         const k = etat.inventory[s.n];
-        if (k === "upgrade" || k === "lock") v.medaillons.push({ k, ...salle(fin, s.i), de: k === "upgrade" ? Math.max(1, fin[s.i].t - 1) : 0 });
+        if (k === "upgrade" || k === "lock") v.medaillons.push({ k, n: v.poses.length + v.medaillons.length + 1, ...salle(fin, s.i), de: k === "upgrade" ? Math.max(1, fin[s.i].t - 1) : 0 });
       }
       const pris = /* @__PURE__ */ new Set([...plan.spend.map((s) => s.n), ...plan.moves.map((m) => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n));
       v.zantipi = reste.includes("waystone");

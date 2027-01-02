@@ -108,14 +108,15 @@ function completer(etat, plan) {
     if (!choix) break
     mieux = { ...mieux, b: choix.b, r: choix.r }; poses.push({ index: choix.n, i: choix.i, ...apres }); dispo.delete(choix.n); stock--
   }
-  /* Médaillons de Quipolatl : pour amener au palier III une salle qui se vend, ou quand le sac déborde */
-  const spend = plan.spend.slice(); let b = mieux.b
+  /* Médaillons de Quipolatl : pour amener au palier III une salle qui se vend, ou quand le sac déborde.
+     Boss accessible ce tour : environ la moitié des salles partira, garder un médaillon ne protège rien. On s'en sert dès que le gain est net. */
+  const spend = plan.spend.slice(), boss = !!etat.rush && ouverte; let b = mieux.b
   etat.inventory.forEach((k, n) => {
     if (k !== 'upgrade' || spend.some(x => x.n === n)) return
     const actif = reachable(b), base = rapport(b, actif, regles), plein = etat.inventory.length - spend.length >= 4
-    const choix = [...actif].filter(i => b[i].id !== 'path' && !b[i].upgraded && !b[i].locked && b[i].t < Math.min(cap, rooms[b[i].id].max) && !(b[i].id === 'alchemy' && b[i].t > 1) && (plein || (PAYANTES.has(b[i].id) && b[i].t > 1)))
+    const choix = [...actif].filter(i => b[i].id !== 'path' && !b[i].upgraded && !b[i].locked && b[i].t < Math.min(cap, rooms[b[i].id].max) && !(b[i].id === 'alchemy' && b[i].t > 1) && (plein || boss || (PAYANTES.has(b[i].id) && b[i].t > 1)))
       .map(i => { const x = raiseRoom(b, i, cap); return { i, x, gain: rapport(x, actif, regles) - base } }).sort((x, y) => y.gain - x.gain)[0]
-    if (choix?.gain > 0) { b = choix.x; spend.push({ n, i: choix.i }) }
+    if (choix?.gain > (boss && !plein && !(PAYANTES.has(b[choix.i].id) && b[choix.i].t > 1) ? SEUIL : 0)) { b = choix.x; spend.push({ n, i: choix.i }) }
   })
   if (!poses.length && spend.length === plan.spend.length) return plan
   const p = { ...plan, board: b, moves: [...plan.moves, ...poses], skipped: mieux.reste, spend, ...(libre ? {} : { route: mieux.r }) }, fin = carryOut(etat, p)
@@ -252,7 +253,7 @@ export function vue(etat, plan) {
       const c = plan.cards[m.index], libreIci = !b[m.i], apres = libreIci ? place(b, m.i, tile(c.id, c.t, c.mask), regles.cap) : b
       v.poses.push({ n: n + 1, i: m.i, id: c.id, mask: c.mask, dessin: artwork[c.id], medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] }); b = apres
     })
-    for (const s of plan.spend) { const k = etat.inventory[s.n]; if (k === 'upgrade' || k === 'lock') v.medaillons.push({ k, ...salle(fin, s.i), de: k === 'upgrade' ? Math.max(1, fin[s.i].t - 1) : 0 }) }
+    for (const s of plan.spend) { const k = etat.inventory[s.n]; if (k === 'upgrade' || k === 'lock') v.medaillons.push({ k, n: v.poses.length + v.medaillons.length + 1, ...salle(fin, s.i), de: k === 'upgrade' ? Math.max(1, fin[s.i].t - 1) : 0 }) }
     const pris = new Set([...plan.spend.map(s => s.n), ...plan.moves.map(m => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n)) /* NaN pour une carte de la main */
     v.zantipi = reste.includes('waystone'); v.garder = reste.filter(k => k !== 'waystone')
     if (plan.sacrifice) v.cede = { i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t }

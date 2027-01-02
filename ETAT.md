@@ -5,13 +5,13 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.7.0 | plan du temple pendant le passage, médaillons |
+| App (`package.json`) | 2.7.1 | pas de conseil quand la carte du temple est ouverte en plein passage |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.2 | signets de Sevira reconnus |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
-| Temple d'Atziri (`temple`) | 0.3.0 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
+| Temple d'Atziri (`temple`) | 0.3.1 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -58,6 +58,11 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.7.1 : carte du temple ouverte en plein passage (0.3.1)
+- Signalé par Liargo avec une capture : la carte ouverte pendant le passage est la même console, et l'overlay proposait d'y poser des médaillons. Selon le journal (`IncursionTemple`), l'image est maintenant ignorée : ni conseil, ni changement du temple connu. Les salles finies y sont grises et mal lues (Alchimie lue Transcendent Barracks), ce qui aurait faussé aussi le petit plan.
+- Exception : la console de l'Architecte, reconnue à ses récompenses. Jamais vue sur une vraie capture. Si le journal est introuvable, l'ancien comportement reste.
+- Médaillons de Quipolatl : numérotés à la suite des cartes, action écrite. Si le boss de la route est accessible, `completer` les pose dès que le gain dépasse `SEUIL`, car le temple perd ensuite beaucoup de salles (50 % sur le relevé d'Atziri seule, un seul passage).
 
 ## Changements de la 2.7.0 : plan du temple pendant le passage, médaillons (0.3.0)
 - `journal.js` lit `Client.txt` (trouvé comme dans le Suivi) : `IncursionTemple` à l'entrée, une autre zone à la sortie. Vu dans le vrai journal de Liargo : aucune ligne par salle, aucune position. `plan.html`, qui ne montre que les cases reliées à l'entrée, est une petite fenêtre créée à l'entrée et supprimée à la sortie, à gauche sous les bonus actifs, 22,8 % de la hauteur du jeu au plus. Elle se cache quand la console est ouverte ou le jeu en arrière-plan.

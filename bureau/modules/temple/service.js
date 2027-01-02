@@ -36,9 +36,9 @@ const dire = m => { if (ouvrier) ouvrier.postMessage(m); };
 /* ---------- lecture de l'écran ---------- */
 const ORDRE = path.join(ctx.donnees, "ordre.txt"); let ordre = null;
 function demander(x) { if (x === ordre) return; ordre = x; try { fs.writeFileSync(ORDRE, x); } catch (e) { ctx.noter(e); } }
-let image = null, suivante = null, occupe = false, geo = null, rates = 0, doutes = 0, revoir = false;
+let image = null, suivante = null, occupe = false, geo = null, rates = 0, doutes = 0, revoir = false, passage = false;
 function capture(x, detail = "") { if (etat.capture !== x || String(etat.detail) !== String(detail)) { etat.capture = x; etat.detail = detail; pousser(); } }
-function fermer() { geo = null; doutes = 0; revoir = false; demander(""); montrer(false); montrerMini(); }
+function fermer() { geo = null; passage = false; doutes = 0; revoir = false; demander(""); montrer(false); montrerMini(); }
 function recu(t, px) {
   if (fini) return;
   devant = t.etat !== 0;
@@ -46,13 +46,15 @@ function recu(t, px) {
   if (t.etat === 2) { if (revoir && !occupe && image) envoyer(image); return; }
   const i = { ...t, px }; if (occupe) { suivante = i; return; } envoyer(i);
 }
-function envoyer(i) { occupe = true; image = i; if (over && !over.isDestroyed()) proteger(i.methode === 2); montrerMini(); dire({ t: "image", w: i.rw, h: i.rh, px: i.px, grande: !!i.grande }); }
+function envoyer(i) { occupe = true; image = i; if (over && !over.isDestroyed()) proteger(i.methode === 2); montrerMini(); dire({ t: "image", w: i.rw, h: i.rh, px: i.px, grande: !!i.grande, dedans: !!dedans }); }
 function lu(m) {
   occupe = false; const i = image, s = suivante; suivante = null;
   if (etat.capture === "attente" && !i) return;
   if (!m.console) { if (!geo || ++rates >= 2) { fermer(); capture("ferme"); } else revoir = true; }
   else if (m.petite) { rates = 0; demander("1"); if (!geo) capture("ouvre"); }
+  else if (m.passage) { rates = doutes = 0; revoir = !dedans; geo = m.geo; passage = true; montrer(false); montrerMini(); capture("passage"); }
   else {
+    passage = !!dedans && !!m.attend && !visible; /* console de l'Architecte : pas l'ancien conseil pendant la première lecture */
     rates = 0; geo = m.geo; revoir = !!m.attend; placer(i);
     if (!m.attend) { doutes = m.doute ? doutes + 1 : 0; capture(doutes > 1 ? "doute" : "lit"); if (!m.doute) releve(); }
     peindre(); montrer(true); montrerMini();
@@ -117,7 +119,7 @@ function placer(t) {
   over.setBounds(screen.screenToDipRect ? screen.screenToDipRect(null, r) : r);
 }
 function montrer(v) {
-  v = v && d.reglages.overlay; if (v === visible || !over || over.isDestroyed()) return; visible = v;
+  v = v && !passage && d.reglages.overlay; if (v === visible || !over || over.isDestroyed()) return; visible = v;
   if (v) { over.showInactive(); over.setAlwaysOnTop(true, "screen-saver"); } else over.hide();
 }
 function peindre() { if (pret && geo && vue) ctx.envoyer("overlay", { geo, vue, but: d.reglages.but, pourquoi: d.reglages.pourquoi, doute: doutes > 1 }); }
@@ -126,7 +128,7 @@ function peindre() { if (pret && geo && vue) ctx.envoyer("overlay", { geo, vue, 
 let mini = null, miniPret = false, miniVisible = false, miniRect = "", devant = false, dedans = "";
 /* le plan n'est juste que s'il a été lu depuis le dernier passage : en sortant, le temple perd des salles. Revenir dans le même passage garde la même graine. */
 function releve() { if (dedans) { if (d.graine === dedans) return; d.graine = dedans; } else if (d.lu) return; else d.lu = true; garder(); montrerMini(); }
-const journal = Journal.suivre(ctx.protege(g => { if (fini) return; dedans = g; if (g && d.lu) { d.lu = false; d.graine = g; garder(); } montrerMini(); }));
+const journal = Journal.suivre(ctx.protege(g => { if (fini) return; dedans = g; if (geo) revoir = true; /* la même image se lit autrement */ if (g && d.lu) { d.lu = false; d.graine = g; garder(); } montrerMini(); }));
 const dessinerMini = () => { if (miniPret && vue) ctx.envoyer("plan", vue.board); };
 function montrerMini() {
   const utile = !fini && !!dedans && d.graine === dedans && d.reglages.overlay && d.reglages.mini;
@@ -148,7 +150,7 @@ function menu() { ctx.menu = [{ label: ctx.langues.app === "fr" ? "Afficher l'ai
 
 /* ---------- page ---------- */
 let envoi = null;
-const photo = () => ({ etat, vue, reglages: d.reglages, annuler, ms, raccourci: raccourciOk, journal: journal.trouve, planVisible: !!mini && !mini.isDestroyed() && mini.isVisible() });
+const photo = () => ({ etat, vue, reglages: d.reglages, annuler, ms, raccourci: raccourciOk, journal: journal.trouve, aideVisible: visible, planVisible: !!mini && !mini.isDestroyed() && mini.isVisible() });
 const pousser = () => { if (!envoi) envoi = setTimeout(ctx.protege(() => { envoi = null; if (!fini) ctx.envoyer("etat", photo()); }), 60); };
 ctx.repondre("etat", photo);
 ctx.recevoir("regler", (e, k, v) => {
