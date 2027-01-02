@@ -5,13 +5,13 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.7.4 | Temple : médaillon d'Estazunti proposé sur l'Architecte |
+| App (`package.json`) | 2.7.5 | Temple : cadenas utilisé, carte Sacrifice Room lue, conseil de sacrifice, raccourcis en boucle refusés |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.2 | signets de Sevira reconnus |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
-| Temple d'Atziri (`temple`) | 0.3.4 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
+| Temple d'Atziri (`temple`) | 0.3.5 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -58,6 +58,14 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.7.5 : cadenas et raccourcis (0.3.5)
+- Signalé par Liargo (tour de 5 h 14) : Chemin en E8 qui fermait une boucle. Il raccourcissait la route de deux cases, ce que la 2.7.3 comptait comme un progrès. Seules les cases manquantes comptent maintenant (`trous`).
+- Juatalotli : `completer` le pose sur la salle de la route qui tient le plus de cases. Que tout ce qui mène à elle soit protégé est une déduction des relevés.
+- Un médaillon illisible était complété par Temple Solver d'après l'ancien sac (cadenas pris pour un Quipolatl). Il est maintenant laissé de côté jusqu'à ce qu'il soit lu, et le plan est refait.
+- Deux Chemins voisins se relient sans ouvertures face à face, dès que la nouvelle carte vise l'ancienne : confirmé en jeu par Liargo (E4 puis E3). Pourquoi l'app croyait E5 fermée (`converted`) reste inconnu.
+- Carte Sacrifice Room lue comme une Guardhouse : reproduit en ramenant sa capture à 1080 points de haut, la taille envoyée par `capture.ps1`. À 1440, elle est bien lue. `carteRouge` la reconnaît à sa couleur. Toujours essayer une capture à 1080.
+- Sacrifice : `sacrifier` donne la salle la moins utile quand la Chambre sacrificielle est au palier II. Le palier III ouvre l'appareil du Vaal Cultivation Orb (rankedboost.com, 1.0). Du I au II, seul le bonus de coffres rares monte (15 à 30 %) : laissé à Temple Solver. Une salle posée puis sacrifiée au même tour est dite en clair, et le sacrifice est numéroté à sa place.
 
 ## Changements de la 2.7.4 : médaillon d'Estazunti (0.3.4)
 - Il était toujours « à garder ». `estazunti` (`temple/moteur.mjs`) reprend `roomMedallions` de Temple Solver : proposé sur la Chambre de l'Architecte si le combat est prévu ce tour. Effet, une carte de salle restreinte de plus : rankedboost.com (guide 1.0). Hayoxi reste « à garder ».

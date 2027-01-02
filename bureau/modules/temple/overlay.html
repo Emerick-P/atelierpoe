@@ -5,7 +5,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-famil
 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .c{fill:rgb(255 205 86/.13);stroke:#ffd257;stroke-width:3}.c.palier{stroke:#8fe08a;fill:rgb(120 220 110/.16)}
 .b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font-weight:800;color:#141006;background:#ffd257;box-shadow:0 0 0 2px rgb(8 8 6/.85)}
-.b.non{background:#e5533d;color:#fff}.b.oui{background:#8fe08a}.b.palier{background:#8fe08a}
+.b.non{background:#e5533d;color:#fff}.b.oui{background:#8fe08a}.b.palier{background:#8fe08a}.c.non{stroke:#e5533d;fill:rgb(229 83 61/.16)}
 #p{position:absolute;background:rgb(12 11 8/.93);border:1px solid #80683a;border-radius:4px;padding:.55em .7em;line-height:1.3;box-sizing:border-box}
 #p h1{font-size:1.05em;margin:0 0 .3em;color:#ffd257;font-weight:700}#p ol,#p ul{list-style:none;margin:0;padding:0}#p li{display:flex;gap:.45em;margin:.22em 0}#p i{font-style:normal;font-weight:800;color:#141006;background:#ffd257;border-radius:50%;flex:none;width:1.45em;height:1.45em;line-height:1.45em;text-align:center;font-size:.88em}
 #p i.perte{background:#c9b489}#p i.palier,#p i.oui{background:#8fe08a}#p i.non{background:#e5533d;color:#fff}.g{position:absolute;transform:translate(-50%,-50%);object-fit:contain}.voie{stroke:#6b542a;fill:none}.voie.s{stroke:#d9bd7c}#p img,#p li svg{position:static;flex:none;width:1.9em;height:1.9em;margin:-.2em 0;object-fit:contain}#p .r{border-top:1px solid #80683a;margin-top:.45em;padding-top:.4em}#p .r b{color:#e6d3a3}#p .r.ok b{color:#8fe08a}
@@ -25,16 +25,18 @@ module_etabli.ecouter("overlay",({geo,vue:v,but,pourquoi,doute})=>{
   for(const q of poses){cadre(q.i,"");const[x,y]=pos(q.i);
     if(q.id==="path")chemin(svg,q.mask,x,y,dx*.9,dy*.9);else{const g=icone(q);g.className="g";g.style.cssText=`left:${x}px;top:${y}px;width:${dx*.92}px;height:${dx*.92}px`;z.append(g)}rond(q.i,q.n,"",-1)}
   for(const m of v.medaillons){if(!pris.has(m.i))cadre(m.i,"palier");rond(m.i,m.n,"palier",pris.has(m.i)?1:-1);seul.set(m.i,1)}
+  if(v.cede){const x=v.cede;if(!pris.has(x.i))cadre(x.i,"non");rond(x.i,x.n,"non",pris.has(x.i)?1:-1)}
   for(const x of v.eviter)if(!seul.has(x.i))rond(x.i,"✕","non",1);
   z.append(...ronds);
   /* le panneau tient dans le vide en haut à gauche du losange, entre les cartes et le temple : rien du jeu n'y est écrit */
   const p=T("div");p.id="p";const li=(ic,c,t,s)=>{const e=T("li"),b=T("span",t);e.append(T("i",ic,c),b);if(s)b.append(T("small",s));return e};
   p.append(T("h1",v.recompenses?tx("Console de l'Architecte","Architect's console"):Textes.BUTS[but].nom[L.a]));const ul=T("ul");
-  for(const q of poses){const e=li(q.n,"",`${carte(q.id)}, ${coord(q.i)}${q.medaillon?tx(", médaillon",", medallion"):""}`,pourquoi&&q.pourquoi[0]&&q.pourquoi[0].k!=="perte"?raison(q.pourquoi[0],true):"");e.children[0].after(icone(q));ul.append(e)}
+  const cede=()=>{ul.append(li(v.cede.n,"non",...L.cede(v.cede)))};let dit=!v.cede;
+  for(const q of poses){if(!dit&&q.n>v.cede.n){dit=true;cede()}const e=li(q.n,"",`${carte(q.id)}, ${coord(q.i)}${q.medaillon?tx(", médaillon",", medallion"):""}`,pourquoi&&q.pourquoi[0]&&q.pourquoi[0].k!=="perte"?raison(q.pourquoi[0],true):"");e.children[0].after(icone(q));ul.append(e)}
+  if(!dit)cede();
   for(const m of v.medaillons){const[t,s]=L.poseMedaille(m),e=li(m.n,"palier",t,s),g=T("img");g.src="images/"+({lock:"MedallionPreventDeletionOfRoom",extra:"MedallionExtraRewardRoom"}[m.k]||"MedallionLevelUpRoom")+".webp";g.alt="";e.children[0].after(g);ul.append(e)}
   if(v.zantipi)ul.append(li("▲","palier",L.medaille("waystone"),tx("ajoute un modificateur au temple","adds a modifier to the temple")));
   if(v.relancer)ul.append(li("↻","palier",L.medaille("reroll"),tx("relance les cartes avant de poser","reroll the cards before placing")));
-  if(v.cede)ul.append(li("†","non",nom("sacrificial"),tx("sacrifie ","sacrifice ")+salle(v.cede.id,v.cede.t,v.cede.i)));
   if(!ul.children.length)ul.append(T("li",v.boss?tx("Tout est posé.","Everything is placed."):v.main.length?tx("Aucune de ces cartes ne sert à ton objectif.","None of these cards helps your goal."):tx("Tout est posé.","Everything is placed.")));
   if(v.eviter.length)ul.append(li("✕","non",tx("N'utilise pas ces appareils","Do not use these devices")));
   if(v.gardees.length&&!v.relancer&&poses.length)ul.append(li("–","perte",tx("Reste en main : ","Left over: ")+v.gardees.map(c=>carte(c.id)).join(", ")));
