@@ -65,6 +65,7 @@
 - À la place d'origine de l'overlay du Suivi, les deux peuvent se toucher : déplacer celui du Suivi.
 - Position du joueur : abandonnée (Liargo), elle ne serait lisible que grande carte ouverte.
 - Médaillons d'Uromoti : Temple Solver les garde jusqu'à en avoir 4. `completer` pose maintenant ceux qui rapportent nettement plus qu'une salle ordinaire (`SEUIL`, un choix), si la route est ouverte ou s'il y en a plus de 2 en réserve. Objectifs Atziri et Butin sans longue chaîne seulement. L'overlay liste ceux à garder.
+- `aussiArchitecte` : ligne « Architecte aussi possible » quand Atziri est ouverte, en déplaçant une seule carte ou avec une carte ou un médaillon restant, sans perdre bonus, palier ni lien. Le cumul des pertes des deux boss est inconnu (guides 1.0 : alterner) ; Liargo fera un relevé avant/après.
 - Étoiles « À piller » retirées de l'overlay à sa demande, gardées dans la page.
 - Pertes, un passage réel comparé (sans boss connu) : Commandant D4 et Armurerie II D5 parties, peut-être un Chemin, sur environ 22 cases reliées, soit 9 à 14 %. Conforme à l'estimation de 10 %, mais un seul relevé.
 

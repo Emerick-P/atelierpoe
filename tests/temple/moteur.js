@@ -29,6 +29,10 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
     /* route pas finie : deux médaillons au plus restent en réserve, aucun n'est gaspillé avant */
     const e6 = { ...e, inventory: ['add:golem', 'add:generator'] }, v6 = T.vue(e6, T.calculer(e6)); ok('Atziri pas finie : 2 médaillons gardés', v6.atziri.ouverte || v6.garder.length === 2, v6.garder)
     for (const l of ['fr', 'en']) { const s = v5.garder.concat(['add:golem', 'extra']).map(X.pour(l, l).medailleCourte).join(); ok('médaillons, noms courts ' + l, !/undefined|Médaillon|Medallion/.test(s), s) }
+    /* Architecte en plus : proposé seulement si, une fois la carte posée là, il est relié et Atziri toujours ouverte */
+    const e7 = { ...e3, inventory: ['add:golem'] }, v7 = T.vue(e7, T.calculer(e7)), a7 = v7.atziri.architecte; ok('Architecte aussi possible', a7 && (a7.deja || a7.i >= 0), v7.atziri)
+    for (const l of ['fr', 'en']) ok('Architecte : texte ' + l, !/undefined|NaN/.test(X.pour(l, l).aussi({ id: 'golem', i: 21, medaillon: true }) + X.pour(l, l).aussi({ deja: true })))
+    ok('Architecte : rien tant qu\'Atziri est fermée', !v.atziri.architecte)
     const x = v.pertes; ok('pertes estimées', x.boss.nombre > x.calme.nombre && Object.values(x.calme.cases).every(n => n >= 0 && n <= 100) && x.calme.cases[76] === undefined, x) }
   /* un sacrifice dans le tour ne doit pas arrêter le calcul (défaut de la 2.6.0) */
   { let g = 5, n = 0; const R = k => (g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff) % k, ids = T.offered.filter(x => x !== 'sacrificial' && x !== 'sacrifice')

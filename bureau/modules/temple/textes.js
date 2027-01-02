@@ -180,6 +180,8 @@ function pour(app, jeu) {
     if (court) return [titre, tx(`Pas encore relié : ${reste}.`, `Not linked yet: ${reste}.`)];
     return [titre, tx(`Pas encore relié : ${reste}. `, `Not linked yet: ${reste}. `) + (cases.length ? tx("Cartes à espérer : ", "Cards to hope for: ") + cases.join(" ; ") + "." : tx("Il faut plusieurs cartes de plus.", "Several more cards are needed."))];
   };
+  /* l'Architecte en plus d'Atziri, quand il ne coûte rien aux autres salles */
+  const aussi = x => (x.deja ? tx("Architecte aussi possible", "Architect also possible") : tx("Architecte aussi possible : ", "Architect also possible: ") + carte(x.id) + (x.medaillon && x.de == null ? tx(" (médaillon)", " (medallion)") : "") + tx(" en ", " at ") + coord(x.i) + (x.de == null ? "" : tx(" au lieu de ", " instead of ") + coord(x.de))) + tx(". Après Atziri.", ". After Atziri.");
   const raison = (r, court) => { switch (r.k) {
     case "devient": return tx("devient ", "becomes ") + salle(r.id, r.t);
     case "transforme": return tx(`transforme ${carte(r.de)} (${coord(r.j)}) en ${salle(r.id, r.t)}`, `turns ${carte(r.de)} (${coord(r.j)}) into ${salle(r.id, r.t)}`);
@@ -192,7 +194,7 @@ function pour(app, jeu) {
     case "perte": return r.route ? tx("une salle de plus en bout, qui peut partir à la place d'une autre", "one more room at the end, which can go instead of another") : tx("sert de perte, pour protéger ta chaîne", "takes the losses, to protect your chain");
     case "ouvre": return tx("ouvre de la place pour la suite", "opens room for what comes next");
     default: return tx("prolonge ta chaîne", "extends your chain"); } };
-  return { a, g, tx, pk, coord, nom, carte, route, stat, medaille, medailleCourte, palier, salle, raison, appareil: x => pk(APPAREILS[x.quoi] || ["", ""]), romain: ROMAIN };
+  return { a, g, tx, pk, coord, nom, carte, route, aussi, stat, medaille, medailleCourte, palier, salle, raison, appareil: x => pk(APPAREILS[x.quoi] || ["", ""]), romain: ROMAIN };
 }
 return { NOMS, PALIERS, MEDAILLES, MEDAILLE_EFFET, STATS, SOUTIENT, FICHES, REGLES, SOURCE, GUIDE, MEDAILLE_CONSEIL, INCERTAIN, ATLAS, BUTS, APPAREILS, ROMAIN, pour };
 });

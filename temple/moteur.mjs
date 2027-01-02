@@ -219,6 +219,23 @@ function raisons(avant, apres, m, carte, etat) {
   else if (!l.length) l.push({ k: 'chaine' })
   return l
 }
+/** Atziri est ouverte : l'Architecte peut-il l'être aussi, sans rien retirer aux autres salles ? On déplace une seule carte du plan, ou on pose une carte ou un médaillon restant.
+    Rend { deja } ou { id, i, medaillon, de : case prévue au départ }, sinon null. Aucun bonus, palier, lien ne doit baisser. */
+function aussiArchitecte(etat, plan) {
+  const cible = architect(plan.board); if (cible < 0 || plan.sacrifice || plan.reroll) return null
+  if (reachable(plan.board).has(cible)) return { deja: true }
+  const regles = atlasRules(etat), { cap } = regles, { cards, moves } = plan
+  const jouer = l => { let b = etat.board; for (const { index, i } of l) { const c = cards[index], a = reachable(b), pres = adj[i].filter(j => a.has(j)); if (!eligible(b, i, c, pres, a)) return null; b = place(b, i, tile(c.id, c.t, c.mask), cap) } return b }
+  const base = jouer(moves); if (!base) return null
+  const a0 = reachable(base), t0 = displayedTotals(base, a0, regles), cases = adj[cible].filter(i => !base[i])
+  const bon = (b, quitte) => { if (!b || royalAtRisk(b)) return false; const a = reachable(b), t = displayedTotals(b, a, regles), r = routeVers(b)
+    return a.has(cible) && r?.etape === 'atziri' && r.ouverte && Object.keys(t0).every(k => (t[k] ?? 0) >= t0[k]) && [...a0].every(j => j === quitte || (a.has(j) && b[j].id === base[j].id && b[j].t >= base[j].t)) }
+  const rend = (n, i) => ({ id: cards[n].id, i, medaillon: !!cards[n].source })
+  for (const m of moves.toReversed()) for (const i of cases) if (!plan.spend.some(s => s.i === m.i) && bon(jouer([...moves.filter(x => x !== m), { ...m, i }]), m.i)) return { ...rend(m.index, i), de: m.i } /* les dernières poses d'abord : il a le temps de changer d'avis */
+  const libres = [...cards.keys()].filter(n => !moves.some(m => m.index === n)).sort((x, y) => !!cards[x].source - !!cards[y].source)
+  for (const n of libres) for (const i of cases) if (bon(jouer([...moves, { index: n, i }]))) return rend(n, i)
+  return null
+}
 const salle = (b, i) => ({ i, id: b[i].id, t: b[i].t })
 /** Tout ce que la page et l'overlay affichent, sans aucune phrase : les textes sont dans textes.js. */
 export function vue(etat, plan) {
@@ -248,6 +265,7 @@ export function vue(etat, plan) {
     for (const i of actif) if ((restricted.includes(fin[i].id) && !biomes.includes(fin[i].id)) || (fin[i].id === 'smithy' && fin[i].t >= 3 && !etat.rush)) v.piller.push(salle(fin, i))
   } catch (e) { v.erreur = String(e?.message || e) }
   if (etat.rush && !etat.run && !v.relancer) v.atziri = routeVers(fin)
+  if (plan && v.atziri?.etape === 'atziri' && v.atziri.ouverte) v.atziri.architecte = aussiArchitecte(etat, plan)
   if (!v.relancer) v.pertes = { calme: pertes(fin, false, regles.retention), boss: pertes(fin, true, regles.retention) }
   v.architecte = architect(board); v.deplacer = !etat.rush && !!layoutFor(etat)?.moveBoss
   return v

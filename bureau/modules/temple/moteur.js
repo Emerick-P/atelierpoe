@@ -6857,6 +6857,34 @@ var Temple = (() => {
     else if (!l.length) l.push({ k: "chaine" });
     return l;
   }
+  function aussiArchitecte(etat, plan) {
+    const cible = architect(plan.board);
+    if (cible < 0 || plan.sacrifice || plan.reroll) return null;
+    if (reachable(plan.board).has(cible)) return { deja: true };
+    const regles = atlasRules(etat), { cap } = regles, { cards, moves: moves2 } = plan;
+    const jouer = (l) => {
+      let b = etat.board;
+      for (const { index, i } of l) {
+        const c = cards[index], a = reachable(b), pres = adj[i].filter((j) => a.has(j));
+        if (!eligible(b, i, c, pres, a)) return null;
+        b = place(b, i, tile(c.id, c.t, c.mask), cap);
+      }
+      return b;
+    };
+    const base = jouer(moves2);
+    if (!base) return null;
+    const a0 = reachable(base), t0 = displayedTotals(base, a0, regles), cases = adj[cible].filter((i) => !base[i]);
+    const bon = (b, quitte) => {
+      if (!b || royalAtRisk(b)) return false;
+      const a = reachable(b), t = displayedTotals(b, a, regles), r = routeVers(b);
+      return a.has(cible) && r?.etape === "atziri" && r.ouverte && Object.keys(t0).every((k) => (t[k] ?? 0) >= t0[k]) && [...a0].every((j) => j === quitte || a.has(j) && b[j].id === base[j].id && b[j].t >= base[j].t);
+    };
+    const rend = (n, i) => ({ id: cards[n].id, i, medaillon: !!cards[n].source });
+    for (const m of moves2.toReversed()) for (const i of cases) if (!plan.spend.some((s) => s.i === m.i) && bon(jouer([...moves2.filter((x) => x !== m), { ...m, i }]), m.i)) return { ...rend(m.index, i), de: m.i };
+    const libres = [...cards.keys()].filter((n) => !moves2.some((m) => m.index === n)).sort((x, y) => !!cards[x].source - !!cards[y].source);
+    for (const n of libres) for (const i of cases) if (bon(jouer([...moves2, { index: n, i }]))) return rend(n, i);
+    return null;
+  }
   var salle = (b, i) => ({ i, id: b[i].id, t: b[i].t });
   function vue(etat, plan) {
     const board = etat.board, regles = atlasRules(etat), v = {
@@ -6930,6 +6958,7 @@ var Temple = (() => {
       v.erreur = String(e?.message || e);
     }
     if (etat.rush && !etat.run && !v.relancer) v.atziri = routeVers(fin);
+    if (plan && v.atziri?.etape === "atziri" && v.atziri.ouverte) v.atziri.architecte = aussiArchitecte(etat, plan);
     if (!v.relancer) v.pertes = { calme: pertes(fin, false, regles.retention), boss: pertes(fin, true, regles.retention) };
     v.architecte = architect(board);
     v.deplacer = !etat.rush && !!layoutFor(etat)?.moveBoss;

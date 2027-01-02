@@ -39,7 +39,7 @@ module_etabli.ecouter("overlay",({geo,vue:v,but,pourquoi,doute})=>{
   if(v.eviter.length)ul.append(li("✕","non",tx("N'utilise pas ces appareils","Do not use these devices")));
   if(v.gardees.length&&!v.relancer&&poses.length)ul.append(li("–","perte",tx("Reste en main : ","Left over: ")+v.gardees.map(c=>carte(c.id)).join(", ")));
   if(v.garder.length)ul.append(li("–","perte",tx("Médaillons à garder : ","Medallions to keep: ")+v.garder.map(L.medailleCourte).join(", ")));
-  p.append(ul);if(v.atziri){const[t,x,ok]=L.route(v.atziri,true),e=T("div",null,"r"+(ok?" ok":""));e.append(T("b",t));if(x)e.append(T("small",x));p.append(e)}
+  p.append(ul);if(v.atziri){const[t,x,ok]=L.route(v.atziri,true),e=T("div",null,"r"+(ok?" ok":""));e.append(T("b",t));if(x)e.append(T("small",x));if(v.atziri.architecte)e.append(T("small",L.aussi(v.atziri.architecte)));p.append(e)}
   if(doute)p.append(T("div",tx("Lecture gênée : écarte la souris du temple.","Hard to read: move the mouse off the temple."),"d"));
   z.append(p);const droite=pos(0)[0]-dx*6.25,gauche=Math.max(8,pos(0)[0]-dx*11.35);p.style.cssText=`left:${gauche}px;top:${H*.012}px;width:${droite-gauche}px`;
 });

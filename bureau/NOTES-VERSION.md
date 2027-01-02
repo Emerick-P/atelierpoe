@@ -5,6 +5,7 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 **Nouveau dans la 2.7.0**, module Temple d'Atziri
 - Le plan du temple reste affiché en petit, à gauche, pendant le passage : plus besoin d'ouvrir la carte du jeu. Ce sont les salles lues sur la console avant d'entrer, sans ta position. L'app lit le journal du jeu (Client.txt) pour savoir quand tu entres et quand tu sors. À éteindre dans les réglages du module si tu n'en veux pas.
 - Médaillons : quand la route vers Atziri est ouverte, l'aide propose aussi les médaillons qui posent une salle utile. Elle dit lesquels garder.
+- Quand Atziri est accessible, l'aide signale si l'Architecte peut l'être aussi sans rien retirer aux autres salles. À faire après Atziri ; vaincre les deux peut coûter plus de salles.
 - Les étoiles « À piller » ne sont plus affichées en jeu.
 
 **Dans la 2.6.2** : l'overlay du Temple ne montre plus que les cartes à poser, avec leur icône et leur numéro. Les cases déjà posées ou vides ne sont plus entourées. Les cartes qui manquent pour Atziri restent affichées dans l'app.
