@@ -1,7 +1,7 @@
 {
   "nom": { "fr": "Valeur du coffre", "en": "Stash value" },
   "resume": { "fr": "Lit ton coffre à l'écran, affiche les prix en jeu et calcule le total. Lit les prix sur poe.ninja.", "en": "Reads your stash on screen, shows prices in game and adds up the total. Prices from poe.ninja." },
-  "version": "0.4.1",
+  "version": "0.4.2",
   "page": "index.html",
   "service": "service.js",
   "reseau": ["poe.ninja"],
