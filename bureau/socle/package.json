@@ -1,7 +1,7 @@
 {
   "name": "etabli-poe2",
   "productName": "Etabli PoE2",
-  "version": "2.7.2",
+  "version": "2.7.3",
   "description": "L'Établi : comprendre, tester et suivre Path of Exile 2",
   "main": "main.js",
   "license": "MIT"

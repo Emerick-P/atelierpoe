@@ -2,7 +2,9 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.7.2** : plus de conseils sur l'écran « Close Temple » à la fin d'un passage. L'aide revient quand le temple est fermé.
+**Nouveau dans la 2.7.3** : avec l'objectif Atziri, l'aide du Temple ne referme plus de boucle de salles ou de Chemins, sauf si c'est le moyen d'atteindre le boss. Dans une boucle, le jeu peut retirer une case au milieu de la route. Le risque de perte en tient compte, et compte environ 50 % de pertes après Atziri.
+
+**Dans la 2.7.2** : plus de conseils sur l'écran « Close Temple » à la fin d'un passage. L'aide revient quand le temple est fermé.
 
 **Dans la 2.7.1** : ouvrir la carte du temple pendant le passage n'affiche plus de conseils de placement ni de médaillons. L'aide revient à la console, après la sortie. Les médaillons d'amélioration ont un numéro comme les cartes et disent quelle salle améliorer. Quand un boss est accessible, l'aide les utilise au lieu de les garder, si une salle y gagne nettement.
 

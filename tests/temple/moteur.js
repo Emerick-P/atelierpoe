@@ -36,6 +36,14 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
     /* deux médaillons d'amélioration et Atziri accessible : numérotés à la suite des cartes, le second sert aussi si une salle y gagne nettement */
     const e8 = { ...e3, inventory: ['upgrade', 'upgrade'] }, v8 = T.vue(e8, T.calculer(e8)); ok('Atziri ouverte : 2 améliorations', v8.medaillons.length + v8.garder.length === 2 && v8.medaillons.length > 0 && v8.medaillons.every((m, k) => m.n === v8.poses.length + k + 1 && m.de === m.t - 1), { m: v8.medaillons, g: v8.garder })
     for (const l of ['fr', 'en']) { const L = X.pour(l, l); ok('améliorations : textes ' + l, v8.medaillons.every(m => !/undefined|NaN/.test(L.poseMedaille(m).join())) && / \(1 (sur|of) 2\)$/.test(L.aGarder(['upgrade'], e8.inventory)), L.aGarder(['upgrade'], e8.inventory)) }
+    /* boucles : rien ne referme la route, tout se pose quand même, et l'Architecte reste relié */
+    { const I = c => 'ABCDEFGHI'.indexOf(c[0]) + 9 * (c[1] - 1), b = Array(81).fill(null), m = { E3: 15, E4: 5, E5: 15, E6: 7, E7: 15, D7: 15, D8: 15, D9: 11, E9: 15 }
+      for (const c in m) b[I(c)] = T.tile('path', 1, m[c]); b[I('C9')] = T.tile('generator'); b[I('B3')] = T.tile('architect')
+      const e9 = T.regler({ ...T.neuf(), board: b, hand: [T.tile('path', 1, 14), T.tile('synth'), T.tile('armoury'), T.tile('generator'), T.tile('path', 1, 3), T.tile('spymaster')], inventory: ['add:vault', 'upgrade', 'add:golem', 'extra'], phase: 'review' }, { but: 'atziri' }), v9 = T.vue(e9, T.calculer(e9)), f = v9.apres, a = [...T.reachable(f)], boucles = a.reduce((n, i) => n + T.linked(f, i).length, 0) / 2 - a.length + 1
+      ok('Atziri : aucune boucle fermée, tout posé, Architecte relié', boucles === 0 && !v9.gardees.length && v9.poses.length >= 7 && v9.atziri.ouverte && !f[I('E8')], { boucles, p: v9.poses.map(x => x.id + T.coord(x.i)) })
+      const g = f.slice(); g[I('E8')] = T.tile('synth'); const avant = T.pertes(f, 'atziri').cases, apres = T.pertes(g, 'atziri').cases
+      ok('pertes : une case de boucle peut partir', apres[I('E8')] > 0 && avant[I('D9')] === 0 && apres[I('D9')] > 0, { e8: apres[I('E8')], d9: [avant[I('D9')], apres[I('D9')]] })
+      ok('pertes : plus après Atziri qu\'après l\'Architecte', T.pertes(f, 'atziri').nombre > T.pertes(f, 'architect').nombre) }
     const x = v.pertes; ok('pertes estimées', x.boss.nombre > x.calme.nombre && Object.values(x.calme.cases).every(n => n >= 0 && n <= 100) && x.calme.cases[76] === undefined, x) }
   /* un sacrifice dans le tour ne doit pas arrêter le calcul (défaut de la 2.6.0) */
   { let g = 5, n = 0; const R = k => (g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff) % k, ids = T.offered.filter(x => x !== 'sacrificial' && x !== 'sacrifice')

@@ -5,13 +5,13 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.7.2 | pas de conseil en plein passage ni sur l'écran « Close Temple » |
+| App (`package.json`) | 2.7.3 | Temple : plus de boucles, pertes plus justes |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.2 | signets de Sevira reconnus |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
-| Temple d'Atziri (`temple`) | 0.3.2 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
+| Temple d'Atziri (`temple`) | 0.3.3 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -58,6 +58,12 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.7.3 : boucles du temple (0.3.3)
+- Signalé par Liargo : une case de sa route, dans une boucle, est partie après Atziri. Règle retenue : ne part qu'une case dont le départ ne coupe rien. Après ses trois passages avec boss, le reste est d'un seul tenant ; au hasard, cela arriverait au mieux dans 29 % des cas (Architecte) et 2 % (Atziri). Même avis : allthings.how, « snake temple », cité pour la 1.0.1. Le jeu ne publie rien.
+- `ferme` et `sansBoucle` (`temple/moteur.mjs`) : objectif Atziri seulement. Une pose qui ferme une boucle est refusée, sauf si elle rapproche du boss ; celles de Temple Solver sont reprises et la carte va ailleurs. Objectif Butin inchangé.
+- 88 temples tirés au sort, 352 tours : boucles ajoutées par tour 4,5 avant, 0,3 après ; route ouverte autant de fois ; cartes non posées 0,12 par tour avant, 0,17 après. Calcul : 0,6 s au plus contre 0,2.
+- `pertes` : case de boucle retirable, 30 % après l'Architecte, 50 % après Atziri (deux passages relevés : 50 et 57 %). Le calcul de Temple Solver garde son propre modèle.
 
 ## Changements de la 2.7.2 : écran « Close Temple » (0.3.2)
 - Signalé par Liargo avec une capture : en fin de passage, la zone est déjà `IncursionHubEndgame` et l'overlay proposait encore des poses, sur le temple d'avant les pertes. `boutonRouge` (`lecteur.js`) reconnaît le bouton à sa couleur, donc dans toutes les langues. Sur ses captures : 56 % de points rouges pour « Close Temple », 3 % au plus pour « Run Temple » (orange au survol) et « Place a Room ». Image ignorée, comme en plein passage.
