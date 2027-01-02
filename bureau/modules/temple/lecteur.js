@@ -26,7 +26,10 @@ parentPort.on("message", async m => {
       if (!r) { dernier = ""; return parentPort.postMessage({ t: "lu", console: false, duree }); }
       const g = r.geometry, geo = { x: g.x / m.w, y: g.y / m.h, dx: g.dx / m.h, dy: g.dy / m.h };
       if (!m.grande) return parentPort.postMessage({ t: "lu", console: true, petite: true, geo, duree });
-      const photo = T.photoDe(r), pareil = photo.print === dernier; dernier = photo.print;
+      const photo = T.photoDe(r);
+      /* carte ouverte en plein passage : rien à poser, et les salles finies sont grises, donc mal lues. On n'y touche pas, sauf console de l'Architecte (rewards). */
+      if (m.dedans && !photo.rewards) { dernier = ""; return parentPort.postMessage({ t: "lu", console: true, geo, duree, passage: true }); }
+      const pareil = photo.print === dernier; dernier = photo.print;
       /* une image ne compte qu'après deux lectures identiques : une animation ou une infobulle peut cacher une salle */
       if (!pareil) return parentPort.postMessage({ t: "lu", console: true, geo, duree, attend: true });
       const s = T.suivre(etat, plan, photo);

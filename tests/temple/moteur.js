@@ -33,6 +33,9 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
     const e7 = { ...e3, inventory: ['add:golem'] }, v7 = T.vue(e7, T.calculer(e7)), a7 = v7.atziri.architecte; ok('Architecte aussi possible', a7 && (a7.deja || a7.i >= 0), v7.atziri)
     for (const l of ['fr', 'en']) ok('Architecte : texte ' + l, !/undefined|NaN/.test(X.pour(l, l).aussi({ id: 'golem', i: 21, medaillon: true }) + X.pour(l, l).aussi({ deja: true })))
     ok('Architecte : rien tant qu\'Atziri est fermée', !v.atziri.architecte)
+    /* deux médaillons d'amélioration et Atziri accessible : numérotés à la suite des cartes, le second sert aussi si une salle y gagne nettement */
+    const e8 = { ...e3, inventory: ['upgrade', 'upgrade'] }, v8 = T.vue(e8, T.calculer(e8)); ok('Atziri ouverte : 2 améliorations', v8.medaillons.length + v8.garder.length === 2 && v8.medaillons.length > 0 && v8.medaillons.every((m, k) => m.n === v8.poses.length + k + 1 && m.de === m.t - 1), { m: v8.medaillons, g: v8.garder })
+    for (const l of ['fr', 'en']) { const L = X.pour(l, l); ok('améliorations : textes ' + l, v8.medaillons.every(m => !/undefined|NaN/.test(L.poseMedaille(m).join())) && / \(1 (sur|of) 2\)$/.test(L.aGarder(['upgrade'], e8.inventory)), L.aGarder(['upgrade'], e8.inventory)) }
     const x = v.pertes; ok('pertes estimées', x.boss.nombre > x.calme.nombre && Object.values(x.calme.cases).every(n => n >= 0 && n <= 100) && x.calme.cases[76] === undefined, x) }
   /* un sacrifice dans le tour ne doit pas arrêter le calcul (défaut de la 2.6.0) */
   { let g = 5, n = 0; const R = k => (g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff) % k, ids = T.offered.filter(x => x !== 'sacrificial' && x !== 'sacrifice')
