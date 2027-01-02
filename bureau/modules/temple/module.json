@@ -1,7 +1,7 @@
 {
   "nom": { "fr": "Temple d'Atziri", "en": "Atziri's Temple" },
   "resume": { "fr": "Dit où poser tes salles selon ton objectif, en jeu et dans l'app. Explique chaque salle, ses liens et ses bonus.", "en": "Shows where to place your rooms for your goal, in game and in the app. Explains every room, its links and bonuses." },
-  "version": "0.3.5",
+  "version": "0.3.6",
   "page": "index.html",
   "service": "service.js",
   "parDefaut": false,

@@ -6896,14 +6896,20 @@ var Temple = (() => {
       for (const i of depart) if (b[i] && restricted.includes(b[i].id) && !b[i].locked && hasard(CENT) >= garde * 100) oter(i);
       const avant = partis.size;
       while (partis.size - avant < nombre) {
-        const l = [...actif].filter((i) => i !== ENTREE && jouee(b[i])), libres = l.filter((i) => {
+        const l = [...actif].filter((i2) => i2 !== ENTREE && jouee(b[i2])), tenus = [...actif].filter((i2) => aNous(b[i2]));
+        const libres = new Set(l.filter((i2) => {
           const x = b.slice();
-          x[i] = null;
+          x[i2] = null;
           const a = reachable(x);
-          return l.every((j) => j === i || a.has(j));
-        });
-        if (!libres.length) break;
-        oter(hasard(libres));
+          return tenus.every((j) => j === i2 || a.has(j));
+        })), choix = l.filter((i2) => libres.has(i2) || b[i2].id !== "path");
+        if (!choix.length) break;
+        const i = hasard(choix);
+        if (libres.has(i)) oter(i);
+        else {
+          partis.add(i);
+          b[i] = tile("path", 1, b[i].mask);
+        }
       }
       for (const i of partis) n.set(i, n.get(i) + 1);
     }

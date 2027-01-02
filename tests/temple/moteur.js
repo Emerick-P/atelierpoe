@@ -63,6 +63,9 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
       const g = f.slice(); g[I('E8')] = T.tile('synth'); const avant = T.pertes(f, 'atziri').cases, apres = T.pertes(g, 'atziri').cases
       ok('pertes : une case de boucle peut partir', apres[I('E8')] > 0 && avant[I('D9')] === 0 && apres[I('D9')] > 0, { e8: apres[I('E8')], d9: [avant[I('D9')], apres[I('D9')]] })
       ok('pertes : plus après Atziri qu\'après l\'Architecte', T.pertes(f, 'atziri').nombre > T.pertes(f, 'architect').nombre) }
+    /* relevé du 2 janvier : Juatalotli en E1, la ligne reste entière, et le Dépôt E2 devient un Chemin */
+    { const b = Array(81).fill(null), I = c => 'ABCDEFGHI'.indexOf(c[0]) + 9 * (c[1] - 1); for (const c of ['E9', 'E8', 'E7', 'E6', 'E5', 'E4', 'E3']) b[I(c)] = T.tile('path'); b[I('E2')] = T.tile('armoury'); b[I('E1')] = { ...T.tile('alchemy'), locked: true }; b[I('F5')] = T.tile('golem'); b[I('D7')] = T.tile('synth')
+      const c = T.pertes(b, 'atziri').cases; ok('pertes : Juatalotli tient la ligne, une salle du milieu peut être vidée', ['E1', 'E3', 'E5', 'E8'].every(k => c[I(k)] === 0) && c[I('E2')] > 0 && c[I('F5')] > 0, c) }
     const x = v.pertes; ok('pertes estimées', x.boss.nombre > x.calme.nombre && Object.values(x.calme.cases).every(n => n >= 0 && n <= 100) && x.calme.cases[76] === undefined, x) }
   /* un sacrifice dans le tour ne doit pas arrêter le calcul (défaut de la 2.6.0) */
   { let g = 5, n = 0; const R = k => (g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff) % k, ids = T.offered.filter(x => x !== 'sacrificial' && x !== 'sacrifice')
