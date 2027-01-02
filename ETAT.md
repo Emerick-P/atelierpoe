@@ -75,7 +75,7 @@
 - Pas certain : salles renforcées par l'Atelier des golems et le Maître-espion (les données brutes semblent les inverser). Une infobulle en jeu tranchera.
 - Pas fait : objectifs Expérience et Membres modifiés. Les noms français des paliers n'ont pas été trouvés.
 
-## Coffre 0.4.2 : signets de Sevira (pas encore publié)
+## Coffre 0.4.2 : signets de Sevira (dans la 2.6.1)
 - Vu en jeu par Liargo le 02/01/2027 : « ? » sur les trois signets de Sevira (First, Second, Third), rangés dans des cases libres. Leurs dessins manquaient dans `icones.json` (`couleur`). Prix : page Fragments de poe.ninja.
 - Même défaut corrigé d'avance pour 13 autres objets d'une case de cette page (fragments de crise, Fates, Simulacrum et ses éclats, Raven's Reflection, Kulemak's Invitation...), s'ils sont posés dans une case libre.
 - Pas faits : les clés de Reliquaire (pas de pile, donc pas de quantité à lire), Origin Core et les autres objets de plus d'une case, les runes parfaites, Perfect Flux et les minerais étoilés.
