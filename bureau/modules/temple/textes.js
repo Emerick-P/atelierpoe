@@ -167,7 +167,7 @@ function pour(app, jeu) {
   const nom = id => NOMS[id] ? NOMS[id][g] : id, stat = k => STATS[k] ? STATS[k][g] : k, medaille = k => { const [m, id] = k.split(":"); return MEDAILLES[m][g] + (id ? " (" + nom(id) + ")" : ""); };
   const medailleCourte = k => k.startsWith("add:") ? carte(k.slice(4)) : medaille(k).replace(/^Médaillon (de |d')|'s Medallion$/, "");
   /* action d'un médaillon posé sur une salle : [salle et case, quoi faire] */
-  const poseMedaille = m => [carte(m.id, m.de || m.t) + ", " + coord(m.i), m.k === "lock" ? tx("protéger avec ", "protect with ") + medaille(m.k) : tx(`améliorer du palier ${ROMAIN[m.de]} au ${ROMAIN[m.t]} avec `, `upgrade from tier ${ROMAIN[m.de]} to ${ROMAIN[m.t]} with `) + medaille(m.k)];
+  const poseMedaille = m => [carte(m.id, m.de || m.t) + ", " + coord(m.i), m.k === "extra" ? tx("une salle restreinte de plus après le boss, avec ", "one more restricted room after the boss, with ") + medaille(m.k) : m.k === "lock" ? tx("protéger avec ", "protect with ") + medaille(m.k) : tx(`améliorer du palier ${ROMAIN[m.de]} au ${ROMAIN[m.t]} avec `, `upgrade from tier ${ROMAIN[m.de]} to ${ROMAIN[m.t]} with `) + medaille(m.k)];
   /* médaillons à garder ; « 1 sur 2 » quand une partie seulement est utilisée */
   const aGarder = (l, sac) => [...new Set(l)].map(k => { const n = l.filter(x => x === k).length, t = sac.filter(x => x === k).length; return medailleCourte(k) + (t > 1 ? tx(` (${n} sur ${t})`, ` (${n} of ${t})`) : ""); }).join(", ");
   const palier = (id, t) => { const p = PALIERS[id]?.[t - 1]; return Array.isArray(p) ? p[g] : p || ""; }, salle = (id, t, i) => nom(id) + (t > 1 ? " " + ROMAIN[t] : "") + (i == null ? "" : " " + tx("en ", "at ") + coord(i));

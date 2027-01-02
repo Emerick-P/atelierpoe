@@ -6787,7 +6787,9 @@ var Temple = (() => {
   var vider = (etat) => ({ ...emptyTemple(etat), phase: "plan" });
   function valider(etat, plan) {
     if (!plan || etat.encounter) return etat;
-    return libre({ ...etat, board: plan.board, hand: [], sacrifice: false, inventory: medallionUse(etat, { ...plan, reroll: false }).inventory });
+    const poses = estazunti(etat, plan), pris = new Set(poses.map((a) => a.n)), board = plan.board.slice();
+    for (const { i } of poses) board[i] = { ...board[i], extra: true };
+    return libre({ ...etat, board, hand: [], sacrifice: false, inventory: medallionUse(etat, { ...plan, reroll: false }).left.filter((x) => !pris.has(x.n)).map((x) => x.item) });
   }
   function ouvrirModeles(b) {
     const v = new DataView(b.buffer, b.byteOffset), n = v.getUint32(0, true), t = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), m = /* @__PURE__ */ new Map();
@@ -6905,6 +6907,7 @@ var Temple = (() => {
     for (const n of libres) for (const i of cases) if (bon(jouer([...moves2, { index: n, i }]))) return rend(n, i);
     return null;
   }
+  var estazunti = (etat, plan) => roomMedallions(etat, plan).filter((a) => a.item === "extra");
   var salle = (b, i) => ({ i, id: b[i].id, t: b[i].t });
   function vue(etat, plan) {
     const board = etat.board, regles = atlasRules(etat), v = {
@@ -6957,7 +6960,9 @@ var Temple = (() => {
         const k = etat.inventory[s.n];
         if (k === "upgrade" || k === "lock") v.medaillons.push({ k, n: v.poses.length + v.medaillons.length + 1, ...salle(fin, s.i), de: k === "upgrade" ? Math.max(1, fin[s.i].t - 1) : 0 });
       }
-      const pris = /* @__PURE__ */ new Set([...plan.spend.map((s) => s.n), ...plan.moves.map((m) => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n));
+      const surBoss = estazunti(etat, plan);
+      for (const a of surBoss) v.medaillons.push({ k: "extra", n: v.poses.length + v.medaillons.length + 1, ...salle(fin, a.i), de: 0 });
+      const pris = /* @__PURE__ */ new Set([...surBoss.map((a) => a.n), ...plan.spend.map((s) => s.n), ...plan.moves.map((m) => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n));
       v.zantipi = reste.includes("waystone");
       v.garder = reste.filter((k) => k !== "waystone");
       if (plan.sacrifice) v.cede = { i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t };

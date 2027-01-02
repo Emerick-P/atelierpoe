@@ -31,7 +31,7 @@ module_etabli.ecouter("overlay",({geo,vue:v,but,pourquoi,doute})=>{
   const p=T("div");p.id="p";const li=(ic,c,t,s)=>{const e=T("li"),b=T("span",t);e.append(T("i",ic,c),b);if(s)b.append(T("small",s));return e};
   p.append(T("h1",v.recompenses?tx("Console de l'Architecte","Architect's console"):Textes.BUTS[but].nom[L.a]));const ul=T("ul");
   for(const q of poses){const e=li(q.n,"",`${carte(q.id)}, ${coord(q.i)}${q.medaillon?tx(", médaillon",", medallion"):""}`,pourquoi&&q.pourquoi[0]&&q.pourquoi[0].k!=="perte"?raison(q.pourquoi[0],true):"");e.children[0].after(icone(q));ul.append(e)}
-  for(const m of v.medaillons){const[t,s]=L.poseMedaille(m),e=li(m.n,"palier",t,s),g=T("img");g.src="images/"+(m.k==="lock"?"MedallionPreventDeletionOfRoom":"MedallionLevelUpRoom")+".webp";g.alt="";e.children[0].after(g);ul.append(e)}
+  for(const m of v.medaillons){const[t,s]=L.poseMedaille(m),e=li(m.n,"palier",t,s),g=T("img");g.src="images/"+({lock:"MedallionPreventDeletionOfRoom",extra:"MedallionExtraRewardRoom"}[m.k]||"MedallionLevelUpRoom")+".webp";g.alt="";e.children[0].after(g);ul.append(e)}
   if(v.zantipi)ul.append(li("▲","palier",L.medaille("waystone"),tx("ajoute un modificateur au temple","adds a modifier to the temple")));
   if(v.relancer)ul.append(li("↻","palier",L.medaille("reroll"),tx("relance les cartes avant de poser","reroll the cards before placing")));
   if(v.cede)ul.append(li("†","non",nom("sacrificial"),tx("sacrifie ","sacrifice ")+salle(v.cede.id,v.cede.t,v.cede.i)));

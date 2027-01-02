@@ -5,7 +5,7 @@ import { rooms, biomes, restricted, offered, medallionRooms } from './temple-sol
 import { adj, coord, connects, direction, linked, looseTiles, reachable } from './temple-solver/connections.mjs'
 import { adjustTiers, afterRun, atlasRules, atziriDoor, device, displayedTotals, eligible, layoutFor, lootValue, lowersTier, minimum, options, paths, place, possibleDraws, raiseRoom, rewardValue, royalAtRisk, sealsLab, tile, totals } from './temple-solver/engine.mjs'
 import { bossRoute, companions, doorsNeed, waitsForAtziri } from './temple-solver/rush.mjs'
-import { demo, editTile, emptyTemple, initial, medallionUse, medallions, planTurn, restore } from './temple-solver/state.mjs'
+import { demo, editTile, emptyTemple, initial, medallionUse, medallions, planTurn, restore, roomMedallions } from './temple-solver/state.mjs'
 import { architect, planEncounter } from './temple-solver/encounters.mjs'
 import { carryOut, chamber, cleared } from './temple-solver/sacrifice.mjs'
 import { advise } from './temple-solver/visits.mjs'
@@ -160,7 +160,8 @@ export const vider = etat => ({ ...emptyTemple(etat), phase: 'plan' })
 /** le tour a été posé dans le jeu : le plan devient le temple */
 export function valider(etat, plan) {
   if (!plan || etat.encounter) return etat
-  return libre({ ...etat, board: plan.board, hand: [], sacrifice: false, inventory: medallionUse(etat, { ...plan, reroll: false }).inventory })
+  const poses = estazunti(etat, plan), pris = new Set(poses.map(a => a.n)), board = plan.board.slice(); for (const { i } of poses) board[i] = { ...board[i], extra: true }
+  return libre({ ...etat, board, hand: [], sacrifice: false, inventory: medallionUse(etat, { ...plan, reroll: false }).left.filter(x => !pris.has(x.n)).map(x => x.item) })
 }
 
 /* ---------- lecture de l'écran ---------- */
@@ -254,6 +255,8 @@ function aussiArchitecte(etat, plan) {
   for (const n of libres) for (const i of cases) if (bon(jouer([...moves, { index: n, i }]))) return rend(n, i)
   return null
 }
+/** Estazunti se pose sur la Chambre de l'Architecte avant de le combattre : une carte de salle restreinte de plus */
+const estazunti = (etat, plan) => roomMedallions(etat, plan).filter(a => a.item === 'extra')
 const salle = (b, i) => ({ i, id: b[i].id, t: b[i].t })
 /** Tout ce que la page et l'overlay affichent, sans aucune phrase : les textes sont dans textes.js. */
 export function vue(etat, plan) {
@@ -271,7 +274,8 @@ export function vue(etat, plan) {
       v.poses.push({ n: n + 1, i: m.i, id: c.id, mask: c.mask, dessin: artwork[c.id], medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] }); b = apres
     })
     for (const s of plan.spend) { const k = etat.inventory[s.n]; if (k === 'upgrade' || k === 'lock') v.medaillons.push({ k, n: v.poses.length + v.medaillons.length + 1, ...salle(fin, s.i), de: k === 'upgrade' ? Math.max(1, fin[s.i].t - 1) : 0 }) }
-    const pris = new Set([...plan.spend.map(s => s.n), ...plan.moves.map(m => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n)) /* NaN pour une carte de la main */
+    const surBoss = estazunti(etat, plan); for (const a of surBoss) v.medaillons.push({ k: 'extra', n: v.poses.length + v.medaillons.length + 1, ...salle(fin, a.i), de: 0 })
+    const pris = new Set([...surBoss.map(a => a.n), ...plan.spend.map(s => s.n), ...plan.moves.map(m => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n)) /* NaN pour une carte de la main */
     v.zantipi = reste.includes('waystone'); v.garder = reste.filter(k => k !== 'waystone')
     if (plan.sacrifice) v.cede = { i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t }
     v.relancer = !!plan.reroll; v.gardees = plan.skipped.map(n => etat.hand[n]).filter(Boolean); v.route = plan.route?.tiles ?? []

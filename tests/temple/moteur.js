@@ -41,6 +41,11 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
       for (const c in m) b[I(c)] = T.tile('path', 1, m[c]); b[I('C9')] = T.tile('generator'); b[I('B3')] = T.tile('architect')
       const e9 = T.regler({ ...T.neuf(), board: b, hand: [T.tile('path', 1, 14), T.tile('synth'), T.tile('armoury'), T.tile('generator'), T.tile('path', 1, 3), T.tile('spymaster')], inventory: ['add:vault', 'upgrade', 'add:golem', 'extra'], phase: 'review' }, { but: 'atziri' }), v9 = T.vue(e9, T.calculer(e9)), f = v9.apres, a = [...T.reachable(f)], boucles = a.reduce((n, i) => n + T.linked(f, i).length, 0) / 2 - a.length + 1
       ok('Atziri : aucune boucle fermée, tout posé, Architecte relié', boucles === 0 && !v9.gardees.length && v9.poses.length >= 7 && v9.atziri.ouverte && !f[I('E8')], { boucles, p: v9.poses.map(x => x.id + T.coord(x.i)) })
+      const m9 = v9.medaillons.find(m => m.k === 'extra'), e10 = T.valider(e9, T.calculer(e9))
+      ok('Estazunti : sur l\'Architecte relié, plus à garder', m9?.i === I('B3') && m9.n === v9.poses.length + v9.medaillons.length && !v9.garder.includes('extra'), { m: v9.medaillons, g: v9.garder })
+      ok('Estazunti : une fois posé, plus proposé', !e10.inventory.includes('extra') && e10.board[I('B3')].extra === true && !T.vue({ ...e10, inventory: ['extra'] }, T.calculer({ ...e10, inventory: ['extra'] })).medaillons.length, e10.inventory)
+      const seul = { ...e9, hand: [], inventory: ['extra'] }, v11 = T.vue(seul, T.calculer(seul)); ok('Estazunti : gardé si l\'Architecte n\'est pas relié', !v11.medaillons.length && v11.garder.includes('extra'), v11.medaillons)
+      for (const l of ['fr', 'en']) ok('Estazunti : texte ' + l, m9 && !/undefined|NaN|null/.test(X.pour(l, l).poseMedaille(m9).join()))
       const g = f.slice(); g[I('E8')] = T.tile('synth'); const avant = T.pertes(f, 'atziri').cases, apres = T.pertes(g, 'atziri').cases
       ok('pertes : une case de boucle peut partir', apres[I('E8')] > 0 && avant[I('D9')] === 0 && apres[I('D9')] > 0, { e8: apres[I('E8')], d9: [avant[I('D9')], apres[I('D9')]] })
       ok('pertes : plus après Atziri qu\'après l\'Architecte', T.pertes(f, 'atziri').nombre > T.pertes(f, 'architect').nombre) }
