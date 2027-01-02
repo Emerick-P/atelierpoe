@@ -9,7 +9,7 @@
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
-| Valeur du coffre | 0.4.1 | Vaal Siphoner reconnu |
+| Valeur du coffre | 0.4.2 | signets de Sevira reconnus |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
 | Temple d'Atziri (`temple`) | 0.1.0 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
@@ -66,6 +66,12 @@
 - Guide de joueur fourni par Liargo (Reddit, jeu 1.0), cité dans la page Règles. Il contredit Temple Solver sur deux points, écrits dans la page : les bouts isolés partent-ils en premier, et faut-il une longue chaîne. Le calcul suit Temple Solver ; le réglage « une seule longue chaîne » permet l'autre choix.
 - Pas certain : salles renforcées par l'Atelier des golems et le Maître-espion (les données brutes semblent les inverser). Une infobulle en jeu tranchera.
 - Pas fait : objectifs Expérience et Membres modifiés. Les noms français des paliers n'ont pas été trouvés.
+
+## Coffre 0.4.2 : signets de Sevira (pas encore publié)
+- Vu en jeu par Liargo le 02/01/2027 : « ? » sur les trois signets de Sevira (First, Second, Third), rangés dans des cases libres. Leurs dessins manquaient dans `icones.json` (`couleur`). Prix : page Fragments de poe.ninja.
+- Même défaut corrigé d'avance pour 13 autres objets d'une case de cette page (fragments de crise, Fates, Simulacrum et ses éclats, Raven's Reflection, Kulemak's Invitation...), s'ils sont posés dans une case libre.
+- Pas faits : les clés de Reliquaire (pas de pile, donc pas de quantité à lire), Origin Core et les autres objets de plus d'une case, les runes parfaites, Perfect Flux et les minerais étoilés.
+- Contrôlé sous Linux : `tests/coffre.js` (76 dessins, 0 confusion) et la capture de Liargo : trois « ? » avant, les trois bons signets x 1 après (ressemblance 0,98). Pas encore vu en jeu.
 
 ## Changements de la 2.5.3 : Vaal Siphoner (Coffre 0.4.1)
 - Vu en jeu par Liargo le 02/01/2027 : « ? » sur une pile de Vaal Siphoner, dans une case libre. Son dessin manquait dans `icones.json` (`couleur`) ; c'était le seul objet de la page Currency de poe.ninja dans ce cas. Son prix y est, avec très peu d'échanges : il s'affiche avec ⚠.
