@@ -5,13 +5,13 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.6.0 | module Temple d'Atziri |
+| App (`package.json`) | 2.6.1 | Temple : objectif Atziri corrigé |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.1 | Vaal Siphoner reconnu |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
-| Temple d'Atziri (`temple`) | 0.1.0 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
+| Temple d'Atziri (`temple`) | 0.2.0 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -57,6 +57,14 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.6.1 : Temple 0.2.0, après le premier essai en jeu
+- Vu en jeu par Liargo (2560 x 1440, console en anglais) : l'overlay s'affiche au bon endroit. Le reste de la 2.6.1 n'a pas encore été essayé en jeu.
+- Sa demande : atteindre Atziri d'abord ; ensuite, par défaut, ce qui rapporte (salles qui se vendent, puis le plus de salles possible).
+- `completer` (`temple/moteur.mjs`) reprend le plan de Temple Solver, non modifié, et pose les cartes qu'il laissait : ordre des critères dans `noter` et `rapport`. Les poids sont des choix, pas des chiffres du jeu. S'applique à Atziri et à Butin sans longue chaîne ; Infuseurs, Butin avec chaîne et Mon plan gardent le choix de Temple Solver.
+- Sur des temples tirés au hasard, 93 % des cartes posées pour Atziri ; les autres n'ont aucune case permise.
+- La Chambre d'accès royale n'est jamais reliée tant que E1 ne l'est pas : reliée, elle part à la sortie. `routeVers` dit ce qui manque.
+- `pertes` : 10 % des cases reliées, 30 % après un boss, bouts d'abord. Modèle lu dans le code du planificateur exilebuild.com le 02/01/2027, mêmes taux sur poe2hub.net (jeu 0.5) ; relevés de joueurs en 1.0 : 12 à 14 % sans boss. Le jeu ne publie rien.
 
 ## Changements de la 2.6.0 : module Temple d'Atziri (0.1.0)
 - Demandé par Liargo le 02/01/2027 : overlay de placement, plus un wiki des salles.

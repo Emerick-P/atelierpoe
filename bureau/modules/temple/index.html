@@ -17,7 +17,7 @@ svg.plan{display:block;width:100%;height:auto;max-height:78vh;touch-action:manip
 .neuve polygon{fill:#4b3a14;stroke:var(--gold);stroke-width:7}.neuve.perte polygon{fill:#332c1f;stroke:#c9b489;stroke-dasharray:14 9}.route polygon{stroke:var(--lock);stroke-width:6}.vert polygon{fill:#233a1d;stroke:#7fbf6f;stroke-width:5}.choisie polygon{stroke:#f3e77a;stroke-width:9}
 .case[role=button]{cursor:pointer;outline:none}.case[role=button]:hover polygon{fill:#3a3020}.case:focus-visible polygon{stroke:#f3e77a;stroke-width:9}
 .signes{pointer-events:none}.bord{stroke:#8a744a;stroke-width:36;stroke-linecap:round}.sol{stroke:#3b3121;stroke-width:24;stroke-linecap:round}.sol1{fill:#3b3121}.lien{stroke:#d9b46a;stroke-width:14;stroke-linecap:round}
-.coo{fill:#6f6449;font-size:24px;text-anchor:middle}.coo.fort{fill:var(--gold);font-size:27px;font-weight:700}.pal{fill:#dfeccf;font-size:34px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#100d08;stroke-width:8px}
+.coo{fill:#6f6449;font-size:24px;text-anchor:middle}.pct{fill:#dfeccf;font-size:28px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#100d08;stroke-width:8px}.pct.haut{fill:#ff9d86}.coo.fort{fill:var(--gold);font-size:27px;font-weight:700}.pal{fill:#dfeccf;font-size:34px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#100d08;stroke-width:8px}
 .num{fill:#ffd257;stroke:#100d08;stroke-width:4}.perte .num{fill:#c9b489}.numt,.mqt{font-size:36px;font-weight:800;text-anchor:middle;fill:#171006}.mqt{font-size:28px}.mq{stroke:#100d08;stroke-width:4;fill:var(--ok)}.mq.non{fill:var(--bad)}.mq.garde{fill:var(--lock)}.porte polygon{fill:none;stroke:#5a4c33;stroke-width:3}
 .vg{width:34px;height:30px;object-fit:contain;flex:none}.pos{display:flex;gap:10px;padding:8px 0;border-top:1px solid #33291b;align-items:flex-start}.pos:first-child{border-top:0}.no{flex:none;width:26px;height:26px;border-radius:50%;background:#ffd257;color:#171006;font-weight:800;display:grid;place-items:center;font-size:15px;margin-top:2px}.no.perte{background:#c9b489}.no.non{background:var(--bad)}.no.oui{background:var(--ok)}.no.garde{background:var(--lock)}
 .pos div{flex:1}.pos small{display:block;color:var(--dim);font-size:14.5px;line-height:1.35}
@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 </style></head><body><main>
 <nav role="tablist" id="onglets"></nav>
 <section id="v-temple" class="deux">
- <div><div class="barre"><p id="cap" role="status" style="margin:0"></p><div class="b" id="vues"></div></div><svg id="plan" class="plan" role="group"></svg><div id="editeur"></div></div>
+ <div><div class="barre"><p id="cap" role="status" style="margin:0"></p><div class="b" id="vues"></div></div><svg id="plan" class="plan" role="group"></svg><p id="risque" class="dim"></p><div id="editeur"></div></div>
  <aside><div id="tour"></div><h2 data-en="Goal">Objectif</h2><div id="buts" role="radiogroup"></div><h2 data-en="Cards in hand">Cartes en main</h2><div class="b" id="main"></div><h2 data-en="Medallions">Médaillons</h2><div class="b" id="sac"></div><div id="picker"></div><h2 data-en="Temple bonuses">Bonus du temple</h2><div id="bonus"></div></aside>
 </section>
 <section id="v-plan" class="deux" hidden>
@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 </main><script src="textes.js"></script><script src="moteur.js"></script><script src="plateau.js"></script><script>
 "use strict";
 /* langues : app = textes, jeu = termes du jeu. Voir MODULES.md */
-const Q=new URLSearchParams(location.search),L=Textes.pour(Q.get("app"),Q.get("jeu")),{tx,pk,nom,coord,salle,raison,stat,medaille,romain}=L,X=Textes,M=module_etabli,$=i=>document.getElementById(i);
+const Q=new URLSearchParams(location.search),L=Textes.pour(Q.get("app"),Q.get("jeu")),{tx,pk,nom,carte,coord,salle,raison,stat,medaille,romain}=L,X=Textes,M=module_etabli,$=i=>document.getElementById(i);
 document.documentElement.lang=L.a?"en":"fr";if(L.a)document.querySelectorAll("[data-en]").forEach(e=>e.textContent=e.dataset.en);
 const T=(b,t,c)=>{const e=document.createElement(b);if(t!=null)e.textContent=t;if(c)e.className=c;return e},B=(t,f,c)=>{const e=T("button",t,c);e.type="button";e.onclick=f;return e};
 const vg=(id,m)=>Plateau.vignette(id,m),puce=(id,m,t,f,dit)=>{const b=B(null,f,"puce");if(id)b.append(vg(id,m));b.append(t);if(dit)b.title=b.ariaLabel=dit;return b},agir=(t,x)=>M.envoyer("action",t,x);
@@ -69,11 +69,12 @@ function tour(){
   if(pk(S.etat.calcul))return z.append(T("p",pk(S.etat.calcul),"bad"));
   const ul=T("ul");
   if(v.relancer)ul.append(ligne("↻","oui",null,0,tx("Commence par utiliser ","First use ")+medaille("reroll"),[tx("Il relance les cartes que tu n'as pas posées. L'app recalculera avec les nouvelles.","It rerolls the cards you have not placed. The app will plan again with the new ones.")]));
-  for(const q of v.poses)ul.append(ligne(q.n,q.perte?"perte":"",q.id,q.mask,nom(q.id)+tx(" en "," at ")+coord(q.i)+(q.medaillon?" ("+medaille("add:"+q.id)+")":""),q.pourquoi.map(raison).map(s=>s[0].toUpperCase()+s.slice(1))));
+  for(const q of v.poses)ul.append(ligne(q.n,q.perte?"perte":"",q.id,q.mask,carte(q.id)+tx(" en "," at ")+coord(q.i)+(q.medaillon?" ("+medaille("add:"+q.id)+")":""),q.pourquoi.map(raison).map(s=>s[0].toUpperCase()+s.slice(1))));
   for(const m of v.medaillons)ul.append(ligne(m.k==="lock"?"🔒":"▲",m.k==="lock"?"garde":"oui",m.id,15,medaille(m.k),[tx("Sur ","On ")+salle(m.id,m.t,m.i)]));
   if(v.cede)ul.append(ligne("†","non",v.cede.id,15,nom("sacrificial"),[tx("Sacrifie ","Sacrifice ")+salle(v.cede.id,v.cede.t,v.cede.i)]));
-  if(v.gardees.length&&!v.relancer)ul.append(ligne("–","perte",null,0,tx("Ne pose pas : ","Leave out: ")+v.gardees.map(c=>nom(c.id)).join(", "),[tx("Ces cartes gêneraient ton objectif. Elles seront perdues.","These cards would get in the way of your goal. They will be lost.")]));
-  if(v.boss)ul.append(ligne("!","oui",v.boss==="atziri"?"atziri":"architect",15,v.boss==="atziri"?tx("La route d'Atziri est ouverte","The way to Atziri is open"):tx("La route de l'Architecte est ouverte","The way to the Architect is open")));
+  if(v.gardees.length&&!v.relancer)ul.append(ligne("–","perte",null,0,tx("Ne pose pas : ","Leave out: ")+v.gardees.map(c=>carte(c.id)).join(", "),[S.reglages.but==="atziri"?tx("Aucune case ne les accepte sans gêner la route. Elles seront perdues.","No tile takes them without hurting the road. They will be lost."):tx("Ces cartes gêneraient ton objectif. Elles seront perdues.","These cards would get in the way of your goal. They will be lost.")]));
+  if(v.atziri){const[t,s,ok]=L.route(v.atziri);ul.append(ligne(ok?"!":"?",ok?"oui":"garde",v.atziri.etape==="atziri"?"atziri":"architect",15,t,[s]))}
+  else if(v.boss)ul.append(ligne("!","oui",v.boss==="atziri"?"atziri":"architect",15,v.boss==="atziri"?tx("La route d'Atziri est ouverte","The way to Atziri is open"):tx("La route de l'Architecte est ouverte","The way to the Architect is open")));
   for(const x of v.eviter)ul.append(ligne("✕","non",x.id,15,salle(x.id,x.t,x.i)+tx(" : "," : ")+L.appareil(x),[tx("Sinon la salle est perdue avec son bonus.","Otherwise the room and its bonus are lost.")]));
   for(const x of v.piller)ul.append(ligne("★","oui",x.id,15,tx("À piller : ","Loot: ")+salle(x.id,x.t,x.i),X.FICHES[x.id]?.butin?[pk(X.FICHES[x.id].butin)]:[]));
   if(S.reglages.but==="plan"&&!S.reglages.plan)z.append(T("p",tx("Ton plan est vide : dessine-le dans « Mon plan ». En attendant, le calcul suit l'objectif Butin.","Your layout is empty: draw it in “My layout”. Until then the Loot goal is used."),"bad"));
@@ -84,12 +85,14 @@ function tour(){
   if(v.board.filter(Boolean).length>1)b.append(B(tx("Vider le temple","Clear the temple"),()=>{choisie=null;agir("vider")}));else b.append(B(tx("Voir un exemple","Show an example"),()=>agir("exemple")));z.append(b);
 }
 function plan(){
-  const v=S.vue,apres=montre==="apres"&&v.apres&&v.poses.length,board=apres?v.apres:v.board,plus={};
-  if(S.reglages.but==="atziri")for(const i of v.route)plus[i]={classe:"route"};
+  const v=S.vue,risque=montre==="risque"&&v.pertes&&v.poses.length,apres=(montre==="apres"||risque)&&v.apres&&v.poses.length,board=apres?v.apres:v.board,plus={};
+  if(S.reglages.but==="atziri")for(const i of[...v.route,...Object.keys(v.atziri?.manque||{})])plus[i]={classe:"route"};
   if(montre==="apres"){for(const q of v.poses)plus[q.i]={n:q.n,classe:"neuve"+(q.perte?" perte":"")};for(const m of v.medaillons)(plus[m.i]||={}).marque=m.k==="lock"?"garde":"palier";for(const x of v.eviter)(plus[x.i]||={}).marque||="non";for(const x of v.piller)(plus[x.i]||={}).marque||="oui"}
+  if(risque){const x=v.pertes[v.atziri?.ouverte?"boss":"calme"];for(const i in x.cases)(plus[i]||={}).pct=x.cases[i]}
+  $("risque").textContent=risque?tx(`Estimation de joueurs, pas un chiffre du jeu : environ ${v.pertes.calme.nombre} cases perdues à la sortie, ${v.pertes.boss.nombre} si tu vaincs l'Architecte ou Atziri. Affiché ici : ${v.atziri?.ouverte?"avec":"sans"} boss vaincu. Une salle restreinte reliée part toujours.`,`Players' estimate, not a game figure: about ${v.pertes.calme.nombre} tiles lost when you leave, ${v.pertes.boss.nombre} if you defeat the Architect or Atziri. Shown here: ${v.atziri?.ouverte?"with":"without"} a boss defeated. A linked restricted room always goes.`):"";
   const b=v.recompenses&&montre==="apres"?board.map((c,i)=>c||(q=>q?{id:q.id,t:1,mask:15}:null)(v.poses.find(q=>q.i===i))):board;
   Plateau.dessiner($("plan"),{board:b,plus,choisie,entree:tx("entrée","entrance"),porte:tx("Porte d'Atziri","Atziri's door"),nommer:i=>b[i]?salle(b[i].id,b[i].t,i):coord(i)+tx(", vide",", empty"),clic:i=>{choisie=choisie===i?null:i;plan();editeur();if(choisie!==null&&innerWidth<960)$("editeur").scrollIntoView({block:"nearest"})}});
-  $("vues").replaceChildren(...(v.poses.length?[["maintenant",tx("Maintenant","Now")],["apres",tx("Après ce tour","After this turn")]].map(([k,t])=>{const x=B(t,()=>{montre=k;plan()});x.setAttribute("aria-pressed",montre===k);return x}):[]));
+  $("vues").replaceChildren(...(v.poses.length?[["maintenant",tx("Maintenant","Now")],["apres",tx("Après ce tour","After this turn")],...(v.pertes?[["risque",tx("Risque de perte","Loss risk")]]:[])].map(([k,t])=>{const x=B(t,()=>{montre=k;plan()});x.setAttribute("aria-pressed",montre===k);return x}):[]));
 }
 const SALLES=[...Temple.offered,"legion","transcendent","architect",...Temple.restricted];
 function editeur(){
