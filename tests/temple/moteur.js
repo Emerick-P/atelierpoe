@@ -24,6 +24,11 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
     const e3 = { ...e, hand: [T.tile('garrison'), T.tile('commander'), T.tile('thaumaturge'), T.tile('vault')] }, v3 = T.vue(e3, T.calculer(e3)); ok('Atziri : ouverte quand les cartes le permettent', v3.atziri.ouverte && v3.poses.length === 4, v3.atziri)
     /* un médaillon de salle sert à finir la route */
     const e4 = { ...e, inventory: ['add:armoury'] }, v4 = T.vue(e4, T.calculer(e4)); ok('Atziri : médaillon Armurerie utilisé', v4.atziri.ouverte && v4.poses.some(q => q.medaillon && q.id === 'armoury'), v4.poses)
+    /* route ouverte : un médaillon de salle qui rapporte est posé, sans fermer la route ; les autres sont à garder */
+    const e5 = { ...e3, inventory: ['add:golem', 'add:generator', 'reward', 'waystone'] }, v5 = T.vue(e5, T.calculer(e5)), m5 = v5.poses.filter(q => q.medaillon); ok('Atziri ouverte : médaillon de salle posé', v5.atziri.ouverte && m5.length > 0 && v5.zantipi && v5.garder.includes('reward') && m5.length + v5.garder.length === 3, { m5, g: v5.garder })
+    /* route pas finie : deux médaillons au plus restent en réserve, aucun n'est gaspillé avant */
+    const e6 = { ...e, inventory: ['add:golem', 'add:generator'] }, v6 = T.vue(e6, T.calculer(e6)); ok('Atziri pas finie : 2 médaillons gardés', v6.atziri.ouverte || v6.garder.length === 2, v6.garder)
+    for (const l of ['fr', 'en']) { const s = v5.garder.concat(['add:golem', 'extra']).map(X.pour(l, l).medailleCourte).join(); ok('médaillons, noms courts ' + l, !/undefined|Médaillon|Medallion/.test(s), s) }
     const x = v.pertes; ok('pertes estimées', x.boss.nombre > x.calme.nombre && Object.values(x.calme.cases).every(n => n >= 0 && n <= 100) && x.calme.cases[76] === undefined, x) }
   /* un sacrifice dans le tour ne doit pas arrêter le calcul (défaut de la 2.6.0) */
   { let g = 5, n = 0; const R = k => (g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff) % k, ids = T.offered.filter(x => x !== 'sacrificial' && x !== 'sacrifice')

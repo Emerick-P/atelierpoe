@@ -164,6 +164,7 @@ const ROMAIN = ["", "I", "II", "III", "IV"];
 function pour(app, jeu) {
   const a = app === "en" ? 1 : 0, g = jeu === "en" ? 1 : 0, tx = (fr, en) => a ? en : fr, pk = x => Array.isArray(x) ? x[a] : x || "", coord = i => "ABCDEFGHI"[i % 9] + (1 + Math.floor(i / 9));
   const nom = id => NOMS[id] ? NOMS[id][g] : id, stat = k => STATS[k] ? STATS[k][g] : k, medaille = k => { const [m, id] = k.split(":"); return MEDAILLES[m][g] + (id ? " (" + nom(id) + ")" : ""); };
+  const medailleCourte = k => k.startsWith("add:") ? carte(k.slice(4)) : medaille(k).replace(/^Médaillon (de |d')|'s Medallion$/, "");
   const palier = (id, t) => { const p = PALIERS[id]?.[t - 1]; return Array.isArray(p) ? p[g] : p || ""; }, salle = (id, t, i) => nom(id) + (t > 1 ? " " + ROMAIN[t] : "") + (i == null ? "" : " " + tx("en ", "at ") + coord(i));
   /* le nom écrit sur la carte ou la salle en jeu : celui du palier, quand on le connaît dans la langue du jeu */
   const carte = (id, t = 1) => { const p = PALIERS[id]?.[t - 1]; return Array.isArray(p) ? p[g] : g && p || nom(id); };
@@ -191,7 +192,7 @@ function pour(app, jeu) {
     case "perte": return r.route ? tx("une salle de plus en bout, qui peut partir à la place d'une autre", "one more room at the end, which can go instead of another") : tx("sert de perte, pour protéger ta chaîne", "takes the losses, to protect your chain");
     case "ouvre": return tx("ouvre de la place pour la suite", "opens room for what comes next");
     default: return tx("prolonge ta chaîne", "extends your chain"); } };
-  return { a, g, tx, pk, coord, nom, carte, route, stat, medaille, palier, salle, raison, appareil: x => pk(APPAREILS[x.quoi] || ["", ""]), romain: ROMAIN };
+  return { a, g, tx, pk, coord, nom, carte, route, stat, medaille, medailleCourte, palier, salle, raison, appareil: x => pk(APPAREILS[x.quoi] || ["", ""]), romain: ROMAIN };
 }
 return { NOMS, PALIERS, MEDAILLES, MEDAILLE_EFFET, STATS, SOUTIENT, FICHES, REGLES, SOURCE, GUIDE, MEDAILLE_CONSEIL, INCERTAIN, ATLAS, BUTS, APPAREILS, ROMAIN, pour };
 });

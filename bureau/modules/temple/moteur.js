@@ -6700,15 +6700,34 @@ var Temple = (() => {
           const b2 = place(s.b, i, c, cap), actif = reachable(b2);
           if (!actif.has(i) || [...s.actif].some((j) => !actif.has(j)) || lowersTier(s.b, b2) || sealsLab(s.b, b2, i) || !risque && royalAtRisk(b2, actif)) continue;
           if ([...actif].some((j) => !s.actif.has(j) && j !== i && waitsForAtziri(b2[j])) || doorsNeed(b2) > doorsNeed(s.b)) continue;
-          const poses = [...s.poses, { index: n, i, side: true, ...apres }], id = poses.map((m) => plan.cards[m.index].id + plan.cards[m.index].mask + "@" + m.i).sort().join();
+          const poses2 = [...s.poses, { index: n, i, side: true, ...apres }], id = poses2.map((m) => plan.cards[m.index].id + plan.cards[m.index].mask + "@" + m.i).sort().join();
           if (suite.has(id)) continue;
           const r = route(b2);
           if (r.cost > s.r.cost || r.detour && !s.r.detour) continue;
-          suite.set(id, { b: b2, actif, r, poses, reste: s.reste.filter((k) => k !== n), note: noter(b2, actif, r) });
+          suite.set(id, { b: b2, actif, r, poses: poses2, reste: s.reste.filter((k) => k !== n), note: noter(b2, actif, r) });
         }
       }
       faisceau = [...suite.values()].sort((x, y) => y.note - x.note).slice(0, 6);
       if (faisceau.length) mieux2 = faisceau[0];
+    }
+    const ouverte = libre2 || mieux2.r.ready && !doorsNeed(mieux2.b), SEUIL = 12;
+    let stock = etat.inventory.length - plan.spend.length - plan.moves.filter((m) => plan.cards[m.index].source).length;
+    const poses = mieux2.poses.slice(), dispo = new Set(plan.cards.flatMap((c, n) => c.source && !plan.moves.some((m) => m.index === n) ? [n] : []));
+    while (dispo.size && (ouverte || stock > 2)) {
+      const { b: b2, r } = mieux2, actif = reachable(b2), base = rapport(b2, actif, regles), note = noter(b2, actif, r);
+      let choix = null;
+      for (const [i, pres] of options(b2, actif)) for (const n of dispo) {
+        if (i === atziriDoor && r0.stage === "architect" || !eligible(b2, i, plan.cards[n], pres, actif)) continue;
+        const x = place(b2, i, plan.cards[n], cap), a = reachable(x), rx = route(x), gain = rapport(x, a, regles) - base, plus = noter(x, a, rx) - note;
+        if (!a.has(i) || [...actif].some((j) => !a.has(j)) || lowersTier(b2, x) || sealsLab(b2, x, i) || !risque && royalAtRisk(x, a) || rx.cost > r.cost || rx.detour && !r.detour || doorsNeed(x) > doorsNeed(b2)) continue;
+        if ([...a].some((j) => !actif.has(j) && j !== i && waitsForAtziri(x[j])) || gain <= (stock > 2 ? 0 : SEUIL) || plus <= (choix ? choix.plus : 0)) continue;
+        choix = { n, i, plus, b: x, r: rx };
+      }
+      if (!choix) break;
+      mieux2 = { ...mieux2, b: choix.b, r: choix.r };
+      poses.push({ index: choix.n, i: choix.i, ...apres });
+      dispo.delete(choix.n);
+      stock--;
     }
     const spend = plan.spend.slice();
     let b = mieux2.b;
@@ -6724,8 +6743,8 @@ var Temple = (() => {
         spend.push({ n, i: choix.i });
       }
     });
-    if (!mieux2.poses.length && spend.length === plan.spend.length) return plan;
-    const p = { ...plan, board: b, moves: [...plan.moves, ...mieux2.poses], skipped: mieux2.reste, spend, ...libre2 ? {} : { route: mieux2.r } }, fin = carryOut(etat, p);
+    if (!poses.length && spend.length === plan.spend.length) return plan;
+    const p = { ...plan, board: b, moves: [...plan.moves, ...poses], skipped: mieux2.reste, spend, ...libre2 ? {} : { route: mieux2.r } }, fin = carryOut(etat, p);
     return fin && !lowersTier(plan.board, fin) ? { ...p, board: fin } : plan;
   }
   function routeVers(b) {
@@ -6848,6 +6867,8 @@ var Temple = (() => {
       apres: null,
       poses: [],
       medaillons: [],
+      garder: [],
+      zantipi: false,
       relancer: false,
       gardees: [],
       eviter: [],
@@ -6888,6 +6909,9 @@ var Temple = (() => {
         const k = etat.inventory[s.n];
         if (k === "upgrade" || k === "lock") v.medaillons.push({ k, ...salle(fin, s.i), de: k === "upgrade" ? Math.max(1, fin[s.i].t - 1) : 0 });
       }
+      const pris = /* @__PURE__ */ new Set([...plan.spend.map((s) => s.n), ...plan.moves.map((m) => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n));
+      v.zantipi = reste.includes("waystone");
+      v.garder = reste.filter((k) => k !== "waystone");
       if (plan.sacrifice) v.cede = { i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t };
       v.relancer = !!plan.reroll;
       v.gardees = plan.skipped.map((n) => etat.hand[n]).filter(Boolean);

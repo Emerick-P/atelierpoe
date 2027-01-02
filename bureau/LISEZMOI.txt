@@ -14,7 +14,7 @@ Active seulement ceux que tu veux : un module désactivé n'est pas chargé. Tu 
 - Suivi Campagne : coche la campagne en lisant le journal du jeu (Client.txt). S'il ne le trouve pas, indique-le dans ses réglages. Il reconnaît les phrases du jeu en anglais : avec un jeu dans une autre langue, les zones sont suivies, mais ni le niveau ni la plupart des objectifs ne se cochent seuls.
 - Valeur du coffre : lit ton coffre à l'écran et affiche les prix. Essayé en jeu sur l'onglet Monnaie, en 1440 px de haut.
 - Prix de Ritual : lit la fenêtre des faveurs de Ritual à l'écran et affiche les prix de poe.ninja. Ctrl + Alt + R les masque. Essayé en jeu en 2560 x 1440, inventaire ouvert. « ? » : objet non reconnu.
-- Temple d'Atziri : lit la console du temple à l'écran et montre où poser tes salles selon ton objectif. Ctrl + Alt + T masque l'aide. Contient aussi une fiche par salle et les règles. Pas encore essayé en jeu.
+- Temple d'Atziri : lit la console du temple à l'écran et montre où poser tes salles selon ton objectif. Ctrl + Alt + T masque l'aide. Garde ensuite le plan en petit à l'écran pendant le passage (lit le journal du jeu pour savoir quand). Contient aussi une fiche par salle et les règles.
 Bouton Langue, à gauche : la langue de l'app et celle des termes du jeu se choisissent séparément, pour tous les modules. Un nom sans traduction officielle trouvée reste en anglais.
 
 L'app ne joue pas à ta place et ne lit pas la mémoire du jeu.
