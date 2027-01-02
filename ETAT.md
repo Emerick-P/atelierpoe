@@ -5,13 +5,13 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.7.3 | Temple : plus de boucles, pertes plus justes |
+| App (`package.json`) | 2.7.4 | Temple : médaillon d'Estazunti proposé sur l'Architecte |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.2 | signets de Sevira reconnus |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
-| Temple d'Atziri (`temple`) | 0.3.3 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
+| Temple d'Atziri (`temple`) | 0.3.4 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -58,6 +58,10 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.7.4 : médaillon d'Estazunti (0.3.4)
+- Il était toujours « à garder ». `estazunti` (`temple/moteur.mjs`) reprend `roomMedallions` de Temple Solver : proposé sur la Chambre de l'Architecte si le combat est prévu ce tour. Effet, une carte de salle restreinte de plus : rankedboost.com (guide 1.0). Hayoxi reste « à garder ».
+- Dynamo et Spymaster côte à côte ne se relient pas, d'après les listes de liens de Temple Solver et du même guide. Pas encore vu en jeu.
 
 ## Changements de la 2.7.3 : boucles du temple (0.3.3)
 - Signalé par Liargo : une case de sa route, dans une boucle, est partie après Atziri. Règle retenue : ne part qu'une case dont le départ ne coupe rien. Après ses trois passages avec boss, le reste est d'un seul tenant ; au hasard, cela arriverait au mieux dans 29 % des cas (Architecte) et 2 % (Atziri). Même avis : allthings.how, « snake temple », cité pour la 1.0.1. Le jeu ne publie rien.
