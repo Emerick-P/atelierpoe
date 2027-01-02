@@ -9,7 +9,7 @@
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
-| Valeur du coffre | 0.4.0 | |
+| Valeur du coffre | 0.4.1 | Vaal Siphoner reconnu |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
 | Electron | 45.8.2 | |
 
@@ -53,6 +53,11 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Coffre 0.4.1 : Vaal Siphoner (pas encore publié)
+- Vu en jeu par Liargo le 02/01/2027 : « ? » sur une pile de Vaal Siphoner, dans une case libre. Son dessin manquait dans `icones.json` (`couleur`) ; c'était le seul objet de la page Currency de poe.ninja dans ce cas. Son prix y est, avec très peu d'échanges : il s'affiche avec ⚠.
+- Ajouter un dessin : image RePoE (`visual_identity` dans `base_items.json`) posée sur le fond 10, 10, 40, réduite à 70 x 70 (Lanczos), placée à 2, 2 dans 74 x 74, puis moyenne par 2 x 2 : 37 x 37 x 3 octets en base64.
+- Contrôlé sous Linux : `tests/coffre.js` (60 dessins, 0 confusion) et le morceau de capture, « ? » avant, Vaal Siphoner x 6 après. Pas encore vu en jeu.
 
 ## Changements de la 2.5.2 : ossement sur un côté plein (Craft 2.18.1)
 - Vu en jeu par Liargo le 30/12/2026 : objet avec 3 préfixes et 2 suffixes, Omen of Sinistral Necromancy, un des 3 préfixes est retiré. La règle de POE2HTC est donc juste, le retrait fait dans la 2.5.1 est annulé. Côté suffixe avec Dextral Necromancy : même règle par symétrie, pas encore essayé en jeu.

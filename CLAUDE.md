@@ -38,6 +38,7 @@ node craft-choix.js            # module Craft, recherche d'un affixe ; attendu :
 node craft-langues.js fr/en    # module Craft, une combinaison de langues : 2 min ; attendu : anomalies 0
 node craft-etapes.js            # module Craft, étapes à plusieurs cas : 1 min 40 ; attendu : anomalies 0
 bash "$(git rev-parse --show-toplevel)"/tests/craft/rejouer.sh hasard:30:4 3   # module Craft : joue les recettes sur de vrais objets simulés ; attendu : recettes à revoir 0
+node ../poelab/tests/coffre.js  # cases libres du Coffre, quelques secondes ; attendu : tout passe
 node suivi-textes.js           # chaque texte du Suivi existe dans les deux langues ; attendu : anomalies 0
 node ../poelab/tests/rituel.js  # reconnaissance du module Prix de Ritual, 4 min (RITUEL_PASSE=couleur ou gris : la moitié) ; attendu : tout passe
 node s1.js ; node c5.js ; node t12.js fr
