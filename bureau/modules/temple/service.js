@@ -4,13 +4,14 @@
 const { nativeImage, screen } = require("electron");
 const { spawn } = require("child_process"), { Worker } = require("worker_threads");
 const fs = require("fs"), path = require("path");
-const REGLAGES = { overlay: true, pourquoi: true, but: "butin", chaine: true, palier4: false, prerogative: false, atlas: false, plan: "", touche: "Control+Alt+T" }, CASES = ["pourquoi", "chaine", "palier4", "prerogative", "atlas"];
+const Journal = require("./journal.js");
+const REGLAGES = { overlay: true, mini: true, pourquoi: true, but: "butin", chaine: true, palier4: false, prerogative: false, atlas: false, plan: "", touche: "Control+Alt+T" }, CASES = ["pourquoi", "chaine", "palier4", "prerogative", "atlas"];
 
 module.exports = async function demarrer(ctx) {
 let fini = false;
 /* ---------- données ---------- */
 const fichier = path.join(ctx.donnees, "temple.json");
-let d = { reglages: { ...REGLAGES }, etat: "" };
+let d = { reglages: { ...REGLAGES }, etat: "", lu: false, graine: "" };
 try { const x = JSON.parse(fs.readFileSync(fichier, "utf8")); d = { ...d, ...x, reglages: { ...REGLAGES, ...x.reglages } }; }
 catch (e) { if (e.code !== "ENOENT") try { fs.renameSync(fichier, fichier + ".illisible"); } catch {} }
 let aEcrire = null;
@@ -26,7 +27,7 @@ function embaucher() {
     if (fini || w !== ouvrier) return;
     if (m.t === "erreur") { ctx.noter("temple : " + m.m); if (m.image) occupe = false; else { etat.calcul = ["Le calcul de ce temple a échoué. Corrige le temple ou enregistre un diagnostic.", "This temple could not be solved. Fix the temple or save a diagnostic."]; pousser(); } return; }
     if (m.t === "lu") return lu(m);
-    vue = m.vue; d.etat = m.etat; annuler = m.annuler; ms = m.ms; etat.calcul = ""; garder(); pousser(); peindre();
+    vue = m.vue; d.etat = m.etat; annuler = m.annuler; ms = m.ms; etat.calcul = ""; garder(); pousser(); peindre(); dessinerMini();
   }));
   w.on("error", ctx.protege(e => { ctx.noter(e); if (fini || w !== ouvrier) return; occupe = false; if (++pannes > 3) { etat.calcul = ["Le calcul s'est arrêté : ", "The solver stopped: "].map(t => t + e.message); return pousser(); } d.etat = pannes > 1 ? "" : d.etat; embaucher(); }));
 }
@@ -37,14 +38,15 @@ const ORDRE = path.join(ctx.donnees, "ordre.txt"); let ordre = null;
 function demander(x) { if (x === ordre) return; ordre = x; try { fs.writeFileSync(ORDRE, x); } catch (e) { ctx.noter(e); } }
 let image = null, suivante = null, occupe = false, geo = null, rates = 0, doutes = 0, revoir = false;
 function capture(x, detail = "") { if (etat.capture !== x || String(etat.detail) !== String(detail)) { etat.capture = x; etat.detail = detail; pousser(); } }
-function fermer() { geo = null; doutes = 0; revoir = false; demander(""); montrer(false); }
+function fermer() { geo = null; doutes = 0; revoir = false; demander(""); montrer(false); montrerMini(); }
 function recu(t, px) {
   if (fini) return;
+  devant = t.etat !== 0;
   if (t.etat === 0) { rates = 0; suivante = null; fermer(); return capture("attente"); }
   if (t.etat === 2) { if (revoir && !occupe && image) envoyer(image); return; }
   const i = { ...t, px }; if (occupe) { suivante = i; return; } envoyer(i);
 }
-function envoyer(i) { occupe = true; image = i; if (over && !over.isDestroyed()) proteger(i.methode === 2); dire({ t: "image", w: i.rw, h: i.rh, px: i.px, grande: !!i.grande }); }
+function envoyer(i) { occupe = true; image = i; if (over && !over.isDestroyed()) proteger(i.methode === 2); montrerMini(); dire({ t: "image", w: i.rw, h: i.rh, px: i.px, grande: !!i.grande }); }
 function lu(m) {
   occupe = false; const i = image, s = suivante; suivante = null;
   if (etat.capture === "attente" && !i) return;
@@ -52,8 +54,8 @@ function lu(m) {
   else if (m.petite) { rates = 0; demander("1"); if (!geo) capture("ouvre"); }
   else {
     rates = 0; geo = m.geo; revoir = !!m.attend; placer(i);
-    if (!m.attend) { doutes = m.doute ? doutes + 1 : 0; capture(doutes > 1 ? "doute" : "lit"); }
-    peindre(); montrer(true);
+    if (!m.attend) { doutes = m.doute ? doutes + 1 : 0; capture(doutes > 1 ? "doute" : "lit"); if (!m.doute) releve(); }
+    peindre(); montrer(true); montrerMini();
   }
   if (s && !fini) envoyer(s);
 }
@@ -109,7 +111,7 @@ function fabriquer() {
   over.webContents.on("did-finish-load", () => { pret = true; peindre(); });
 }
 /* quand l'image vient de l'écran et non de la fenêtre du jeu, nos propres dessins y seraient : on les en retire */
-function proteger(x) { if (x === protegee) return; protegee = x; over.setContentProtection(x); }
+function proteger(x) { if (x === protegee) return; protegee = x; over.setContentProtection(x); if (mini && !mini.isDestroyed()) mini.setContentProtection(x); }
 function placer(t) {
   const r = { x: t.x, y: t.y, width: t.w, height: t.h }, s = JSON.stringify(r); if (s === dernierRect || !over || over.isDestroyed()) return; dernierRect = s;
   over.setBounds(screen.screenToDipRect ? screen.screenToDipRect(null, r) : r);
@@ -119,22 +121,45 @@ function montrer(v) {
   if (v) { over.showInactive(); over.setAlwaysOnTop(true, "screen-saver"); } else over.hide();
 }
 function peindre() { if (pret && geo && vue) ctx.envoyer("overlay", { geo, vue, but: d.reglages.but, pourquoi: d.reglages.pourquoi, doute: doutes > 1 }); }
-function basculer() { d.reglages.overlay = !d.reglages.overlay; montrer(!!geo); garder(); pousser(); menu(); }
+
+/* ---------- plan dans un coin, pendant le passage : une petite fenêtre, créée à l'entrée du temple et supprimée à la sortie ---------- */
+let mini = null, miniPret = false, miniVisible = false, miniRect = "", devant = false, dedans = "";
+/* le plan n'est juste que s'il a été lu depuis le dernier passage : en sortant, le temple perd des salles. Revenir dans le même passage garde la même graine. */
+function releve() { if (dedans) { if (d.graine === dedans) return; d.graine = dedans; } else if (d.lu) return; else d.lu = true; garder(); montrerMini(); }
+const journal = Journal.suivre(ctx.protege(g => { if (fini) return; dedans = g; if (g && d.lu) { d.lu = false; d.graine = g; garder(); } montrerMini(); }));
+const dessinerMini = () => { if (miniPret && vue) ctx.envoyer("plan", vue.board); };
+function montrerMini() {
+  const utile = !fini && !!dedans && d.graine === dedans && d.reglages.overlay && d.reglages.mini;
+  if (!utile) { if (mini) { const m = mini; mini = null; miniPret = miniVisible = false; miniRect = ""; if (!m.isDestroyed()) m.destroy(); } return; }
+  if (!image) return;
+  if (!mini) {
+    const m = mini = ctx.fenetre({ width: 300, height: 260, show: false, frame: false, transparent: true, hasShadow: false, skipTaskbar: true, focusable: false, fullscreenable: false, maximizable: false, minimizable: false, resizable: false, title: "Plan du temple PoE2" }, "plan.html");
+    m.setAlwaysOnTop(true, "screen-saver"); m.setIgnoreMouseEvents(true); m.setContentProtection(protegee);
+    m.webContents.on("did-finish-load", () => { if (m !== mini) return; miniPret = true; dessinerMini(); montrerMini(); });
+  }
+  /* à gauche, sous les bonus actifs ; 22,8 % de la hauteur du jeu de large pour un temple plein */
+  const r = { x: Math.round(image.x + image.h * .008), y: Math.round(image.y + image.h * .09), width: Math.round(image.h * .228), height: Math.round(image.h * .2) }, s = JSON.stringify(r);
+  if (s !== miniRect) { miniRect = s; mini.setBounds(screen.screenToDipRect ? screen.screenToDipRect(null, r) : r); setTimeout(ctx.protege(dessinerMini), 150); }
+  const v = miniPret && devant && !geo; if (v === miniVisible) return; miniVisible = v;
+  if (v) { mini.showInactive(); mini.setAlwaysOnTop(true, "screen-saver"); } else mini.hide();
+}
+function basculer() { d.reglages.overlay = !d.reglages.overlay; montrer(!!geo); montrerMini(); garder(); pousser(); menu(); }
 function menu() { ctx.menu = [{ label: ctx.langues.app === "fr" ? "Afficher l'aide du temple en jeu" : "Show the temple helper in game", type: "checkbox", checked: d.reglages.overlay, click: ctx.protege(basculer) }]; ctx.majMenu(); }
 
 /* ---------- page ---------- */
 let envoi = null;
-const photo = () => ({ etat, vue, reglages: d.reglages, annuler, ms, raccourci: raccourciOk });
+const photo = () => ({ etat, vue, reglages: d.reglages, annuler, ms, raccourci: raccourciOk, journal: journal.trouve, planVisible: !!mini && !mini.isDestroyed() && mini.isVisible() });
 const pousser = () => { if (!envoi) envoi = setTimeout(ctx.protege(() => { envoi = null; if (!fini) ctx.envoyer("etat", photo()); }), 60); };
 ctx.repondre("etat", photo);
 ctx.recevoir("regler", (e, k, v) => {
   if (k === "overlay") return basculer();
+  if (k === "mini") { d.reglages.mini = !!v; montrerMini(); garder(); return pousser(); }
   if (k === "but" && ["butin", "infusers", "atziri", "plan"].includes(v)) d.reglages.but = v; else if (k === "plan" && typeof v === "string" && v.length < 80) d.reglages.plan = v; else if (CASES.includes(k)) d.reglages[k] = !!v; else return;
   garder(); pousser(); if (k === "pourquoi") peindre(); else dire({ t: "regler", reglages: d.reglages });
 });
-ctx.recevoir("action", (e, t, x) => { if (["case", "main", "sac", "valider", "vider", "exemple", "annuler"].includes(t)) dire({ ...x, t }); });
+ctx.recevoir("action", (e, t, x) => { if (["case", "main", "sac", "valider", "vider", "exemple", "annuler"].includes(t)) dire({ ...x, t }); if (t === "case" || t === "valider") releve(); });
 ctx.repondre("diagnostic", () => {
-  const base = path.join(ctx.dossierExe, "temple-diagnostic"), infos = { date: new Date().toISOString(), version: ctx.version, etat, geo, reglages: d.reglages, image: image && { ...image, px: undefined }, ecrans: screen.getAllDisplays().map(s => ({ b: s.bounds, f: s.scaleFactor })), overlay: over && !over.isDestroyed() ? over.getBounds() : null, visible, temple: d.etat, vue };
+  const base = path.join(ctx.dossierExe, "temple-diagnostic"), infos = { date: new Date().toISOString(), version: ctx.version, etat, geo, reglages: d.reglages, image: image && { ...image, px: undefined }, ecrans: screen.getAllDisplays().map(s => ({ b: s.bounds, f: s.scaleFactor })), overlay: over && !over.isDestroyed() ? over.getBounds() : null, visible, dedans, graine: d.graine, temple: d.etat, vue };
   try {
     fs.writeFileSync(base + ".json", JSON.stringify(infos, null, 1));
     if (image) { const { px, rw: w, rh: h } = image, b = Buffer.alloc(w * h * 4, 255); for (let i = 0; i < w * h; i++) { b[i * 4] = px[i * 3]; b[i * 4 + 1] = px[i * 3 + 1]; b[i * 4 + 2] = px[i * 3 + 2]; } fs.writeFileSync(base + ".png", nativeImage.createFromBitmap(b, { width: w, height: h }).toPNG()); }
@@ -145,5 +170,6 @@ ctx.repondre("diagnostic", () => {
 ctx.surLangues(() => { menu(); pousser(); });
 const raccourciOk = ctx.raccourci(d.reglages.touche, basculer);
 demander(""); embaucher(); fabriquer(); menu(); capturer();
-return () => { fini = true; clearTimeout(relance); clearInterval(relance); clearTimeout(envoi); if (proc) { const p = proc; proc = null; p.kill(); } if (ouvrier) { const w = ouvrier; ouvrier = null; w.terminate(); } ecrire(); };
+const veille = setInterval(() => { journal.lire(); }, 1000); journal.lire();
+return () => { fini = true; clearInterval(veille); clearTimeout(relance); clearInterval(relance); clearTimeout(envoi); if (proc) { const p = proc; proc = null; p.kill(); } if (ouvrier) { const w = ouvrier; ouvrier = null; w.terminate(); } ecrire(); };
 };

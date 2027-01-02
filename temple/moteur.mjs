@@ -92,6 +92,22 @@ function completer(etat, plan) {
     }
     faisceau = [...suite.values()].sort((x, y) => y.note - x.note).slice(0, 6); if (faisceau.length) mieux = faisceau[0]
   }
+  /* Médaillons d'Uromoti (ils posent une salle) : Temple Solver les garde jusqu'à en avoir 4. Le guide conseille de ne pas attendre et de ne pas commencer un passage avec plus de 2.
+     On pose donc ceux qui rapportent plus qu'une simple salle de plus. Tant que la route n'est pas ouverte, on en garde 2 : ils peuvent la finir au tour suivant. */
+  const ouverte = libre || (mieux.r.ready && !doorsNeed(mieux.b)), SEUIL = 12; let stock = etat.inventory.length - plan.spend.length - plan.moves.filter(m => plan.cards[m.index].source).length
+  const poses = mieux.poses.slice(), dispo = new Set(plan.cards.flatMap((c, n) => c.source && !plan.moves.some(m => m.index === n) ? [n] : []))
+  while (dispo.size && (ouverte || stock > 2)) {
+    const { b, r } = mieux, actif = reachable(b), base = rapport(b, actif, regles), note = noter(b, actif, r); let choix = null
+    for (const [i, pres] of options(b, actif)) for (const n of dispo) {
+      if ((i === atziriDoor && r0.stage === 'architect') || !eligible(b, i, plan.cards[n], pres, actif)) continue
+      const x = place(b, i, plan.cards[n], cap), a = reachable(x), rx = route(x), gain = rapport(x, a, regles) - base, plus = noter(x, a, rx) - note
+      if (!a.has(i) || [...actif].some(j => !a.has(j)) || lowersTier(b, x) || sealsLab(b, x, i) || (!risque && royalAtRisk(x, a)) || rx.cost > r.cost || (rx.detour && !r.detour) || doorsNeed(x) > doorsNeed(b)) continue
+      if ([...a].some(j => !actif.has(j) && j !== i && waitsForAtziri(x[j])) || gain <= (stock > 2 ? 0 : SEUIL) || plus <= (choix ? choix.plus : 0)) continue
+      choix = { n, i, plus, b: x, r: rx }
+    }
+    if (!choix) break
+    mieux = { ...mieux, b: choix.b, r: choix.r }; poses.push({ index: choix.n, i: choix.i, ...apres }); dispo.delete(choix.n); stock--
+  }
   /* Médaillons de Quipolatl : pour amener au palier III une salle qui se vend, ou quand le sac déborde */
   const spend = plan.spend.slice(); let b = mieux.b
   etat.inventory.forEach((k, n) => {
@@ -101,8 +117,8 @@ function completer(etat, plan) {
       .map(i => { const x = raiseRoom(b, i, cap); return { i, x, gain: rapport(x, actif, regles) - base } }).sort((x, y) => y.gain - x.gain)[0]
     if (choix?.gain > 0) { b = choix.x; spend.push({ n, i: choix.i }) }
   })
-  if (!mieux.poses.length && spend.length === plan.spend.length) return plan
-  const p = { ...plan, board: b, moves: [...plan.moves, ...mieux.poses], skipped: mieux.reste, spend, ...(libre ? {} : { route: mieux.r }) }, fin = carryOut(etat, p)
+  if (!poses.length && spend.length === plan.spend.length) return plan
+  const p = { ...plan, board: b, moves: [...plan.moves, ...poses], skipped: mieux.reste, spend, ...(libre ? {} : { route: mieux.r }) }, fin = carryOut(etat, p)
   return fin && !lowersTier(plan.board, fin) ? { ...p, board: fin } : plan
 }
 /** où en est la route : { etape, porte, acces, ouverte, manque : case -> salles qui la compléteraient d'un coup } */
@@ -203,10 +219,27 @@ function raisons(avant, apres, m, carte, etat) {
   else if (!l.length) l.push({ k: 'chaine' })
   return l
 }
+/** Atziri est ouverte : l'Architecte peut-il l'être aussi, sans rien retirer aux autres salles ? On déplace une seule carte du plan, ou on pose une carte ou un médaillon restant.
+    Rend { deja } ou { id, i, medaillon, de : case prévue au départ }, sinon null. Aucun bonus, palier, lien ne doit baisser. */
+function aussiArchitecte(etat, plan) {
+  const cible = architect(plan.board); if (cible < 0 || plan.sacrifice || plan.reroll) return null
+  if (reachable(plan.board).has(cible)) return { deja: true }
+  const regles = atlasRules(etat), { cap } = regles, { cards, moves } = plan
+  const jouer = l => { let b = etat.board; for (const { index, i } of l) { const c = cards[index], a = reachable(b), pres = adj[i].filter(j => a.has(j)); if (!eligible(b, i, c, pres, a)) return null; b = place(b, i, tile(c.id, c.t, c.mask), cap) } return b }
+  const base = jouer(moves); if (!base) return null
+  const a0 = reachable(base), t0 = displayedTotals(base, a0, regles), cases = adj[cible].filter(i => !base[i])
+  const bon = (b, quitte) => { if (!b || royalAtRisk(b)) return false; const a = reachable(b), t = displayedTotals(b, a, regles), r = routeVers(b)
+    return a.has(cible) && r?.etape === 'atziri' && r.ouverte && Object.keys(t0).every(k => (t[k] ?? 0) >= t0[k]) && [...a0].every(j => j === quitte || (a.has(j) && b[j].id === base[j].id && b[j].t >= base[j].t)) }
+  const rend = (n, i) => ({ id: cards[n].id, i, medaillon: !!cards[n].source })
+  for (const m of moves.toReversed()) for (const i of cases) if (!plan.spend.some(s => s.i === m.i) && bon(jouer([...moves.filter(x => x !== m), { ...m, i }]), m.i)) return { ...rend(m.index, i), de: m.i } /* les dernières poses d'abord : il a le temps de changer d'avis */
+  const libres = [...cards.keys()].filter(n => !moves.some(m => m.index === n)).sort((x, y) => !!cards[x].source - !!cards[y].source)
+  for (const n of libres) for (const i of cases) if (bon(jouer([...moves, { index: n, i }]))) return rend(n, i)
+  return null
+}
 const salle = (b, i) => ({ i, id: b[i].id, t: b[i].t })
 /** Tout ce que la page et l'overlay affichent, sans aucune phrase : les textes sont dans textes.js. */
 export function vue(etat, plan) {
-  const board = etat.board, regles = atlasRules(etat), v = { board, main: etat.hand, sac: etat.inventory, sacrifice: etat.sacrifice, apres: null, poses: [], medaillons: [], relancer: false, gardees: [], eviter: [], piller: [], ordre: [], jeter: [], route: [], recompenses: null,
+  const board = etat.board, regles = atlasRules(etat), v = { board, main: etat.hand, sac: etat.inventory, sacrifice: etat.sacrifice, apres: null, poses: [], medaillons: [], garder: [], zantipi: false, relancer: false, gardees: [], eviter: [], piller: [], ordre: [], jeter: [], route: [], recompenses: null,
     course: !!etat.run, boss: null, deplacer: false, avant: totaux(board, etat), total: null, reliees: [...reachable(board)].filter(i => board[i].id !== 'path' && board[i].id !== 'architect').length }
   if (etat.encounter) { v.recompenses = { cartes: etat.encounter.cards.map(c => c.id), cases: etat.encounter.tiles }; if (plan) v.poses = plan.moves.map((m, n) => ({ n: n + 1, i: m.i, id: m.card.id, mask: 15, dessin: artwork[m.card.id], pourquoi: [] })); return v }
   const fin = plan ? plan.board : board, actif = reachable(fin)
@@ -220,6 +253,8 @@ export function vue(etat, plan) {
       v.poses.push({ n: n + 1, i: m.i, id: c.id, mask: c.mask, dessin: artwork[c.id], medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] }); b = apres
     })
     for (const s of plan.spend) { const k = etat.inventory[s.n]; if (k === 'upgrade' || k === 'lock') v.medaillons.push({ k, ...salle(fin, s.i), de: k === 'upgrade' ? Math.max(1, fin[s.i].t - 1) : 0 }) }
+    const pris = new Set([...plan.spend.map(s => s.n), ...plan.moves.map(m => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n)) /* NaN pour une carte de la main */
+    v.zantipi = reste.includes('waystone'); v.garder = reste.filter(k => k !== 'waystone')
     if (plan.sacrifice) v.cede = { i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t }
     v.relancer = !!plan.reroll; v.gardees = plan.skipped.map(n => etat.hand[n]).filter(Boolean); v.route = plan.route?.tiles ?? []
   }
@@ -230,6 +265,7 @@ export function vue(etat, plan) {
     for (const i of actif) if ((restricted.includes(fin[i].id) && !biomes.includes(fin[i].id)) || (fin[i].id === 'smithy' && fin[i].t >= 3 && !etat.rush)) v.piller.push(salle(fin, i))
   } catch (e) { v.erreur = String(e?.message || e) }
   if (etat.rush && !etat.run && !v.relancer) v.atziri = routeVers(fin)
+  if (plan && v.atziri?.etape === 'atziri' && v.atziri.ouverte) v.atziri.architecte = aussiArchitecte(etat, plan)
   if (!v.relancer) v.pertes = { calme: pertes(fin, false, regles.retention), boss: pertes(fin, true, regles.retention) }
   v.architecte = architect(board); v.deplacer = !etat.rush && !!layoutFor(etat)?.moveBoss
   return v

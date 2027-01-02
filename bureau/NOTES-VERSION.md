@@ -2,7 +2,13 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.6.2** : l'overlay du Temple ne montre plus que les cartes à poser, avec leur icône et leur numéro. Les cases déjà posées ou vides ne sont plus entourées. Les cartes qui manquent pour Atziri restent affichées dans l'app.
+**Nouveau dans la 2.7.0**, module Temple d'Atziri
+- Le plan du temple reste affiché en petit, à gauche, pendant le passage : plus besoin d'ouvrir la carte du jeu. Ce sont les salles lues sur la console avant d'entrer, sans ta position. L'app lit le journal du jeu (Client.txt) pour savoir quand tu entres et quand tu sors. À éteindre dans les réglages du module si tu n'en veux pas.
+- Médaillons : quand la route vers Atziri est ouverte, l'aide propose aussi les médaillons qui posent une salle utile. Elle dit lesquels garder.
+- Quand Atziri est accessible, l'aide signale si l'Architecte peut l'être aussi sans rien retirer aux autres salles. À faire après Atziri ; vaincre les deux peut coûter plus de salles.
+- Les étoiles « À piller » ne sont plus affichées en jeu.
+
+**Dans la 2.6.2** : l'overlay du Temple ne montre plus que les cartes à poser, avec leur icône et leur numéro. Les cases déjà posées ou vides ne sont plus entourées. Les cartes qui manquent pour Atziri restent affichées dans l'app.
 
 **Dans la 2.6.1**, module Temple d'Atziri, après un premier essai en jeu
 - Objectif Atziri : la route vers Atziri passe d'abord, puis toutes les autres cartes sont posées là où elles rapportent le plus. Avant, l'aide s'arrêtait dès que la route n'avançait plus.
@@ -49,7 +55,7 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 - Suivi : reconnaît les phrases du jeu en anglais. Dans une autre langue, le niveau et la plupart des objectifs ne se cochent pas seuls.
 - Coffre : essayé en jeu sur l'onglet Monnaie, en 1440 px de haut.
 - Prix de Ritual : essayé en jeu en 2560 x 1440, inventaire ouvert. Pas encore vérifié en jeu : inventaire fermé, souris posée sur un objet, autres résolutions, orbes parfaits (chiffre III), objets grisés. En gris, deux présages de même forme ne se distinguent pas toujours. Un objet non reconnu affiche « ? ». Le prix d'un unique est celui de sa version ordinaire : ses valeurs ne sont pas lues. « ≥ » : plusieurs objets ont ce dessin, le prix est celui du moins cher.
-- Temple d'Atziri : la lecture est contrôlée sur une seule vraie capture (2560 x 1440). L'overlay n'a pas encore été essayé en jeu. Le conseil est bon pour la main en cours, pas un optimum garanti : les cartes et les pertes sont tirées au hasard. Pas d'objectif pour l'expérience ni pour les membres modifiés.
+- Temple d'Atziri : essayé en jeu en 2560 x 1440 seulement. Le plan affiché pendant le passage n'a pas encore été essayé en jeu. Le conseil est bon pour la main en cours, pas un optimum garanti : les cartes et les pertes sont tirées au hasard. Pas d'objectif pour l'expérience ni pour les membres modifiés.
 - Craft : contrôlé par simulation, pas en jeu. Les fréquences des affixes sont des mesures de la communauté. Pas de recette pour les pièges, les talismans et les joyaux.
 
 Projet de fan, non affilié à Grinding Gear Games.

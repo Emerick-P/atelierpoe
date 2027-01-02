@@ -26,19 +26,20 @@ module_etabli.ecouter("overlay",({geo,vue:v,but,pourquoi,doute})=>{
     if(q.id==="path")chemin(svg,q.mask,x,y,dx*.9,dy*.9);else{const g=icone(q);g.className="g";g.style.cssText=`left:${x}px;top:${y}px;width:${dx*.92}px;height:${dx*.92}px`;z.append(g)}rond(q.i,q.n,"",-1)}
   for(const m of v.medaillons){if(!pris.has(m.i))cadre(m.i,"palier");rond(m.i,m.k==="lock"?"🔒":"▲","palier",1);seul.set(m.i,1)}
   for(const x of v.eviter)if(!seul.has(x.i))rond(x.i,"✕","non",1);
-  for(const x of v.piller)if(!seul.has(x.i))rond(x.i,"★","oui",1)
   z.append(...ronds);
   /* le panneau tient dans le vide en haut à gauche du losange, entre les cartes et le temple : rien du jeu n'y est écrit */
   const p=T("div");p.id="p";const li=(ic,c,t,s)=>{const e=T("li"),b=T("span",t);e.append(T("i",ic,c),b);if(s)b.append(T("small",s));return e};
   p.append(T("h1",v.recompenses?tx("Console de l'Architecte","Architect's console"):Textes.BUTS[but].nom[L.a]));const ul=T("ul");
   for(const q of poses){const e=li(q.n,"",`${carte(q.id)}, ${coord(q.i)}${q.medaillon?tx(", médaillon",", medallion"):""}`,pourquoi&&q.pourquoi[0]&&q.pourquoi[0].k!=="perte"?raison(q.pourquoi[0],true):"");e.children[0].after(icone(q));ul.append(e)}
   for(const m of v.medaillons)ul.append(li(m.k==="lock"?"🔒":"▲","palier",L.medaille(m.k),salle(m.id,m.t,m.i)));
+  if(v.zantipi)ul.append(li("▲","palier",L.medaille("waystone"),tx("ajoute un modificateur au temple","adds a modifier to the temple")));
   if(v.relancer)ul.append(li("↻","palier",L.medaille("reroll"),tx("relance les cartes avant de poser","reroll the cards before placing")));
   if(v.cede)ul.append(li("†","non",nom("sacrificial"),tx("sacrifie ","sacrifice ")+salle(v.cede.id,v.cede.t,v.cede.i)));
   if(!ul.children.length)ul.append(T("li",v.boss?tx("Tout est posé.","Everything is placed."):v.main.length?tx("Aucune de ces cartes ne sert à ton objectif.","None of these cards helps your goal."):tx("Tout est posé.","Everything is placed.")));
-  if(v.eviter.length)ul.append(li("✕","non",tx("N'utilise pas ces appareils","Do not use these devices")));if(v.piller.length)ul.append(li("★","oui",tx("À piller pendant le passage","Loot during the run")));
+  if(v.eviter.length)ul.append(li("✕","non",tx("N'utilise pas ces appareils","Do not use these devices")));
   if(v.gardees.length&&!v.relancer&&poses.length)ul.append(li("–","perte",tx("Reste en main : ","Left over: ")+v.gardees.map(c=>carte(c.id)).join(", ")));
-  p.append(ul);if(v.atziri){const[t,x,ok]=L.route(v.atziri,true),e=T("div",null,"r"+(ok?" ok":""));e.append(T("b",t));if(x)e.append(T("small",x));p.append(e)}
+  if(v.garder.length)ul.append(li("–","perte",tx("Médaillons à garder : ","Medallions to keep: ")+v.garder.map(L.medailleCourte).join(", ")));
+  p.append(ul);if(v.atziri){const[t,x,ok]=L.route(v.atziri,true),e=T("div",null,"r"+(ok?" ok":""));e.append(T("b",t));if(x)e.append(T("small",x));if(v.atziri.architecte)e.append(T("small",L.aussi(v.atziri.architecte)));p.append(e)}
   if(doute)p.append(T("div",tx("Lecture gênée : écarte la souris du temple.","Hard to read: move the mouse off the temple."),"d"));
   z.append(p);const droite=pos(0)[0]-dx*6.25,gauche=Math.max(8,pos(0)[0]-dx*11.35);p.style.cssText=`left:${gauche}px;top:${H*.012}px;width:${droite-gauche}px`;
 });

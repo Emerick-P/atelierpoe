@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Plan du temple PoE2</title><style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}svg{display:block}
+.case polygon{fill:rgb(54 44 27/.94);stroke:#c9a75f;stroke-width:5}.case:has(.voie) polygon{fill:rgb(16 14 10/.85);stroke:#4a3f2c}.debut.debut polygon{stroke:#8fe08a;stroke-width:12}
+.glyphe{transform:scale(1.45);filter:brightness(1.35)}
+.bord{stroke:none}.sol{stroke:#a58d5c;stroke-width:22;stroke-linecap:round}.sol1{fill:#a58d5c}.lien{stroke:#e6cd92;stroke-width:22;stroke-linecap:round}.pal{display:none}
+</style></head><body><svg id="s"></svg><script src="moteur.js"></script><script src="plateau.js"></script><script>
+/* le temple tel que lu sur la console, sans rien d'autre : seulement les cases reliées à l'entrée (les autres ne se visitent pas), l'entrée en vert. Un petit temple est dessiné plus gros, sans dépasser 1,6 fois la taille des cases d'un temple entier (1828 de large). */
+module_etabli.ecouter("plan",board=>{
+  const s=document.getElementById("s"),cases=[...Temple.reachable(board)];
+  Plateau.dessiner(s,{board,cases,lecture:true,plus:{76:{classe:"debut"}}});const{width:w,height:h}=s.viewBox.baseVal,k=Math.min(innerWidth/w,innerHeight/h,1.6*innerWidth/1828);s.setAttribute("width",w*k);s.setAttribute("height",h*k);
+});
+</script></body></html>

@@ -5,13 +5,13 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.6.2 | overlay du Temple allégé |
+| App (`package.json`) | 2.7.0 | plan du temple pendant le passage, médaillons |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.2 | signets de Sevira reconnus |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
-| Temple d'Atziri (`temple`) | 0.2.1 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
+| Temple d'Atziri (`temple`) | 0.3.0 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -41,9 +41,10 @@
 ## Confirmé en jeu par l'utilisateur
 - Coffre : onglet Monnaie.
 - Prix de Ritual 0.1.0 : les prix s'affichent au bon endroit et suivent les relances, en 2560 x 1440, inventaire ouvert. Les corrections de la 0.2.0 ne sont contrôlées que sur ses 7 captures.
+- Temple d'Atziri 2.6.2 : « Tout a bien fonctionné » (Liargo, 2560 x 1440, sans détail par point).
 
 ## Jamais vérifié ici
-- Temple d'Atziri en jeu et sous Windows : overlay, raccourci, suivi carte après carte, console de l'Architecte, cases vertes, souris ou infobulle sur le temple, autres résolutions.
+- Temple d'Atziri : plan affiché pendant le passage (2.7.0) en jeu et sous Windows ; console de l'Architecte, souris ou infobulle sur le temple, autres résolutions.
 - Prix de Ritual en jeu : inventaire fermé, souris posée sur un objet, autres résolutions, orbes parfaits (chiffre III), orbe différé après lecture de son chiffre.
 - Le comportement sous Windows, l'overlay et les touches F1 à F9 du Suivi par-dessus le jeu depuis L'Établi.
 - Les autres onglets du Coffre en jeu, et les résolutions autres que 1440 px de haut (l'image est ramenée à cette taille).
@@ -57,6 +58,16 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.7.0 : plan du temple pendant le passage, médaillons (0.3.0)
+- `journal.js` lit `Client.txt` (trouvé comme dans le Suivi) : `IncursionTemple` à l'entrée, une autre zone à la sortie. Vu dans le vrai journal de Liargo : aucune ligne par salle, aucune position. `plan.html`, qui ne montre que les cases reliées à l'entrée, est une petite fenêtre créée à l'entrée et supprimée à la sortie, à gauche sous les bonus actifs, 22,8 % de la hauteur du jeu au plus. Elle se cache quand la console est ouverte ou le jeu en arrière-plan.
+- Le plan n'est montré que s'il a été lu depuis la dernière sortie. La graine de la zone reconnaît un retour dans le même passage. Une carte posée moins d'une seconde avant de fermer la console peut manquer.
+- À la place d'origine de l'overlay du Suivi, les deux peuvent se toucher : déplacer celui du Suivi.
+- Position du joueur : abandonnée (Liargo), elle ne serait lisible que grande carte ouverte.
+- Médaillons d'Uromoti : Temple Solver les garde jusqu'à en avoir 4. `completer` pose maintenant ceux qui rapportent nettement plus qu'une salle ordinaire (`SEUIL`, un choix), si la route est ouverte ou s'il y en a plus de 2 en réserve. Objectifs Atziri et Butin sans longue chaîne seulement. L'overlay liste ceux à garder.
+- `aussiArchitecte` : ligne « Architecte aussi possible » quand Atziri est ouverte, en déplaçant une seule carte ou avec une carte ou un médaillon restant, sans perdre bonus, palier ni lien. Le cumul des pertes des deux boss est inconnu (guides 1.0 : alterner) ; Liargo fera un relevé avant/après.
+- Étoiles « À piller » retirées de l'overlay à sa demande, gardées dans la page.
+- Pertes, un passage réel comparé (sans boss connu) : Commandant D4 et Armurerie II D5 parties, peut-être un Chemin, sur environ 22 cases reliées, soit 9 à 14 %. Conforme à l'estimation de 10 %, mais un seul relevé.
 
 ## Changements de la 2.6.2 : overlay du Temple allégé (0.2.1)
 - Demande de Liargo après essai de la 2.6.1 en jeu : ne montrer que ce qu'il y a à faire. Plus de bleu, une seule couleur pour les cartes, pas de nom sur les cases ; le panneau donne le nom et une raison courte. Le détail (cartes à espérer, pertes) reste dans la page.
