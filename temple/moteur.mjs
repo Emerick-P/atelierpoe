@@ -239,7 +239,7 @@ export function suivre(etat, plan, photo) {
 
 /* ---------- pertes à la sortie ---------- */
 /** Estimation, pas un chiffre du jeu : 10 % des cases reliées, 30 % si l'Architecte est vaincu (modèle des joueurs, repris par exilebuild.com), 50 % pour Atziri (deux passages relevés par Liargo).
-    Ne part qu'une case dont le départ ne coupe rien : un bout, ou une case de boucle. Vrai sur ses trois passages avec boss, et d'accord avec le guide allthings.how (1.0.1). Rend { nombre, cases : case -> % de chances de partir }. */
+    Ne part qu'une case dont le départ ne coupe rien : un bout, ou une case de boucle. Une salle au milieu de la route est vidée et devient un Chemin (relevé du 2 janvier, E2). Vrai sur ses passages avec boss, et d'accord avec le guide allthings.how (1.0.1). Rend { nombre, cases : case -> % de chances de partir }. */
 const PERTE = { normal: .1, architect: .3, atziri: .5 }
 export function pertes(board, boss = false, garde = 0, essais = 200) {
   const depart = reachable(board), nombre = Math.round(depart.size * PERTE[boss || 'normal']), n = new Map([...depart].map(i => [i, 0])); let g = 7
@@ -251,9 +251,10 @@ export function pertes(board, boss = false, garde = 0, essais = 200) {
     for (const i of depart) if (b[i] && restricted.includes(b[i].id) && !b[i].locked && hasard(CENT) >= garde * 100) oter(i)
     const avant = partis.size
     while (partis.size - avant < nombre) {
-      const l = [...actif].filter(i => i !== ENTREE && jouee(b[i])), libres = l.filter(i => { const x = b.slice(); x[i] = null; const a = reachable(x); return l.every(j => j === i || a.has(j)) })
-      if (!libres.length) break
-      oter(hasard(libres))
+      const l = [...actif].filter(i => i !== ENTREE && jouee(b[i])), tenus = [...actif].filter(i => aNous(b[i])) /* une salle protégée par Juatalotli tient toute sa ligne */
+      const libres = new Set(l.filter(i => { const x = b.slice(); x[i] = null; const a = reachable(x); return tenus.every(j => j === i || a.has(j)) })), choix = l.filter(i => libres.has(i) || b[i].id !== 'path')
+      if (!choix.length) break
+      const i = hasard(choix); if (libres.has(i)) oter(i); else { partis.add(i); b[i] = tile('path', 1, b[i].mask) } /* au milieu de la route, le jeu vide la salle et laisse un Chemin */
     }
     for (const i of partis) n.set(i, n.get(i) + 1)
   }
