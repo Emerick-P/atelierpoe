@@ -168,17 +168,18 @@ function pour(app, jeu) {
   /* le nom écrit sur la carte ou la salle en jeu : celui du palier, quand on le connaît dans la langue du jeu */
   const carte = (id, t = 1) => { const p = PALIERS[id]?.[t - 1]; return Array.isArray(p) ? p[g] : g && p || nom(id); };
   const ou = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + tx(" ou ", " or ") + l[l.length - 1];
-  /* où en est la route vers Atziri : [titre, détail, ouverte] */
-  const route = x => {
+  /* où en est la route vers Atziri : [titre, détail, ouverte]. court : pour l'overlay, sans les cartes à espérer */
+  const route = (x, court) => {
     const par = {}; for (const [i, ids] of Object.entries(x.manque)) (par[ids.length > 5 ? tx("presque toute carte", "almost any card") : ou(ids.map(k => carte(k)))] ||= []).push(coord(+i));
     const cases = Object.entries(par).map(([t, l]) => ou(l) + tx(" : ", ": ") + t), but = nom(x.etape === "atziri" ? "access" : "architect");
     if (x.ouverte) return x.etape === "atziri" ? [tx("Atziri est accessible ce tour", "Atziri is reachable this turn"), tx(`Fais d'abord ${but}, puis sa porte en E1.`, `Clear ${but} first, then her door at E1.`), true] : [tx("L'Architecte est accessible ce tour", "The Architect is reachable this turn"), tx(`Vaincs-le : sa console peut donner ${nom("access")}.`, `Defeat him: his console can offer ${nom("access")}.`), true];
     const titre = x.etape === "atziri" ? tx("Atziri : pas possible ce tour", "Atziri: not possible this turn") : tx("Architecte : pas possible ce tour", "Architect: not possible this turn");
     if (x.reliee && x.rapport) return [titre, tx(`Il manque ${x.rapport} salle(s) reliée(s) pour ouvrir la porte.`, `${x.rapport} more linked room(s) needed to open the door.`)];
     const reste = [x.reliee ? "" : but, x.etape === "atziri" && !x.porte ? "E1" : ""].filter(Boolean).join(tx(" et ", " and "));
+    if (court) return [titre, tx(`Pas encore relié : ${reste}.`, `Not linked yet: ${reste}.`)];
     return [titre, tx(`Pas encore relié : ${reste}. `, `Not linked yet: ${reste}. `) + (cases.length ? tx("Cartes à espérer : ", "Cards to hope for: ") + cases.join(" ; ") + "." : tx("Il faut plusieurs cartes de plus.", "Several more cards are needed."))];
   };
-  const raison = r => { switch (r.k) {
+  const raison = (r, court) => { switch (r.k) {
     case "devient": return tx("devient ", "becomes ") + salle(r.id, r.t);
     case "transforme": return tx(`transforme ${carte(r.de)} (${coord(r.j)}) en ${salle(r.id, r.t)}`, `turns ${carte(r.de)} (${coord(r.j)}) into ${salle(r.id, r.t)}`);
     case "monte": return tx(`monte ${carte(r.id, r.t - 1)} (${coord(r.j)}) au palier ${ROMAIN[r.t]}`, `raises ${carte(r.id, r.t - 1)} (${coord(r.j)}) to tier ${ROMAIN[r.t]}`);
@@ -186,7 +187,7 @@ function pour(app, jeu) {
     case "relie": return tx("relie ", "links ") + r.l.map(x => `${nom(x.id)} (${coord(x.j)})`).join(", ");
     case "bonus": return `${stat(r.stat)} ${r.de}\u00a0→\u00a0${r.a}\u00a0%`;
     case "route": return tx("sur la route du boss", "on the way to the boss");
-    case "prepare": return tx(`prépare ${nom(r.id)} : il suffira ensuite de ${ou(r.ids.slice(0, 4).map(k => carte(k)))} en ${coord(r.i)}`, `prepares ${nom(r.id)}: then ${ou(r.ids.slice(0, 4).map(k => carte(k)))} at ${coord(r.i)} is enough`);
+    case "prepare": return court ? tx(`prépare ${nom(r.id)}`, `prepares ${nom(r.id)}`) : tx(`prépare ${nom(r.id)} : il suffira ensuite de ${ou(r.ids.slice(0, 4).map(k => carte(k)))} en ${coord(r.i)}`, `prepares ${nom(r.id)}: then ${ou(r.ids.slice(0, 4).map(k => carte(k)))} at ${coord(r.i)} is enough`);
     case "perte": return r.route ? tx("une salle de plus en bout, qui peut partir à la place d'une autre", "one more room at the end, which can go instead of another") : tx("sert de perte, pour protéger ta chaîne", "takes the losses, to protect your chain");
     case "ouvre": return tx("ouvre de la place pour la suite", "opens room for what comes next");
     default: return tx("prolonge ta chaîne", "extends your chain"); } };
