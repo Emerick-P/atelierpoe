@@ -53,6 +53,7 @@ var Temple = (() => {
     openTiles: () => openTiles2,
     ouvrirModeles: () => ouvrirModeles,
     paths: () => paths,
+    pertes: () => pertes,
     photoDe: () => photoDe,
     poserCarte: () => poserCarte,
     poserCase: () => poserCase,
@@ -6637,7 +6638,100 @@ var Temple = (() => {
       if (!etat.encounter.cards.length || !etat.encounter.tiles.length) return null;
       return planEncounter({ ...etat, encounter: { ...etat.encounter, review: true } });
     }
-    return etat.run || !(etat.hand.length || etat.inventory.length || etat.sacrifice) ? null : planTurn(etat);
+    return etat.run || !(etat.hand.length || etat.inventory.length || etat.sacrifice) ? null : completer(etat, planTurn(etat));
+  }
+  var but = (b) => {
+    const acces = b.findIndex((c) => c?.id === "access");
+    return acces >= 0 ? acces : b.findIndex((c) => c?.id === "architect");
+  };
+  function dernieres(b, cible, actif = reachable(b)) {
+    const r = {}, ile = cible < 0 || actif.has(cible) ? [] : [...reachable(b, cible)];
+    for (const i of new Set(ile.flatMap((j) => adj[j]))) {
+      const pres = b[i] ? [] : adj[i].filter((j) => actif.has(j));
+      if (!pres.length) continue;
+      const l = possibleDraws.filter((c) => eligible(b, i, c, pres, actif) && reachable(place(b, i, c)).has(cible)).map((c) => c.id);
+      if (l.length) r[i] = l;
+    }
+    return r;
+  }
+  function pourPorte(b, actif = reachable(b)) {
+    const pres = b[atziriDoor] ? [] : adj[atziriDoor].filter((j) => actif.has(j)), l = pres.length ? possibleDraws.filter((c) => eligible(b, atziriDoor, c, pres, actif)).map((c) => c.id) : [];
+    return l.length ? { [atziriDoor]: l } : {};
+  }
+  var facons = (b, actif) => [dernieres(b, but(b), actif), pourPorte(b, actif)].reduce((n, o) => {
+    const l = Object.values(o).flat();
+    return n + 400 * new Set(l).size + 30 * l.length;
+  }, 0);
+  var PAYANTES = /* @__PURE__ */ new Set(["sacrifice", "corruption", "smithy"]);
+  var PRIX = [0, 8, 20, 50, 60];
+  function rapport(b, actif, regles) {
+    let n = lootValue(totals(b, actif, regles)) + rewardValue(b, actif);
+    for (const i of actif) n += (b[i].id === "path" ? 0 : 6) + (PAYANTES.has(b[i].id) ? PRIX[b[i].t] : 0);
+    return n;
+  }
+  function completer(etat, plan) {
+    const libre2 = !etat.rush && !etat.snake && !etat.smithies && !etat.custom;
+    if (!(etat.rush || libre2) || !plan || plan.reroll) return plan;
+    const regles = atlasRules(etat), { cap } = regles, salles = companions(plan.board), route = (b2) => {
+      const r = libre2 ? { tiles: [], ready: true } : bossRoute(b2, salles);
+      return r.tiles.length ? r : { ...r, cost: 1e6 };
+    }, r0 = route(plan.board), apres = plan.sacrifice ? { after: true } : {};
+    const risque = royalAtRisk(plan.board);
+    const perdrait = (b2, i, r) => {
+      const x = b2.slice();
+      x[i] = null;
+      return route(x).cost > r.cost + 5e3;
+    };
+    const noter = (b2, actif, r) => {
+      const bouts = looseTiles(b2, actif), sur = new Set(r.tiles);
+      return (r.ready ? 0 : facons(b2, actif) - 300 * bouts.filter((i) => sur.has(i) && perdrait(b2, i, r)).length) - (r.cost - r0.cost) - ((libre2 || r0.stage === "atziri") && actif.has(architect(b2)) ? 60 : 0) + rapport(b2, actif, regles) + 4 * bouts.filter((i) => !sur.has(i)).length + 4 * Math.min(8, [...options(b2, actif)].filter(([, pres]) => pres.some((j) => b2[j].id === "path")).length);
+    };
+    let faisceau = [{ b: plan.board, actif: reachable(plan.board), reste: plan.skipped, poses: [], r: r0 }], mieux2 = faisceau[0];
+    while (faisceau.length) {
+      const suite = /* @__PURE__ */ new Map();
+      for (const s of faisceau) for (const [i, pres] of options(s.b, s.actif)) {
+        if (i === atziriDoor && r0.stage === "architect") continue;
+        const vues = /* @__PURE__ */ new Set();
+        for (const n of s.reste) {
+          const c = plan.cards[n], cle = c.id + c.mask;
+          if (vues.has(cle)) continue;
+          vues.add(cle);
+          if (!eligible(s.b, i, c, pres, s.actif)) continue;
+          const b2 = place(s.b, i, c, cap), actif = reachable(b2);
+          if (!actif.has(i) || [...s.actif].some((j) => !actif.has(j)) || lowersTier(s.b, b2) || sealsLab(s.b, b2, i) || !risque && royalAtRisk(b2, actif)) continue;
+          if ([...actif].some((j) => !s.actif.has(j) && j !== i && waitsForAtziri(b2[j])) || doorsNeed(b2) > doorsNeed(s.b)) continue;
+          const poses = [...s.poses, { index: n, i, side: true, ...apres }], id = poses.map((m) => plan.cards[m.index].id + plan.cards[m.index].mask + "@" + m.i).sort().join();
+          if (suite.has(id)) continue;
+          const r = route(b2);
+          if (r.cost > s.r.cost || r.detour && !s.r.detour) continue;
+          suite.set(id, { b: b2, actif, r, poses, reste: s.reste.filter((k) => k !== n), note: noter(b2, actif, r) });
+        }
+      }
+      faisceau = [...suite.values()].sort((x, y) => y.note - x.note).slice(0, 6);
+      if (faisceau.length) mieux2 = faisceau[0];
+    }
+    const spend = plan.spend.slice();
+    let b = mieux2.b;
+    etat.inventory.forEach((k, n) => {
+      if (k !== "upgrade" || spend.some((x) => x.n === n)) return;
+      const actif = reachable(b), base = rapport(b, actif, regles), plein = etat.inventory.length - spend.length >= 4;
+      const choix = [...actif].filter((i) => b[i].id !== "path" && !b[i].upgraded && !b[i].locked && b[i].t < Math.min(cap, rooms[b[i].id].max) && !(b[i].id === "alchemy" && b[i].t > 1) && (plein || PAYANTES.has(b[i].id) && b[i].t > 1)).map((i) => {
+        const x = raiseRoom(b, i, cap);
+        return { i, x, gain: rapport(x, actif, regles) - base };
+      }).sort((x, y) => y.gain - x.gain)[0];
+      if (choix?.gain > 0) {
+        b = choix.x;
+        spend.push({ n, i: choix.i });
+      }
+    });
+    if (!mieux2.poses.length && spend.length === plan.spend.length) return plan;
+    const p = { ...plan, board: b, moves: [...plan.moves, ...mieux2.poses], skipped: mieux2.reste, spend, ...libre2 ? {} : { route: mieux2.r } }, fin = carryOut(etat, p);
+    return fin && !lowersTier(plan.board, fin) ? { ...p, board: fin } : plan;
+  }
+  function routeVers(b) {
+    const actif = reachable(b), cible = but(b), acces = b.findIndex((c) => c?.id === "access"), r = bossRoute(b);
+    if (r.stage === "missing") return null;
+    return { etape: r.stage, cible, porte: actif.has(atziriDoor), reliee: cible >= 0 && actif.has(cible), ouverte: r.ready && !doorsNeed(b), rapport: doorsNeed(b), trous: r.gaps, manque: { ...dernieres(b, cible, actif), ...acces >= 0 ? pourPorte(b, actif) : {} } };
   }
   var totaux = (board, etat = {}) => displayedTotals(board, reachable(board), atlasRules(etat));
   var libre = (e) => ({ ...e, phase: e.hand.length || e.inventory.length ? "review" : "plan", run: null, encounter: null, pending: null, begun: null, turnStart: null, skipReroll: false, typed: true, solved: false, example: false });
@@ -6677,6 +6771,48 @@ var Temple = (() => {
     if (h.ask) return { doute: h.ask };
     return { etat: h.next, plan: h.plan ?? (h.next === etat ? plan : null) };
   }
+  var PERTE = { normal: 0.1, boss: 0.3 };
+  function pertes(board, boss = false, garde = 0, essais = 200) {
+    const depart = reachable(board), nombre = Math.round(depart.size * (boss ? PERTE.boss : PERTE.normal)), n = new Map([...depart].map((i) => [i, 0]));
+    let g = 7;
+    const hasard = (l) => {
+      g = Math.imul(g, 1103515245) + 12345 & 2147483647;
+      return l[Math.floor(g / 2147483648 * l.length)];
+    };
+    const jouee = (c) => c.id !== "architect" && !restricted.includes(c.id) && !c.locked;
+    for (let k = 0; k < essais; k++) {
+      const b = board.slice(), partis = /* @__PURE__ */ new Set();
+      let actif = depart;
+      const oter = (i) => {
+        partis.add(i);
+        b[i] = null;
+        actif = reachable(b);
+        for (const j of depart) if (b[j] && !actif.has(j) && jouee(b[j])) {
+          partis.add(j);
+          b[j] = null;
+        }
+      };
+      for (const i of depart) if (b[i] && restricted.includes(b[i].id) && !b[i].locked && hasard(CENT) >= garde * 100) oter(i);
+      const avant = partis.size;
+      while (partis.size - avant < nombre) {
+        const l = [...actif].filter((i2) => i2 !== ENTREE && jouee(b[i2])), bouts = l.filter((i2) => linked(b, i2).filter((j) => b[j].id !== "architect").length + (i2 === atziriDoor ? 1 : 0) <= 1);
+        if (bouts.length) {
+          oter(hasard(bouts));
+          continue;
+        }
+        const salles = l.filter((i2) => b[i2].id !== "path");
+        if (!salles.length) break;
+        const i = hasard(salles);
+        partis.add(i);
+        b[i] = tile("path", 1, linked(b, i).reduce((m, j) => m | direction(i, j), 0));
+        actif = reachable(b);
+      }
+      for (const i of partis) n.set(i, n.get(i) + 1);
+    }
+    n.delete(ENTREE);
+    return { nombre, boss, cases: Object.fromEntries([...n].filter(([i]) => board[i].id !== "architect").map(([i, x]) => [i, Math.round(100 * x / essais)])) };
+  }
+  var CENT = Array.from({ length: 100 }, (_, i) => i);
   var mieux = (a, b) => Object.keys(b).map((k) => ({ k, de: a[k] || 0, a: b[k] })).filter((x) => x.a - x.de >= 1).sort((x, y) => y.a - y.de - (x.a - x.de));
   function raisons(avant, apres, m, carte, etat) {
     const l = [], { i } = m, moi = apres[i], a0 = reachable(avant), a1 = reachable(apres);
@@ -6693,9 +6829,12 @@ var Temple = (() => {
     if (relies.length) l.push({ k: "relie", l: relies.map((j) => ({ j, id: apres[j].id })) });
     const b = mieux(displayedTotals(avant, a0, atlasRules(etat)), displayedTotals(apres, a1, atlasRules(etat)))[0];
     if (b) l.push({ k: "bonus", stat: b.k, de: b.de, a: b.a });
-    if (etat.rush) l.push({ k: "route" });
-    else if (m.side) l.push({ k: "perte" });
-    else if (carte.id === "path") l.push({ k: "ouvre" });
+    if (etat.rush && !m.side) l.push({ k: "route" });
+    else if (m.side) {
+      const neuves = etat.rush ? Object.entries(dernieres(apres, but(apres), a1)).filter(([j]) => !dernieres(avant, but(avant), a0)[j]) : [];
+      if (neuves.length) l.unshift({ k: "prepare", i: +neuves[0][0], ids: neuves[0][1], id: apres[but(apres)].id });
+      else l.push({ k: "perte", route: !!etat.rush });
+    } else if (carte.id === "path") l.push({ k: "ouvre" });
     else if (!l.length) l.push({ k: "chaine" });
     return l;
   }
@@ -6726,7 +6865,7 @@ var Temple = (() => {
     };
     if (etat.encounter) {
       v.recompenses = { cartes: etat.encounter.cards.map((c) => c.id), cases: etat.encounter.tiles };
-      if (plan) v.poses = plan.moves.map((m, n) => ({ n: n + 1, i: m.i, id: m.card.id, mask: 15, pourquoi: [] }));
+      if (plan) v.poses = plan.moves.map((m, n) => ({ n: n + 1, i: m.i, id: m.card.id, mask: 15, dessin: artwork[m.card.id], pourquoi: [] }));
       return v;
     }
     const fin = plan ? plan.board : board, actif = reachable(fin);
@@ -6734,16 +6873,22 @@ var Temple = (() => {
       let b = board;
       v.apres = fin;
       v.total = totaux(fin, etat);
+      let cede = !plan.sacrifice;
       plan.moves.forEach((m, n) => {
+        if (m.after && !cede) {
+          cede = true;
+          const a = chamber(b);
+          if (a >= 0) b = cleared(b, plan.sacrifice.i, a, regles.cap);
+        }
         const c = plan.cards[m.index], libreIci = !b[m.i], apres = libreIci ? place(b, m.i, tile(c.id, c.t, c.mask), regles.cap) : b;
-        v.poses.push({ n: n + 1, i: m.i, id: c.id, mask: c.mask, medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side && !etat.rush, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] });
+        v.poses.push({ n: n + 1, i: m.i, id: c.id, mask: c.mask, dessin: artwork[c.id], medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] });
         b = apres;
       });
       for (const s of plan.spend) {
         const k = etat.inventory[s.n];
         if (k === "upgrade" || k === "lock") v.medaillons.push({ k, ...salle(fin, s.i), de: k === "upgrade" ? Math.max(1, fin[s.i].t - 1) : 0 });
       }
-      if (plan.sacrifice) v.cede = { ...salle(board[plan.sacrifice.i] ? board : fin, plan.sacrifice.i) };
+      if (plan.sacrifice) v.cede = { i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t };
       v.relancer = !!plan.reroll;
       v.gardees = plan.skipped.map((n) => etat.hand[n]).filter(Boolean);
       v.route = plan.route?.tiles ?? [];
@@ -6760,6 +6905,8 @@ var Temple = (() => {
     } catch (e) {
       v.erreur = String(e?.message || e);
     }
+    if (etat.rush && !etat.run && !v.relancer) v.atziri = routeVers(fin);
+    if (!v.relancer) v.pertes = { calme: pertes(fin, false, regles.retention), boss: pertes(fin, true, regles.retention) };
     v.architecte = architect(board);
     v.deplacer = !etat.rush && !!layoutFor(etat)?.moveBoss;
     return v;

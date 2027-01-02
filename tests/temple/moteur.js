@@ -11,6 +11,23 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
   /* calcul : chaque pose tombe sur une case vide, toutes les cartes posées viennent de la main ou d'un médaillon */
   for (const but of ['butin', 'infusers', 'atziri']) { const e = T.regler({ ...T.neuf(), ...d }, { but }), p = T.calculer(e), v = T.vue(e, p), cases = v.poses.map(q => q.i); ok('calcul ' + but + ' : ' + v.poses.length + ' poses', (v.poses.length || v.boss) && new Set(cases).size === cases.length && cases.every(i => !e.board[i]) && v.poses.every(q => q.medaillon || e.hand.some(c => c.id === q.id)), v.poses)
     for (const q of v.poses) for (const r of q.pourquoi) for (const l of ['fr', 'en']) { const s = X.pour(l, l).raison(r); if (/undefined|null|NaN/.test(s)) ok('phrase', false, s) } }
+  /* objectif Atziri : la route d'abord, puis tout le reste. Plateau de l'essai en jeu du 02/01/2027, où la 2.6.0 ne posait que 2 cartes sur 6 */
+  { const b = Array(81).fill(null), met = (c, id, t = 1, m = 15) => { b['ABCDEFGHI'.indexOf(c[0]) + 9 * (c[1] - 1)] = T.tile(id, t, m) }
+    for (const c of ['E9', 'E8', 'D8', 'E7', 'E6', 'E5', 'E3', 'F3']) met(c, 'path'); met('E4', 'path', 1, 13); met('C8', 'alchemy'); met('D6', 'alchemy'); met('C6', 'armoury', 2); met('D5', 'armoury', 2); met('D4', 'commander'); met('F4', 'generator'); met('F2', 'generator'); met('A7', 'access'); met('A8', 'gems'); met('C3', 'architect')
+    const main = [T.tile('path', 1, 3), T.tile('commander'), T.tile('garrison'), T.tile('vault'), T.tile('path', 1, 9), T.tile('garrison')], e = T.regler({ ...T.neuf(), board: b, hand: main, phase: 'review' }, { but: 'atziri' }), p = T.calculer(e), v = T.vue(e, p)
+    ok('Atziri : les 6 cartes sont posées', v.poses.length === 6, v.poses.map(q => q.id + T.coord(q.i))); ok("Atziri : E1 reliée, pas la Chambre d'accès royale", v.atziri.porte && !v.atziri.reliee && !v.atziri.ouverte, v.atziri)
+    const salles = new Set(Object.values(v.atziri.manque).flat()); ok('Atziri : au moins 4 salles finiraient la route au tour suivant', salles.size >= 4, v.atziri.manque)
+    for (const l of ['fr', 'en']) { const L = X.pour(l, l), s = [...L.route(v.atziri), ...v.poses.flatMap(q => q.pourquoi.map(L.raison))].join(' '); ok('Atziri : textes ' + l, !/undefined|null|NaN/.test(s), s) }
+    /* trop tôt : si rien ne mène à E1, la Chambre d'accès royale n'est jamais reliée */
+    const e2 = { ...e, hand: [T.tile('thaumaturge'), T.tile('commander'), T.tile('path', 1, 3)] }, v2 = T.vue(e2, T.calculer(e2)), a2 = T.reachable(v2.apres); ok('Atziri : jamais la Chambre sans E1', !a2.has(54) || a2.has(4), v2.poses)
+    /* avec ce qu'il faut, elle est ouverte */
+    const e3 = { ...e, hand: [T.tile('garrison'), T.tile('commander'), T.tile('thaumaturge'), T.tile('vault')] }, v3 = T.vue(e3, T.calculer(e3)); ok('Atziri : ouverte quand les cartes le permettent', v3.atziri.ouverte && v3.poses.length === 4, v3.atziri)
+    const x = v.pertes; ok('pertes estimées', x.boss.nombre > x.calme.nombre && Object.values(x.calme.cases).every(n => n >= 0 && n <= 100) && x.calme.cases[76] === undefined, x) }
+  /* un sacrifice dans le tour ne doit pas arrêter le calcul (défaut de la 2.6.0) */
+  { let g = 5, n = 0; const R = k => (g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff) % k, ids = T.offered.filter(x => x !== 'sacrificial' && x !== 'sacrifice')
+    for (let k = 0; k < 40; k++) { const b = Array(81).fill(null); for (const i of [76, 67, 58, 49, 66]) b[i] = T.tile('path'); b[48] = T.tile('sacrifice'); b[59] = T.tile('garrison'); b[20] = T.tile('architect')
+      const hand = Array.from({ length: 6 }, () => R(3) ? T.tile(ids[R(ids.length)]) : T.tile('path', 1, T.paths[R(T.paths.length)])), e = T.changerMain(T.regler({ ...T.neuf(), board: b }, { but: ['butin', 'infusers', 'atziri'][k % 3] }), hand, true); try { if (T.vue(e, T.calculer(e)).cede) n++ } catch (x) { ok('sacrifice ' + k, false, x.message) } }
+    ok('sacrifice dans le tour : ' + n + ' cas', n > 0) }
   /* lecture, trois résolutions */
   for (const [W, H] of [[2560, 1440], [1920, 1080], [1280, 720]]) { const r = T.lire(dessine({ W, H, board: d.board, main: d.hand }), mod); ok('lecture ' + W + 'x' + H, r && !ecarts(d.board, r.board).length && r.hand.items.map(c => c.id).join() === d.hand.map(c => c.id).join(), r && ecarts(d.board, r.board)) }
   /* un tour posé carte après carte : le plan ne change pas en route, puis le tour suivant est compris */

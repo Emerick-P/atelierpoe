@@ -20,6 +20,7 @@ const Plateau = (() => {
       if (c && c.t > 1) h.append(texte(["", "", "II", "III", "IV"][c.t], 44, 44, "pal"));
       if (!c && !o.lecture && !p.vert) g.append(texte(Temple.coord(i), 0, 9, "coo"));
       if (i === 76) h.append(texte(o.entree || "", 0, 62, "coo fort"));
+      if (p.pct != null) h.append(texte(p.pct + " %", 0, 62, "pct" + (p.pct >= 50 ? " haut" : "")));
       if (c?.locked) h.append(texte("🔒", -48, 46, "pal"));
       if (p.n) h.append(el("circle", { cx: -46, cy: -40, r: 29, class: "num" }), texte(p.n, -46, -28, "numt")); if (p.marque) h.append(el("circle", { cx: 46, cy: -40, r: 25, class: "mq " + p.marque }), texte({ non: "✕", oui: "★", palier: "▲", garde: "🔒" }[p.marque], 46, -29, "mqt"));
       if (o.clic && !o.lecture) { g.setAttribute("role", "button"); g.setAttribute("tabindex", i === (o.choisie ?? 76) ? 0 : -1); g.setAttribute("aria-label", o.nommer ? o.nommer(i) : Temple.coord(i)); }

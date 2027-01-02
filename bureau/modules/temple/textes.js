@@ -98,6 +98,8 @@ const REGLES = [
     [["Les bouts isolés partent avant les salles qui en relient d'autres. Une salle sans valeur en bout de branche protège donc ta chaîne.", "Loose ends go before rooms that link others. A worthless room at the end of a branch therefore protects your chain."], "outil"],
     [["Une salle perdue au milieu d'une chaîne devient un simple Chemin : le passage reste, le bonus part. Aucun nouveau Chemin ne peut partir de celui-là.", "A room lost in the middle of a chain becomes a plain Path: the way stays, the bonus goes. No new Path can start from that one."], "outil"],
     [["Une salle restreinte reliée disparaît toujours à la sortie, sauf chance donnée par l'atlas.", "A linked restricted room always disappears when you leave, unless an atlas passive saves it."], "jeu"],
+    [["Estimation des joueurs : environ 10 % des cases reliées partent à chaque passage, et 30 % si tu as vaincu l'Architecte ou Atziri. Sur de grands temples en 1.0, ils ont compté 7 sur 57, 8 sur 63 et 9 sur 64, soit 12 à 14 %. Le jeu n'affiche aucun chiffre.", "Players' estimate: about 10% of linked tiles go each run, and 30% if you defeated the Architect or Atziri. On big temples in 1.0 they counted 7 of 57, 8 of 63 and 9 of 64, or 12 to 14%. The game shows no figure."], "joueurs"],
+    [["Poser plus de salles ne réduit pas la part perdue, mais chaque salle en bout de branche peut partir à la place d'une autre. Comme une carte non posée est perdue, autant tout poser, sauf si cela gêne ta route.", "Placing more rooms does not lower the share you lose, but each room at the end of a branch can go instead of another. As an unplaced card is lost anyway, place them all unless it hurts your road."], "joueurs"],
     [["Les joueurs ne sont pas d'accord sur ce qui part en premier. Temple Solver donne les bouts isolés ; le guide trouve que les Chemins ne partent pas plus que le reste. Le calcul suit Temple Solver.", "Players disagree on what goes first. Temple Solver says loose ends; the guide finds that Paths do not go more than the rest. The planner follows Temple Solver."], "joueurs"],
     [["Vaincre l'Architecte ou Atziri déstabilise bien plus de salles.", "Defeating the Architect or Atziri destabilises many more rooms."], "jeu"],
     [["Certaines salles sont perdues si tu te sers de leur appareil : coffre central, autel de corruption, Soul Core Infuser, Gem Corrupter, Morphology Mechanism.", "Some rooms are lost if you use their device: central chest, Corruption Altar, Soul Core Infuser, Gem Corrupter, Morphology Mechanism."], "outil"] ] },
@@ -122,12 +124,12 @@ const INCERTAIN = [
   ["Atelier des golems et Maître-espion : cinq sites donnent la liste des salles renforcées affichée ici, mais les données brutes du jeu semblent les inverser. L'infobulle en jeu fait foi.", "Golem Works and Spymaster: five sites agree on the boosted rooms shown here, but the raw game data seems to swap them. Trust the in-game tooltip."],
   ["Générateur : le guide et Temple Solver disent que le Thaumaturge et la Chambre sacrificielle le font monter. Exiles Base ne l'a pas confirmé.", "Generator: the guide and Temple Solver say the Thaumaturge and the Sacrificial Chamber raise it. Exiles Base has not confirmed it."],
   ["Chambre forte au trésor : la carte dit que ses coffres dépendent des salles proches, mais personne ne l'a prouvé selon le guide.", "Treasure Vault: the card says its chests depend on nearby rooms, but the guide knows of no proof."],
-  ["Nombre de salles perdues : le jeu ne publie aucun chiffre.", "Number of rooms lost: the game publishes no figure."],
+  ["Salles perdues : le jeu ne publie aucun chiffre. La vue « Risque de perte » applique l'estimation des joueurs (10 %, ou 30 % après un boss, les bouts d'abord), comme exilebuild.com et poe2hub.net.", "Rooms lost: the game publishes no figure. The “Loss risk” view uses the players' estimate (10%, or 30% after a boss, loose ends first), like exilebuild.com and poe2hub.net."],
 ];
 const BUTS = {
   butin: { nom: ["Butin", "Loot"], dit: ["Un grand temple, l'Architecte laissé en vie. Mieux avec l'arbre du temple rempli.", "A big temple, the Architect left alive. Better with the temple tree filled."] },
   infusers: { nom: ["Infuseurs", "Infusers"], dit: ["Des Forges de palier III et IV, pour vendre leurs infuseurs vaal.", "Tier III and IV Smithies, to sell their Vaal infusers."] },
-  atziri: { nom: ["Atziri", "Atziri"], dit: ["La route la plus courte jusqu'à elle. À choisir en premier : 3 points de passif par victoire.", "The shortest way to her. Pick it first: 3 passive points per win."] },
+  atziri: { nom: ["Atziri", "Atziri"], dit: ["L'atteindre au plus vite, puis poser le reste selon ce qui rapporte. À choisir en premier : 3 points de passif par victoire.", "Reach her as fast as possible, then place the rest by what pays. Pick it first: 3 passive points per win."] },
   plan: { nom: ["Mon plan", "My layout"], dit: ["L'agencement que tu as dessiné dans « Mon plan ».", "The layout you drew in “My layout”."] },
 };
 /* Passifs d'atlas du temple, noms et textes officiels du jeu 1.0 (RePoE) : [[nom fr, nom en], [texte fr, texte en]] */
@@ -163,18 +165,32 @@ function pour(app, jeu) {
   const a = app === "en" ? 1 : 0, g = jeu === "en" ? 1 : 0, tx = (fr, en) => a ? en : fr, pk = x => Array.isArray(x) ? x[a] : x || "", coord = i => "ABCDEFGHI"[i % 9] + (1 + Math.floor(i / 9));
   const nom = id => NOMS[id] ? NOMS[id][g] : id, stat = k => STATS[k] ? STATS[k][g] : k, medaille = k => { const [m, id] = k.split(":"); return MEDAILLES[m][g] + (id ? " (" + nom(id) + ")" : ""); };
   const palier = (id, t) => { const p = PALIERS[id]?.[t - 1]; return Array.isArray(p) ? p[g] : p || ""; }, salle = (id, t, i) => nom(id) + (t > 1 ? " " + ROMAIN[t] : "") + (i == null ? "" : " " + tx("en ", "at ") + coord(i));
+  /* le nom écrit sur la carte ou la salle en jeu : celui du palier, quand on le connaît dans la langue du jeu */
+  const carte = (id, t = 1) => { const p = PALIERS[id]?.[t - 1]; return Array.isArray(p) ? p[g] : g && p || nom(id); };
+  const ou = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + tx(" ou ", " or ") + l[l.length - 1];
+  /* où en est la route vers Atziri : [titre, détail, ouverte] */
+  const route = x => {
+    const par = {}; for (const [i, ids] of Object.entries(x.manque)) (par[ids.length > 5 ? tx("presque toute carte", "almost any card") : ou(ids.map(k => carte(k)))] ||= []).push(coord(+i));
+    const cases = Object.entries(par).map(([t, l]) => ou(l) + tx(" : ", ": ") + t), but = nom(x.etape === "atziri" ? "access" : "architect");
+    if (x.ouverte) return x.etape === "atziri" ? [tx("Atziri est accessible ce tour", "Atziri is reachable this turn"), tx(`Fais d'abord ${but}, puis sa porte en E1.`, `Clear ${but} first, then her door at E1.`), true] : [tx("L'Architecte est accessible ce tour", "The Architect is reachable this turn"), tx(`Vaincs-le : sa console peut donner ${nom("access")}.`, `Defeat him: his console can offer ${nom("access")}.`), true];
+    const titre = x.etape === "atziri" ? tx("Atziri : pas possible ce tour", "Atziri: not possible this turn") : tx("Architecte : pas possible ce tour", "Architect: not possible this turn");
+    if (x.reliee && x.rapport) return [titre, tx(`Il manque ${x.rapport} salle(s) reliée(s) pour ouvrir la porte.`, `${x.rapport} more linked room(s) needed to open the door.`)];
+    const reste = [x.reliee ? "" : but, x.etape === "atziri" && !x.porte ? "E1" : ""].filter(Boolean).join(tx(" et ", " and "));
+    return [titre, tx(`Pas encore relié : ${reste}. `, `Not linked yet: ${reste}. `) + (cases.length ? tx("Cartes à espérer : ", "Cards to hope for: ") + cases.join(" ; ") + "." : tx("Il faut plusieurs cartes de plus.", "Several more cards are needed."))];
+  };
   const raison = r => { switch (r.k) {
     case "devient": return tx("devient ", "becomes ") + salle(r.id, r.t);
-    case "transforme": return tx(`transforme ${nom(r.de)} (${coord(r.j)}) en ${salle(r.id, r.t)}`, `turns ${nom(r.de)} (${coord(r.j)}) into ${salle(r.id, r.t)}`);
-    case "monte": return tx(`monte ${nom(r.id)} (${coord(r.j)}) au palier ${ROMAIN[r.t]}`, `raises ${nom(r.id)} (${coord(r.j)}) to tier ${ROMAIN[r.t]}`);
+    case "transforme": return tx(`transforme ${carte(r.de)} (${coord(r.j)}) en ${salle(r.id, r.t)}`, `turns ${carte(r.de)} (${coord(r.j)}) into ${salle(r.id, r.t)}`);
+    case "monte": return tx(`monte ${carte(r.id, r.t - 1)} (${coord(r.j)}) au palier ${ROMAIN[r.t]}`, `raises ${carte(r.id, r.t - 1)} (${coord(r.j)}) to tier ${ROMAIN[r.t]}`);
     case "palier": return tx("arrive au palier " + ROMAIN[r.t], "starts at tier " + ROMAIN[r.t]);
     case "relie": return tx("relie ", "links ") + r.l.map(x => `${nom(x.id)} (${coord(x.j)})`).join(", ");
     case "bonus": return `${stat(r.stat)} ${r.de}\u00a0→\u00a0${r.a}\u00a0%`;
     case "route": return tx("sur la route du boss", "on the way to the boss");
-    case "perte": return tx("sert de perte, pour protéger ta chaîne", "takes the losses, to protect your chain");
+    case "prepare": return tx(`prépare ${nom(r.id)} : il suffira ensuite de ${ou(r.ids.slice(0, 4).map(k => carte(k)))} en ${coord(r.i)}`, `prepares ${nom(r.id)}: then ${ou(r.ids.slice(0, 4).map(k => carte(k)))} at ${coord(r.i)} is enough`);
+    case "perte": return r.route ? tx("une salle de plus en bout, qui peut partir à la place d'une autre", "one more room at the end, which can go instead of another") : tx("sert de perte, pour protéger ta chaîne", "takes the losses, to protect your chain");
     case "ouvre": return tx("ouvre de la place pour la suite", "opens room for what comes next");
     default: return tx("prolonge ta chaîne", "extends your chain"); } };
-  return { a, g, tx, pk, coord, nom, stat, medaille, palier, salle, raison, appareil: x => pk(APPAREILS[x.quoi] || ["", ""]), romain: ROMAIN };
+  return { a, g, tx, pk, coord, nom, carte, route, stat, medaille, palier, salle, raison, appareil: x => pk(APPAREILS[x.quoi] || ["", ""]), romain: ROMAIN };
 }
 return { NOMS, PALIERS, MEDAILLES, MEDAILLE_EFFET, STATS, SOUTIENT, FICHES, REGLES, SOURCE, GUIDE, MEDAILLE_CONSEIL, INCERTAIN, ATLAS, BUTS, APPAREILS, ROMAIN, pour };
 });

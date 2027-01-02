@@ -2,7 +2,16 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.6.0** : module **Temple d'Atziri**. Il est éteint au départ : active-le depuis l'accueil.
+**Nouveau dans la 2.6.1**, module Temple d'Atziri, après un premier essai en jeu
+- Objectif Atziri : la route vers Atziri passe d'abord, puis toutes les autres cartes sont posées là où elles rapportent le plus. Avant, l'aide s'arrêtait dès que la route n'avançait plus.
+- L'aide dit si Atziri est accessible ce tour. Sinon, elle montre les cases qui manquent et les cartes à espérer, pour la Chambre d'accès royale comme pour sa porte.
+- Chaque case à remplir montre l'icône de la carte et le nom écrit en jeu (Guardhouse au lieu de Garrison, en anglais).
+- Dans l'app, nouvelle vue « Risque de perte ». C'est une estimation de joueurs : le jeu ne donne aucun chiffre.
+- Corrigé : le calcul pouvait s'arrêter quand un sacrifice visait une salle posée le même tour.
+
+**Aussi dans la 2.6.1**, module Valeur du coffre : les trois signets de Sevira et 13 autres fragments d'une case sont reconnus dans les cases libres. Ils affichaient « ? ».
+
+**Dans la 2.6.0** : module **Temple d'Atziri**. Il est éteint au départ : active-le depuis l'accueil.
 - En jeu, ouvre la console du temple : l'overlay montre où poser chaque carte, dans quel ordre et pourquoi, selon ton objectif (butin, infuseurs, Atziri, ou un plan que tu dessines). Ctrl + Alt + T le masque.
 - Dans l'app : le même calcul avec les bonus avant et après, une fiche par salle (dessin, liens, synergies, bonus, butin), les règles, les médaillons et les passifs d'atlas.
 
