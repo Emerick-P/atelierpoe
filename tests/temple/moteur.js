@@ -22,6 +22,8 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
     const e2 = { ...e, hand: [T.tile('thaumaturge'), T.tile('commander'), T.tile('path', 1, 3)] }, v2 = T.vue(e2, T.calculer(e2)), a2 = T.reachable(v2.apres); ok('Atziri : jamais la Chambre sans E1', !a2.has(54) || a2.has(4), v2.poses)
     /* avec ce qu'il faut, elle est ouverte */
     const e3 = { ...e, hand: [T.tile('garrison'), T.tile('commander'), T.tile('thaumaturge'), T.tile('vault')] }, v3 = T.vue(e3, T.calculer(e3)); ok('Atziri : ouverte quand les cartes le permettent', v3.atziri.ouverte && v3.poses.length === 4, v3.atziri)
+    /* un médaillon de salle sert à finir la route */
+    const e4 = { ...e, inventory: ['add:armoury'] }, v4 = T.vue(e4, T.calculer(e4)); ok('Atziri : médaillon Armurerie utilisé', v4.atziri.ouverte && v4.poses.some(q => q.medaillon && q.id === 'armoury'), v4.poses)
     const x = v.pertes; ok('pertes estimées', x.boss.nombre > x.calme.nombre && Object.values(x.calme.cases).every(n => n >= 0 && n <= 100) && x.calme.cases[76] === undefined, x) }
   /* un sacrifice dans le tour ne doit pas arrêter le calcul (défaut de la 2.6.0) */
   { let g = 5, n = 0; const R = k => (g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff) % k, ids = T.offered.filter(x => x !== 'sacrificial' && x !== 'sacrifice')

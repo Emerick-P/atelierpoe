@@ -2,7 +2,9 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.6.1**, module Temple d'Atziri, après un premier essai en jeu
+**Nouveau dans la 2.6.2** : l'overlay du Temple ne montre plus que les cartes à poser, avec leur icône et leur numéro. Les cases déjà posées ou vides ne sont plus entourées. Les cartes qui manquent pour Atziri restent affichées dans l'app.
+
+**Dans la 2.6.1**, module Temple d'Atziri, après un premier essai en jeu
 - Objectif Atziri : la route vers Atziri passe d'abord, puis toutes les autres cartes sont posées là où elles rapportent le plus. Avant, l'aide s'arrêtait dès que la route n'avançait plus.
 - L'aide dit si Atziri est accessible ce tour. Sinon, elle montre les cases qui manquent et les cartes à espérer, pour la Chambre d'accès royale comme pour sa porte.
 - Chaque case à remplir montre l'icône de la carte et le nom écrit en jeu (Guardhouse au lieu de Garrison, en anglais).

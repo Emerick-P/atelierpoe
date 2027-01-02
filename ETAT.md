@@ -5,13 +5,13 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.6.1 | Temple : objectif Atziri corrigé |
+| App (`package.json`) | 2.6.2 | overlay du Temple allégé |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
 | Valeur du coffre | 0.4.2 | signets de Sevira reconnus |
 | Prix de Ritual (`rituel`) | 0.2.1 | dessins de RePoE, prix de poe.ninja |
-| Temple d'Atziri (`temple`) | 0.2.0 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
+| Temple d'Atziri (`temple`) | 0.2.1 | Temple Solver, commit 0736c57 (MPL-2.0) ; règles du jeu 1.0 |
 | Electron | 45.8.2 | |
 
 ## Ce que fait chaque module
@@ -57,6 +57,10 @@
 - Craft : pas de pièges, de talismans ni de joyaux (absents de POE2HTC). Poids estimés pour les épées et trois types de boucliers. Écart de coût jusqu'à 4 % sur quelques bases, car le moteur regroupe les affixes inutiles.
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
+
+## Changements de la 2.6.2 : overlay du Temple allégé (0.2.1)
+- Demande de Liargo après essai de la 2.6.1 en jeu : ne montrer que ce qu'il y a à faire. Plus de bleu, une seule couleur pour les cartes, pas de nom sur les cases ; le panneau donne le nom et une raison courte. Le détail (cartes à espérer, pertes) reste dans la page.
+- Faut-il relier E1 avant la Chambre d'accès royale ? Simulé depuis sa capture, 400 essais par cas (12 % de pertes, tirages uniformes) : route complète au tour suivant 86 à 97 % si E2 et E1 sont posées tout de suite, 80 à 86 % sinon. Si E1 est perdue ensuite : 77 %, 97 % en deux tours. Le calcul n'a donc pas changé. Le plan d'exilebuild.com pour les mêmes cartes (Commandant en E2, Garnison en E1) : 77 % contre 88 % au tour suivant, car seule une Garnison remplace alors E1. Incertain : pertes, fréquence des cartes, et protection éventuelle de E1 par la porte d'Atziri.
 
 ## Changements de la 2.6.1 : Temple 0.2.0, après le premier essai en jeu
 - Vu en jeu par Liargo (2560 x 1440, console en anglais) : l'overlay s'affiche au bon endroit. Le reste de la 2.6.1 n'a pas encore été essayé en jeu.

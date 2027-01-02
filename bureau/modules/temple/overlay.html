@@ -3,13 +3,12 @@
 html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:"Segoe UI",system-ui,sans-serif;color:#f1ead8}
 #z{position:absolute;inset:0}
 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.c{fill:rgb(255 205 86/.13);stroke:#ffd257;stroke-width:3}.c.perte{stroke:#c9b489;stroke-dasharray:8 6;fill:rgb(200 180 140/.08)}.c.route{fill:none;stroke:#7fd0ff;stroke-width:2}.c.manque{fill:rgb(127 208 255/.1);stroke:#7fd0ff;stroke-dasharray:7 6}.c.palier{stroke:#8fe08a;fill:rgb(120 220 110/.16)}
+.c{fill:rgb(255 205 86/.13);stroke:#ffd257;stroke-width:3}.c.palier{stroke:#8fe08a;fill:rgb(120 220 110/.16)}
 .b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font-weight:800;color:#141006;background:#ffd257;box-shadow:0 0 0 2px rgb(8 8 6/.85)}
-.b.perte{background:#c9b489}.b.non{background:#e5533d;color:#fff}.b.oui{background:#8fe08a}.b.palier{background:#8fe08a}.b.garde{background:#7fd0ff}
-.n{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-weight:600;background:rgb(10 9 6/.88);border:1px solid #80683a;border-radius:3px;padding:0 .35em;line-height:1.35}
+.b.non{background:#e5533d;color:#fff}.b.oui{background:#8fe08a}.b.palier{background:#8fe08a}
 #p{position:absolute;background:rgb(12 11 8/.93);border:1px solid #80683a;border-radius:4px;padding:.55em .7em;line-height:1.3;box-sizing:border-box}
 #p h1{font-size:1.05em;margin:0 0 .3em;color:#ffd257;font-weight:700}#p ol,#p ul{list-style:none;margin:0;padding:0}#p li{display:flex;gap:.45em;margin:.22em 0}#p i{font-style:normal;font-weight:800;color:#141006;background:#ffd257;border-radius:50%;flex:none;width:1.45em;height:1.45em;line-height:1.45em;text-align:center;font-size:.88em}
-#p i.perte{background:#c9b489}#p i.palier,#p i.oui{background:#8fe08a}#p i.garde{background:#7fd0ff}#p i.non{background:#e5533d;color:#fff}.g{position:absolute;transform:translate(-50%,-50%);object-fit:contain}.voie{stroke:#6b542a;fill:none}.voie.s{stroke:#d9bd7c}#p img,#p li svg{position:static;flex:none;width:1.9em;height:1.9em;margin:-.2em 0;object-fit:contain}#p .r{border-top:1px solid #80683a;margin-top:.45em;padding-top:.4em}#p .r b{color:#7fd0ff}#p .r.ok b{color:#8fe08a}
+#p i.perte{background:#c9b489}#p i.palier,#p i.oui{background:#8fe08a}#p i.non{background:#e5533d;color:#fff}.g{position:absolute;transform:translate(-50%,-50%);object-fit:contain}.voie{stroke:#6b542a;fill:none}.voie.s{stroke:#d9bd7c}#p img,#p li svg{position:static;flex:none;width:1.9em;height:1.9em;margin:-.2em 0;object-fit:contain}#p .r{border-top:1px solid #80683a;margin-top:.45em;padding-top:.4em}#p .r b{color:#e6d3a3}#p .r.ok b{color:#8fe08a}
 #p small{display:block;font-size:.86em;color:#cfc5ad}#p .d{color:#ffb19f}
 </style></head><body><div id="z"></div><script src="textes.js"></script><script>
 const Q=new URLSearchParams(location.search),L=Textes.pour(Q.get("app"),Q.get("jeu")),{tx,nom,carte,coord,raison,salle,romain}=L,z=document.getElementById("z");
@@ -23,26 +22,24 @@ module_etabli.ecouter("overlay",({geo,vue:v,but,pourquoi,doute})=>{
   const BRAS={1:[1,-1],2:[1,1],4:[-1,1],8:[-1,-1]},chemin=(g,mask,x,y,a,b)=>{for(const[c,l]of[["voie",.3],["voie s",.17]])for(const m in BRAS)if(mask&m){const e=document.createElementNS(NS,"line");for(const[k,w]of Object.entries({x1:x,y1:y,x2:x+BRAS[m][0]*a/2,y2:y+BRAS[m][1]*b/2,class:c,"stroke-width":a*l}))e.setAttribute(k,w);g.append(e)}};
   const icone=q=>{if(q.id!=="path"){const e=T("img");e.src="images/"+q.dessin+".webp";e.alt="";return e}const e=document.createElementNS(NS,"svg");e.setAttribute("viewBox","-50 -43 100 86");chemin(e,q.mask,0,0,90,76);return e};
   const poses=v.poses,pris=new Set(poses.map(q=>q.i)),seul=new Map();
-  if(but==="atziri")for(const i of v.route)if(!pris.has(i))cadre(i,v.atziri?.trous.includes(i)||v.atziri?.manque[i]?"manque":"route");
-  if(v.atziri)for(const i in v.atziri.manque)if(!pris.has(+i)){if(!v.route.includes(+i))cadre(+i,"manque");rond(+i,"?","garde",-1)}
-  for(const q of poses){cadre(q.i,q.perte?"perte":"");const[x,y]=pos(q.i),e=T("div",carte(q.id),"n");e.style.left=x+"px";e.style.top=y+dy*.34+"px";
-    if(q.id==="path")chemin(svg,q.mask,x,y,dx*.9,dy*.9);else{const g=icone(q);g.className="g";g.style.cssText=`left:${x}px;top:${y-dy*.08}px;width:${dx*.92}px;height:${dx*.92}px`;z.append(g)}z.append(e);rond(q.i,q.n,q.perte?"perte":"",-1)}
-  for(const m of v.medaillons){if(!pris.has(m.i))cadre(m.i,"palier");rond(m.i,m.k==="lock"?"🔒":"▲",m.k==="lock"?"garde":"palier",1);seul.set(m.i,1)}
+  for(const q of poses){cadre(q.i,"");const[x,y]=pos(q.i);
+    if(q.id==="path")chemin(svg,q.mask,x,y,dx*.9,dy*.9);else{const g=icone(q);g.className="g";g.style.cssText=`left:${x}px;top:${y}px;width:${dx*.92}px;height:${dx*.92}px`;z.append(g)}rond(q.i,q.n,"",-1)}
+  for(const m of v.medaillons){if(!pris.has(m.i))cadre(m.i,"palier");rond(m.i,m.k==="lock"?"🔒":"▲","palier",1);seul.set(m.i,1)}
   for(const x of v.eviter)if(!seul.has(x.i))rond(x.i,"✕","non",1);
   for(const x of v.piller)if(!seul.has(x.i))rond(x.i,"★","oui",1)
   z.append(...ronds);
   /* le panneau tient dans le vide en haut à gauche du losange, entre les cartes et le temple : rien du jeu n'y est écrit */
   const p=T("div");p.id="p";const li=(ic,c,t,s)=>{const e=T("li"),b=T("span",t);e.append(T("i",ic,c),b);if(s)b.append(T("small",s));return e};
   p.append(T("h1",v.recompenses?tx("Console de l'Architecte","Architect's console"):Textes.BUTS[but].nom[L.a]));const ul=T("ul");
-  for(const q of poses){const e=li(q.n,q.perte?"perte":"",`${carte(q.id)}, ${coord(q.i)}${q.medaillon?tx(", médaillon",", medallion"):""}`,pourquoi&&q.pourquoi[0]?raison(q.pourquoi[0]):"");e.children[0].after(icone(q));ul.append(e)}
-  for(const m of v.medaillons)ul.append(li(m.k==="lock"?"🔒":"▲",m.k==="lock"?"garde":"palier",L.medaille(m.k),salle(m.id,m.t,m.i)));
+  for(const q of poses){const e=li(q.n,"",`${carte(q.id)}, ${coord(q.i)}${q.medaillon?tx(", médaillon",", medallion"):""}`,pourquoi&&q.pourquoi[0]&&q.pourquoi[0].k!=="perte"?raison(q.pourquoi[0],true):"");e.children[0].after(icone(q));ul.append(e)}
+  for(const m of v.medaillons)ul.append(li(m.k==="lock"?"🔒":"▲","palier",L.medaille(m.k),salle(m.id,m.t,m.i)));
   if(v.relancer)ul.append(li("↻","palier",L.medaille("reroll"),tx("relance les cartes avant de poser","reroll the cards before placing")));
   if(v.cede)ul.append(li("†","non",nom("sacrificial"),tx("sacrifie ","sacrifice ")+salle(v.cede.id,v.cede.t,v.cede.i)));
   if(!ul.children.length)ul.append(T("li",v.boss?tx("Tout est posé.","Everything is placed."):v.main.length?tx("Aucune de ces cartes ne sert à ton objectif.","None of these cards helps your goal."):tx("Tout est posé.","Everything is placed.")));
   if(v.eviter.length)ul.append(li("✕","non",tx("N'utilise pas ces appareils","Do not use these devices")));if(v.piller.length)ul.append(li("★","oui",tx("À piller pendant le passage","Loot during the run")));
-  if(v.gardees.length&&!v.relancer&&poses.length)ul.append(li("–","perte",tx("Reste en main : ","Left over: ")+v.gardees.map(c=>carte(c.id)).join(", "),but==="atziri"?tx("aucune case ne les accepte sans gêner la route","no tile takes them without hurting the road"):tx("elles gêneraient ton objectif","they would get in the way of your goal")));
-  p.append(ul);if(v.atziri){const[t,s,ok]=L.route(v.atziri),e=T("div",null,"r"+(ok?" ok":""));e.append(T("b",t),T("small",s));p.append(e)}
-  if(v.pertes&&poses.length)p.append(T("small",tx(`Pertes estimées : ${v.pertes.calme.nombre} cases, ${v.pertes.boss.nombre} si un boss est vaincu.`,`Estimated losses: ${v.pertes.calme.nombre} tiles, ${v.pertes.boss.nombre} if a boss is defeated.`)));if(doute)p.append(T("div",tx("Lecture gênée : écarte la souris du temple.","Hard to read: move the mouse off the temple."),"d"));
+  if(v.gardees.length&&!v.relancer&&poses.length)ul.append(li("–","perte",tx("Reste en main : ","Left over: ")+v.gardees.map(c=>carte(c.id)).join(", ")));
+  p.append(ul);if(v.atziri){const[t,x,ok]=L.route(v.atziri,true),e=T("div",null,"r"+(ok?" ok":""));e.append(T("b",t));if(x)e.append(T("small",x));p.append(e)}
+  if(doute)p.append(T("div",tx("Lecture gênée : écarte la souris du temple.","Hard to read: move the mouse off the temple."),"d"));
   z.append(p);const droite=pos(0)[0]-dx*6.25,gauche=Math.max(8,pos(0)[0]-dx*11.35);p.style.cssText=`left:${gauche}px;top:${H*.012}px;width:${droite-gauche}px`;
 });
 </script></body></html>
