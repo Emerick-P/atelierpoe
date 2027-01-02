@@ -51,6 +51,10 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
       const e13 = tour(['upgrade']), photo = { board: Object.fromEntries(b12.map((c, i) => [i, c && { id: c.id, t: c.t, mask: c.mask }])), uncertain: [], hidden: [], hand: main12.map(c => ({ id: c.id, t: 1, mask: c.mask })), inventory: ['upgrade', 'add:generator', null] }
       const s13 = T.suivre(e13, T.calculer(e13), photo); ok('médaillon illisible : pas de doublon inventé', s13.etat?.inventory.join() === 'upgrade,add:generator', s13.doute || s13.etat?.inventory)
       const s14 = T.suivre(s13.etat, T.calculer(s13.etat), { ...photo, inventory: ['upgrade', 'add:generator', 'lock'] }); ok('médaillon lu ensuite : plan refait', s14.etat?.inventory.includes('lock') && !s14.plan, s14.etat?.inventory)
+      /* 5 h 24 : plus que la carte Sacrifice Room, l'autel est au palier II. Une salle en bout est donnée, la route reste ouverte */
+      const b15 = b12.slice(); for (const [c, x] of [['E4', T.tile('path')], ['E3', T.tile('path')], ['E2', T.tile('armoury', 2)], ['E1', T.tile('alchemy')], ['C7', T.tile('sacrifice', 2)], ['C8', T.tile('generator', 2)], ['F6', T.tile('synth')], ['F7', T.tile('synth', 2)]]) b15[I(c)] = x
+      const e15 = { ...tour(['add:generator']), board: b15, hand: [], sacrifice: true }, v15 = T.vue(e15, T.calculer(e15)); ok('sacrifice : autel au palier III, Atziri toujours ouverte', v15.cede?.n === 1 && v15.cede.monte.i === I('C7') && v15.cede.monte.t === 3 && !v15.apres[v15.cede.i] && v15.atziri.ouverte, v15.cede)
+      const v16 = T.vue(e15, T.calculer(T.regler(e15, { but: 'butin' }))); ok('sacrifice : aussi avec l\'objectif Butin', v16.cede?.monte.t === 3, v16.cede)
       const m9 = v9.medaillons.find(m => m.k === 'extra'), e10 = T.valider(e9, T.calculer(e9))
       ok('Estazunti : sur l\'Architecte relié, plus à garder', m9?.i === I('B3') && m9.n === v9.poses.length + v9.medaillons.length && !v9.garder.includes('extra'), { m: v9.medaillons, g: v9.garder })
       ok('Estazunti : une fois posé, plus proposé', !e10.inventory.includes('extra') && e10.board[I('B3')].extra === true && !T.vue({ ...e10, inventory: ['extra'] }, T.calculer({ ...e10, inventory: ['extra'] })).medaillons.length, e10.inventory)
@@ -68,6 +72,7 @@ const ecarts = (a, b) => a.flatMap((c, i) => { const x = b[i]; return (c?.id) !=
   /* lecture, trois résolutions */
   for (const [W, H] of [[2560, 1440], [1920, 1080], [1280, 720]]) { const r = T.lire(dessine({ W, H, board: d.board, main: d.hand }), mod); ok('lecture ' + W + 'x' + H, r && !ecarts(d.board, r.board).length && r.hand.items.map(c => c.id).join() === d.hand.map(c => c.id).join(), r && ecarts(d.board, r.board)) }
   /* un tour posé carte après carte : le plan ne change pas en route, puis le tour suivant est compris */
+  for (const [W, H] of [[2560, 1440], [1920, 1080], [1280, 720]]) { const r = T.lire(dessine({ W, H, board: d.board, main: [T.tile('sacrificial')] }), mod); ok('carte Sacrifice Room lue ' + W + 'x' + H, r?.hand?.items.map(c => c?.id).join() === 'sacrificial', r?.hand) }
   const H = 720, W = 1280, photo = (board, main) => T.photoDe(T.lire(dessine({ W, H, board, main }), mod)); let e = T.regler(T.neuf(), { but: 'butin' }), s = T.suivre(e, null, photo(d.board, d.hand)); ok('premier tour repris', !s.doute && s.etat.hand.length === d.hand.length, s.doute)
   let plan = s.plan ?? T.calculer(s.etat), v = T.vue(s.etat, plan); e = s.etat; const prevu = v.poses.map(q => q.i + q.id), faits = []; let b = e.board, main = e.hand.slice()
   for (const q of v.poses) { if (q.medaillon) break; const n = main.findIndex(c => c.id === q.id && (c.id !== 'path' || c.mask === q.mask)); b = T.poserCarte(b, q.i, main[n]); main = main.filter((_, k) => k !== n); faits.push(q.i + q.id)

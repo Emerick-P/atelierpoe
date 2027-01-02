@@ -2,7 +2,7 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.7.5**, module Temple : le médaillon de Juatalotli (le cadenas) est proposé sur la salle qui tient le bout de la route, et n'est plus pris pour un Quipolatl. L'aide ne place plus un Chemin en boucle sous prétexte qu'il raccourcit la route.
+**Nouveau dans la 2.7.5**, module Temple : le médaillon de Juatalotli (le cadenas) est proposé sur la salle qui tient le bout de la route, et n'est plus pris pour un Quipolatl. L'aide ne place plus un Chemin en boucle sous prétexte qu'il raccourcit la route. La carte Sacrifice Room n'est plus prise pour une Guardhouse, et l'overlay dit quelle salle sacrifier pour amener la Chambre sacrificielle au palier III.
 
 **Dans la 2.7.4** : quand l'Architecte est accessible, l'aide du Temple propose de poser le médaillon d'Estazunti sur sa chambre, au lieu de le garder.
 

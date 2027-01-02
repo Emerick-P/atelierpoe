@@ -69,11 +69,12 @@ function tour(){
   if(pk(S.etat.calcul))return z.append(T("p",pk(S.etat.calcul),"bad"));
   const ul=T("ul");
   if(v.relancer)ul.append(ligne("↻","oui",null,0,tx("Commence par utiliser ","First use ")+medaille("reroll"),[tx("Il relance les cartes que tu n'as pas posées. L'app recalculera avec les nouvelles.","It rerolls the cards you have not placed. The app will plan again with the new ones.")]));
-  for(const q of v.poses)ul.append(ligne(q.n,q.perte?"perte":"",q.id,q.mask,carte(q.id)+tx(" en "," at ")+coord(q.i)+(q.medaillon?" ("+medaille("add:"+q.id)+")":""),q.pourquoi.map(raison).map(s=>s[0].toUpperCase()+s.slice(1))));
+  const cede=()=>{const[t,s]=L.cede(v.cede);ul.append(ligne(v.cede.n,"non",v.cede.id,15,t,[s[0].toUpperCase()+s.slice(1)]))};let dit=!v.cede;
+  for(const q of v.poses){if(!dit&&q.n>v.cede.n){dit=true;cede()}ul.append(ligne(q.n,q.perte?"perte":"",q.id,q.mask,carte(q.id)+tx(" en "," at ")+coord(q.i)+(q.medaillon?" ("+medaille("add:"+q.id)+")":""),q.pourquoi.map(raison).map(s=>s[0].toUpperCase()+s.slice(1))))}
+  if(!dit)cede();
   for(const m of v.medaillons){const[t,s]=L.poseMedaille(m);ul.append(ligne(m.n,m.k==="lock"?"garde":"oui",m.id,15,t,[s[0].toUpperCase()+s.slice(1)]))}
   if(v.zantipi)ul.append(ligne("▲","oui",null,0,medaille("waystone"),[pk(X.MEDAILLE_CONSEIL.waystone)]));
   if(v.garder?.length)ul.append(ligne("–","perte",null,0,tx("Médaillons à garder : ","Medallions to keep: ")+L.aGarder(v.garder,v.sac),[tx("Ils ne rapportent rien de net ce tour. Le guide conseille de ne pas commencer un passage avec plus de 2 en réserve.","They bring nothing clear this turn. The guide advises not to start a run with more than 2 in stock.")]));
-  if(v.cede)ul.append(ligne("†","non",v.cede.id,15,nom("sacrificial"),[tx("Sacrifie ","Sacrifice ")+salle(v.cede.id,v.cede.t,v.cede.i)]));
   if(v.gardees.length&&!v.relancer)ul.append(ligne("–","perte",null,0,tx("Ne pose pas : ","Leave out: ")+v.gardees.map(c=>carte(c.id)).join(", "),[S.reglages.but==="atziri"?tx("Aucune case ne les accepte sans gêner la route. Elles seront perdues.","No tile takes them without hurting the road. They will be lost."):tx("Ces cartes gêneraient ton objectif. Elles seront perdues.","These cards would get in the way of your goal. They will be lost.")]));
   if(v.atziri){const[t,s,ok]=L.route(v.atziri);ul.append(ligne(ok?"!":"?",ok?"oui":"garde",v.atziri.etape==="atziri"?"atziri":"architect",15,t,[s,...(v.atziri.architecte?[L.aussi(v.atziri.architecte)+tx(" Vaincre les deux peut détruire plus de salles : personne n'a de chiffre sûr."," Beating both may destroy more rooms: nobody has a reliable figure.")]:[])]))}
   else if(v.boss)ul.append(ligne("!","oui",v.boss==="atziri"?"atziri":"architect",15,v.boss==="atziri"?tx("La route d'Atziri est ouverte","The way to Atziri is open"):tx("La route de l'Architecte est ouverte","The way to the Architect is open")));

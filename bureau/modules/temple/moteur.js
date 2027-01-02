@@ -6692,14 +6692,32 @@ var Temple = (() => {
     }
     return plan;
   }
+  function sacrifier(etat, plan, route, regles) {
+    const a = chamber(plan.board);
+    if (plan.sacrifice || !etat.sacrifice || a < 0 || plan.board[a].t !== 2) return plan;
+    const actif = reachable(plan.board), r = route(plan.board), risque = royalAtRisk(plan.board), base = rapport(plan.board, actif, regles);
+    let choix = null;
+    for (const i of sacrificable(plan.board)) {
+      const c = plan.board[i];
+      if (i === a || i === ENTREE || i === atziriDoor || !aNous(c) || c.locked) continue;
+      const p = { ...plan, sacrifice: { i, card: c } }, b = carryOut(etat, p);
+      if (!b) continue;
+      const s = reachable(b), rb = route(b);
+      if ([...actif].some((j) => j !== i && !s.has(j)) || rb.cost > r.cost || doorsNeed(b) > doorsNeed(plan.board) || !risque && royalAtRisk(b, s)) continue;
+      const gain = rapport(b, s, regles) - base;
+      if (gain > (choix ? choix.gain : 0)) choix = { gain, p: { ...p, board: b } };
+    }
+    return choix ? choix.p : plan;
+  }
   function completer(etat, plan) {
     const libre2 = !etat.rush && !etat.snake && !etat.smithies && !etat.custom;
-    if (!(etat.rush || libre2) || !plan || plan.reroll) return plan;
+    if (!plan || plan.reroll) return plan;
+    if (!(etat.rush || libre2)) return etat.custom ? plan : sacrifier(etat, plan, () => ({ cost: 0 }), atlasRules(etat));
     const regles = atlasRules(etat), { cap } = regles, salles = companions(plan.board), route = (b2) => {
       const r = libre2 ? { tiles: [], ready: true } : bossRoute(b2, salles);
       return r.tiles.length ? r : { ...r, cost: 1e6 };
     }, brut = plan;
-    if (!libre2) plan = sansBoucle(etat, plan, route);
+    plan = sacrifier(etat, libre2 ? plan : sansBoucle(etat, plan, route), route, regles);
     const r0 = route(plan.board), apres = plan.sacrifice ? { after: true } : {};
     const risque = royalAtRisk(plan.board);
     const perdrait = (b2, i, r) => {
@@ -6818,9 +6836,28 @@ var Temple = (() => {
     }
     return loadTemplates(async (p) => imageData(m.get(p.replace(/^.*\/|\.webp$/g, ""))));
   }
+  function carteRouge({ width: w, height: h, data: d }, { geometry: g, hand }) {
+    const l = hand?.items;
+    if (!l || !g) return;
+    l.forEach((c, k) => {
+      if (c?.id === "path") return;
+      const x0 = 0.262 * h, y0 = g.y + 8 * g.dy + (2 * k - l.length + 1) * 1.035 * g.dx;
+      let clairs = 0, rouges = 0;
+      for (let y = Math.round(y0 - g.dx / 2); y < y0 + g.dx / 2; y++) for (let x = Math.round(x0 - 0.3 * g.dx); x < x0 + 0.3 * g.dx; x++) {
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        const i = (y * w + x) * 4, r = d[i];
+        if (r < 70) continue;
+        clairs++;
+        if (r > 3 * d[i + 1] && r > 3 * d[i + 2]) rouges++;
+      }
+      if (clairs > 0.05 * g.dx * g.dx && rouges > 0.45 * clairs) l[k] = tile("sacrificial");
+    });
+  }
   function lire(image, modeles) {
     const r = readScreenshot(imageData(image), modeles);
-    return r.geometry && r.board ? r : null;
+    if (!r.geometry || !r.board) return null;
+    carteRouge(image, r);
+    return r;
   }
   function photoDe(r) {
     const p = { ...r, hand: r.hand?.items ?? null, inventory: r.inventory?.items ?? null };
@@ -6966,6 +7003,7 @@ var Temple = (() => {
       v.apres = fin;
       v.total = totaux(fin, etat);
       let cede = !plan.sacrifice;
+      const avantCede = plan.moves.filter((m) => !m.after).length, autel = plan.sacrifice ? chamber(fin) : -1;
       plan.moves.forEach((m, n) => {
         if (m.after && !cede) {
           cede = true;
@@ -6973,19 +7011,20 @@ var Temple = (() => {
           if (a >= 0) b = cleared(b, plan.sacrifice.i, a, regles.cap);
         }
         const c = plan.cards[m.index], libreIci = !b[m.i], apres = libreIci ? place(b, m.i, tile(c.id, c.t, c.mask), regles.cap) : b;
-        v.poses.push({ n: n + 1, i: m.i, id: c.id, mask: c.mask, dessin: artwork[c.id], medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] });
+        v.poses.push({ n: n + 1 + (plan.sacrifice && m.after ? 1 : 0), i: m.i, id: c.id, mask: c.mask, dessin: artwork[c.id], medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] });
         b = apres;
       });
+      if (plan.sacrifice) v.cede = { n: avantCede + 1, i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t, posee: plan.moves.some((m) => !m.after && m.i === plan.sacrifice.i), monte: autel >= 0 ? { ...salle(fin, autel), t: fin[autel].t - plan.spend.filter((s) => s.i === autel && etat.inventory[s.n] === "upgrade").length } : null };
+      const suite = () => v.poses.length + v.medaillons.length + (v.cede ? 2 : 1);
       for (const s of plan.spend) {
         const k = etat.inventory[s.n];
-        if (k === "upgrade" || k === "lock") v.medaillons.push({ k, n: v.poses.length + v.medaillons.length + 1, ...salle(fin, s.i), de: k === "upgrade" ? Math.max(1, fin[s.i].t - 1) : 0 });
+        if (k === "upgrade" || k === "lock") v.medaillons.push({ k, n: suite(), ...salle(fin, s.i), de: k === "upgrade" ? Math.max(1, fin[s.i].t - 1) : 0 });
       }
       const surBoss = estazunti(etat, plan);
-      for (const a of surBoss) v.medaillons.push({ k: "extra", n: v.poses.length + v.medaillons.length + 1, ...salle(fin, a.i), de: 0 });
+      for (const a of surBoss) v.medaillons.push({ k: "extra", n: suite(), ...salle(fin, a.i), de: 0 });
       const pris = /* @__PURE__ */ new Set([...surBoss.map((a) => a.n), ...plan.spend.map((s) => s.n), ...plan.moves.map((m) => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n));
       v.zantipi = reste.includes("waystone");
       v.garder = reste.filter((k) => k !== "waystone");
-      if (plan.sacrifice) v.cede = { i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t };
       v.relancer = !!plan.reroll;
       v.gardees = plan.skipped.map((n) => etat.hand[n]).filter(Boolean);
       v.route = plan.route?.tiles ?? [];

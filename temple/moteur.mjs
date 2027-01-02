@@ -2,7 +2,7 @@
    Elle lit une image de la Temple Console, garde l'état du temple d'un tour à l'autre et explique chaque pose.
    Construit en un seul fichier par construire.sh : bureau/modules/temple/moteur.js (page et service). */
 import { rooms, biomes, restricted, offered, medallionRooms } from './temple-solver/rooms.mjs'
-import { adj, coord, connects, direction, linked, looseTiles, reachable } from './temple-solver/connections.mjs'
+import { adj, coord, connects, direction, linked, looseTiles, reachable, sacrificable } from './temple-solver/connections.mjs'
 import { adjustTiers, afterRun, atlasRules, atziriDoor, device, displayedTotals, eligible, layoutFor, lootValue, lowersTier, minimum, options, paths, place, possibleDraws, raiseRoom, rewardValue, royalAtRisk, sealsLab, tile, totals } from './temple-solver/engine.mjs'
 import { bossRoute, companions, doorsNeed, waitsForAtziri } from './temple-solver/rush.mjs'
 import { demo, editTile, emptyTemple, initial, medallionUse, medallions, planTurn, restore, roomMedallions } from './temple-solver/state.mjs'
@@ -80,13 +80,27 @@ function sansBoucle(etat, plan, route) {
   }
   return plan
 }
+/** Carte Sacrifice Room en main et Chambre sacrificielle au palier II : le palier III ouvre son appareil (Vaal Cultivation Orb), et la carte est perdue si elle ne sert pas.
+    Temple Solver n'y touche pas quand rien d'autre n'est à poser. On donne la salle qui coûte le moins, sans couper ni allonger la route. */
+function sacrifier(etat, plan, route, regles) {
+  const a = chamber(plan.board); if (plan.sacrifice || !etat.sacrifice || a < 0 || plan.board[a].t !== 2) return plan
+  const actif = reachable(plan.board), r = route(plan.board), risque = royalAtRisk(plan.board), base = rapport(plan.board, actif, regles); let choix = null
+  for (const i of sacrificable(plan.board)) {
+    const c = plan.board[i]; if (i === a || i === ENTREE || i === atziriDoor || !aNous(c) || c.locked) continue
+    const p = { ...plan, sacrifice: { i, card: c } }, b = carryOut(etat, p); if (!b) continue
+    const s = reachable(b), rb = route(b); if ([...actif].some(j => j !== i && !s.has(j)) || rb.cost > r.cost || doorsNeed(b) > doorsNeed(plan.board) || (!risque && royalAtRisk(b, s))) continue
+    const gain = rapport(b, s, regles) - base; if (gain > (choix ? choix.gain : 0)) choix = { gain, p: { ...p, board: b } }
+  }
+  return choix ? choix.p : plan
+}
 /** Temple Solver s'arrête dès que la route vers Atziri n'avance plus. Or une carte non posée est perdue, et chaque salle de plus rapporte.
     On pose donc le reste. D'abord ce qui aide à atteindre Atziri au tour suivant, ensuite ce qui rapporte le plus, enfin les bouts qui peuvent partir à la place d'une autre salle.
     Jamais : fermer une boucle sans rapprocher du boss (objectif Atziri), allonger la route, baisser un palier, relier trop tôt la Chambre d'accès royale. */
 function completer(etat, plan) {
   const libre = !etat.rush && !etat.snake && !etat.smithies && !etat.custom /* Butin sans chaîne : même remplissage, sans route */
-  if (!(etat.rush || libre) || !plan || plan.reroll) return plan
-  const regles = atlasRules(etat), { cap } = regles, salles = companions(plan.board), route = b => { const r = libre ? { tiles: [], ready: true } : bossRoute(b, salles); return r.tiles.length ? r : { ...r, cost: 1e6 } } /* boss pas encore lu ou enfermé : il n'y a pas de route à protéger */, brut = plan; if (!libre) plan = sansBoucle(etat, plan, route)
+  if (!plan || plan.reroll) return plan
+  if (!(etat.rush || libre)) return etat.custom ? plan : sacrifier(etat, plan, () => ({ cost: 0 }), atlasRules(etat)) /* chaîne : seul un bout peut partir, elle n'est jamais coupée */
+  const regles = atlasRules(etat), { cap } = regles, salles = companions(plan.board), route = b => { const r = libre ? { tiles: [], ready: true } : bossRoute(b, salles); return r.tiles.length ? r : { ...r, cost: 1e6 } } /* boss pas encore lu ou enfermé : il n'y a pas de route à protéger */, brut = plan; plan = sacrifier(etat, libre ? plan : sansBoucle(etat, plan, route), route, regles)
   const r0 = route(plan.board), apres = plan.sacrifice ? { after: true } : {}
   const risque = royalAtRisk(plan.board)
   const perdrait = (b, i, r) => { const x = b.slice(); x[i] = null; return route(x).cost > r.cost + 5000 } /* la route s'allongerait d'au moins une carte */
@@ -183,10 +197,26 @@ export function ouvrirModeles(b) {
   for (const [nom, width, height] of t) { m.set(nom, { width, height, data: b.subarray(o, o + width * height * 4) }); o += width * height * 4 }
   return loadTemplates(async p => imageData(m.get(p.replace(/^.*\/|\.webp$/g, ''))))
 }
+/** La carte Sacrifice Room est la seule toute rouge (72 % de ses points clairs, 19 % au plus pour les autres). Son dessin, lui, ressemble à une Guardhouse en 1080 points de haut, la taille lue par l'app. */
+function carteRouge({ width: w, height: h, data: d }, { geometry: g, hand }) {
+  const l = hand?.items; if (!l || !g) return
+  l.forEach((c, k) => {
+    if (c?.id === 'path') return
+    const x0 = .262 * h, y0 = g.y + 8 * g.dy + (2 * k - l.length + 1) * 1.035 * g.dx; let clairs = 0, rouges = 0
+    for (let y = Math.round(y0 - g.dx / 2); y < y0 + g.dx / 2; y++) for (let x = Math.round(x0 - .3 * g.dx); x < x0 + .3 * g.dx; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h) continue
+      const i = (y * w + x) * 4, r = d[i]; if (r < 70) continue
+      clairs++; if (r > 3 * d[i + 1] && r > 3 * d[i + 2]) rouges++
+    }
+    if (clairs > .05 * g.dx * g.dx && rouges > .45 * clairs) l[k] = tile('sacrificial')
+  })
+}
 /** image en RVBA. null : pas de temple à l'écran */
 export function lire(image, modeles) {
   const r = readScreenshot(imageData(image), modeles)
-  return r.geometry && r.board ? r : null
+  if (!r.geometry || !r.board) return null
+  carteRouge(image, r)
+  return r
 }
 /** ce que l'histoire doit savoir de l'image ; le « partiel » du sac ne compte pas, tout l'écran du jeu est dans l'image */
 export function photoDe(r) {
@@ -283,17 +313,18 @@ export function vue(etat, plan) {
   if (plan) {
     let b = board
     v.apres = fin; v.total = totaux(fin, etat)
-    let cede = !plan.sacrifice
+    let cede = !plan.sacrifice; const avantCede = plan.moves.filter(m => !m.after).length, autel = plan.sacrifice ? chamber(fin) : -1
     plan.moves.forEach((m, n) => {
       if (m.after && !cede) { cede = true; const a = chamber(b); if (a >= 0) b = cleared(b, plan.sacrifice.i, a, regles.cap) }
       const c = plan.cards[m.index], libreIci = !b[m.i], apres = libreIci ? place(b, m.i, tile(c.id, c.t, c.mask), regles.cap) : b
-      v.poses.push({ n: n + 1, i: m.i, id: c.id, mask: c.mask, dessin: artwork[c.id], medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] }); b = apres
+      v.poses.push({ n: n + 1 + (plan.sacrifice && m.after ? 1 : 0), i: m.i, id: c.id, mask: c.mask, dessin: artwork[c.id], medaillon: !!c.source, apresSacrifice: !!m.after, perte: !!m.side, pourquoi: libreIci ? raisons(b, apres, m, c, etat) : [] }); b = apres
     })
-    for (const s of plan.spend) { const k = etat.inventory[s.n]; if (k === 'upgrade' || k === 'lock') v.medaillons.push({ k, n: v.poses.length + v.medaillons.length + 1, ...salle(fin, s.i), de: k === 'upgrade' ? Math.max(1, fin[s.i].t - 1) : 0 }) }
-    const surBoss = estazunti(etat, plan); for (const a of surBoss) v.medaillons.push({ k: 'extra', n: v.poses.length + v.medaillons.length + 1, ...salle(fin, a.i), de: 0 })
+    if (plan.sacrifice) v.cede = { n: avantCede + 1, i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t, posee: plan.moves.some(m => !m.after && m.i === plan.sacrifice.i), monte: autel >= 0 ? { ...salle(fin, autel), t: fin[autel].t - plan.spend.filter(s => s.i === autel && etat.inventory[s.n] === 'upgrade').length } : null }
+    const suite = () => v.poses.length + v.medaillons.length + (v.cede ? 2 : 1)
+    for (const s of plan.spend) { const k = etat.inventory[s.n]; if (k === 'upgrade' || k === 'lock') v.medaillons.push({ k, n: suite(), ...salle(fin, s.i), de: k === 'upgrade' ? Math.max(1, fin[s.i].t - 1) : 0 }) }
+    const surBoss = estazunti(etat, plan); for (const a of surBoss) v.medaillons.push({ k: 'extra', n: suite(), ...salle(fin, a.i), de: 0 })
     const pris = new Set([...surBoss.map(a => a.n), ...plan.spend.map(s => s.n), ...plan.moves.map(m => plan.cards[m.index].source - 1)]), reste = plan.reroll ? [] : etat.inventory.filter((_, n) => !pris.has(n)) /* NaN pour une carte de la main */
     v.zantipi = reste.includes('waystone'); v.garder = reste.filter(k => k !== 'waystone')
-    if (plan.sacrifice) v.cede = { i: plan.sacrifice.i, id: plan.sacrifice.card.id, t: plan.sacrifice.card.t }
     v.relancer = !!plan.reroll; v.gardees = plan.skipped.map(n => etat.hand[n]).filter(Boolean); v.route = plan.route?.tiles ?? []
   }
   if (!etat.run || plan) for (const i of afterRun(fin, regles, actif).avoid) if (!etat.rush) v.eviter.push({ ...salle(fin, i), quoi: fin[i].id })
