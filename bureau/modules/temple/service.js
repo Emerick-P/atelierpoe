@@ -52,9 +52,9 @@ function lu(m) {
   if (etat.capture === "attente" && !i) return;
   if (!m.console) { if (!geo || ++rates >= 2) { fermer(); capture("ferme"); } else revoir = true; }
   else if (m.petite) { rates = 0; demander("1"); if (!geo) capture("ouvre"); }
-  else if (m.passage) { rates = doutes = 0; revoir = !dedans; geo = m.geo; passage = true; montrer(false); montrerMini(); capture("passage"); }
+  else if (m.passage) { rates = doutes = 0; revoir = !dedans && !m.fin; geo = m.geo; passage = true; montrer(false); montrerMini(); capture(m.fin ? "fini" : "passage"); }
   else {
-    passage = !!dedans && !!m.attend && !visible; /* console de l'Architecte : pas l'ancien conseil pendant la première lecture */
+    passage = (!!dedans || passage) && !!m.attend && !visible; /* console de l'Architecte, ou temple qu'on vient de fermer : pas l'ancien conseil pendant la première lecture */
     rates = 0; geo = m.geo; revoir = !!m.attend; placer(i);
     if (!m.attend) { doutes = m.doute ? doutes + 1 : 0; capture(doutes > 1 ? "doute" : "lit"); if (!m.doute) releve(); }
     peindre(); montrer(true); montrerMini();

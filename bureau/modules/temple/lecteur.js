@@ -9,6 +9,12 @@ function calculer() { const t = performance.now(); try { plan = T.calculer(etat)
 function dire(x = {}) { parentPort.postMessage({ t: "vue", vue: T.vue(etat, plan), etat: JSON.stringify(etat), annuler: avant.length, ms, ...x }); }
 /* image BGR (3 octets par point) vers RVBA */
 function rvba(b, n) { const d = new Uint8ClampedArray(n * 4); for (let i = 0, j = 0; j < n * 4; i += 3, j += 4) { d[j] = b[i + 2]; d[j + 1] = b[i + 1]; d[j + 2] = b[i]; d[j + 3] = 255; } return d; }
+/* Fin de passage : le grand bouton du bas est rouge (« Close Temple »), noir ou orange sinon. On lit sa couleur, pas son texte : toutes les langues. */
+function boutonRouge(b, w, h) {
+  const x0 = Math.round(w / 2 - h * .132), x1 = Math.round(w / 2 + h * .132), y0 = Math.round(h * .893), y1 = Math.round(h * .938); let n = 0, rouges = 0;
+  for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const i = (y * w + x) * 3, r = b[i + 2]; n++; if (r > 45 && r > 2.2 * b[i + 1] && r > 2.2 * b[i]) rouges++; }
+  return rouges > n * .25;
+}
 const ACTIONS = {
   case: ({ i, carte }) => { garder(); etat = T.poserCase(etat, i, carte); },
   main: ({ main, sacrifice }) => { garder(); etat = T.changerMain(etat, main, sacrifice); },
@@ -29,6 +35,8 @@ parentPort.on("message", async m => {
       const photo = T.photoDe(r);
       /* carte ouverte en plein passage : rien à poser, et les salles finies sont grises, donc mal lues. On n'y touche pas, sauf console de l'Architecte (rewards). */
       if (m.dedans && !photo.rewards) { dernier = ""; return parentPort.postMessage({ t: "lu", console: true, geo, duree, passage: true }); }
+      /* le temple affiché est celui d'avant les pertes : ni conseil, ni mémoire */
+      if (!photo.rewards && boutonRouge(m.px, m.w, m.h)) { dernier = ""; return parentPort.postMessage({ t: "lu", console: true, geo, duree, passage: true, fin: true }); }
       const pareil = photo.print === dernier; dernier = photo.print;
       /* une image ne compte qu'après deux lectures identiques : une animation ou une infobulle peut cacher une salle */
       if (!pareil) return parentPort.postMessage({ t: "lu", console: true, geo, duree, attend: true });
