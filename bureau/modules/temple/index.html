@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-en="Atziri's Temple">Temple d'Atziri</title><style>
+:root{--bg:#171410;--pane:#211c15;--line:#4a3f2c;--ink:#ece4d2;--dim:#b3a78e;--gold:#e0ad55;--ok:#93d08a;--bad:#f08a72;--lock:#86c9ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Alegreya Sans","Segoe UI",system-ui,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:14px max(16px,2.5vw) 60px}
+h2{font-size:19px;line-height:1.25;margin:26px 0 8px;font-weight:700}h2:first-child{margin-top:0}h1{font-size:28px;line-height:1.15;margin:0}h3{font-size:16px;margin:18px 0 4px}p{margin:0 0 8px}ul{margin:0;padding:0;list-style:none}
+.dim{color:var(--dim)}.small{font-size:14.5px}.ok{color:var(--ok)}.bad{color:var(--bad)}[hidden]{display:none!important}
+button,select,input{font:inherit;font-size:15px;color:inherit;background:#120f0b;border:1px solid var(--line);border-radius:4px;min-height:38px;padding:5px 11px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--gold)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid #f3e77a;outline-offset:2px}
+button.fort{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:700}button[aria-pressed=true],button[aria-checked=true]{border-color:var(--gold);background:#33280f}
+nav{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px}nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;min-height:44px;font-size:17px;color:var(--dim)}nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px 36px;align-items:start}@media(max-width:960px){.deux{grid-template-columns:minmax(0,1fr)}}
+.b{display:flex;flex-wrap:wrap;gap:8px}.barre{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
+svg.plan{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+.case polygon{fill:#14120e;stroke:#3a3223;stroke-width:3}.pleine polygon{fill:#2a2317;stroke:#8a744a;stroke-width:4}.seule .glyphe,.seule .voie{opacity:.5}.seule polygon{stroke-dasharray:12 9}
+.neuve polygon{fill:#4b3a14;stroke:var(--gold);stroke-width:7}.neuve.perte polygon{fill:#332c1f;stroke:#c9b489;stroke-dasharray:14 9}.route polygon{stroke:var(--lock);stroke-width:6}.vert polygon{fill:#233a1d;stroke:#7fbf6f;stroke-width:5}.choisie polygon{stroke:#f3e77a;stroke-width:9}
+.case[role=button]{cursor:pointer;outline:none}.case[role=button]:hover polygon{fill:#3a3020}.case:focus-visible polygon{stroke:#f3e77a;stroke-width:9}
+.signes{pointer-events:none}.bord{stroke:#8a744a;stroke-width:36;stroke-linecap:round}.sol{stroke:#3b3121;stroke-width:24;stroke-linecap:round}.sol1{fill:#3b3121}.lien{stroke:#d9b46a;stroke-width:14;stroke-linecap:round}
+.coo{fill:#6f6449;font-size:24px;text-anchor:middle}.coo.fort{fill:var(--gold);font-size:27px;font-weight:700}.pal{fill:#dfeccf;font-size:34px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#100d08;stroke-width:8px}
+.num{fill:#ffd257;stroke:#100d08;stroke-width:4}.perte .num{fill:#c9b489}.numt,.mqt{font-size:36px;font-weight:800;text-anchor:middle;fill:#171006}.mqt{font-size:28px}.mq{stroke:#100d08;stroke-width:4;fill:var(--ok)}.mq.non{fill:var(--bad)}.mq.garde{fill:var(--lock)}.porte polygon{fill:none;stroke:#5a4c33;stroke-width:3}
+.vg{width:34px;height:30px;object-fit:contain;flex:none}.pos{display:flex;gap:10px;padding:8px 0;border-top:1px solid #33291b;align-items:flex-start}.pos:first-child{border-top:0}.no{flex:none;width:26px;height:26px;border-radius:50%;background:#ffd257;color:#171006;font-weight:800;display:grid;place-items:center;font-size:15px;margin-top:2px}.no.perte{background:#c9b489}.no.non{background:var(--bad)}.no.oui{background:var(--ok)}.no.garde{background:var(--lock)}
+.pos div{flex:1}.pos small{display:block;color:var(--dim);font-size:14.5px;line-height:1.35}
+.puce{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 5px}.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.grille button{display:flex;align-items:center;gap:8px;text-align:left;line-height:1.2;padding:5px 8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:5px 0 5px 12px;text-align:right;border-top:1px solid #33291b;font-weight:400}td:first-child,th:first-child{text-align:left;padding-left:0}th{color:var(--dim);font-size:14px;border:0}
+.but{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin-bottom:6px;line-height:1.3}.but small{display:block;color:var(--dim);font-size:14px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid #33291b;max-width:720px}.r input{width:20px;height:20px;min-height:0;accent-color:var(--gold);flex:none}.r small{display:block;color:var(--dim);font-size:14.5px}
+.wiki{display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px;align-items:start}#liste{position:sticky;top:0;max-height:calc(100vh - 20px);overflow:auto;padding-right:6px}#liste button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border-color:transparent;min-height:36px;padding:2px 6px;line-height:1.2}#liste button[aria-current=true]{background:#33280f;border-color:var(--gold)}
+@media(max-width:820px){.wiki{grid-template-columns:minmax(0,1fr);gap:12px}#liste{position:static;max-height:none;display:none}}#choix{display:none;width:100%}@media(max-width:820px){#choix{display:block}}
+.tete{display:flex;gap:16px;align-items:center;margin-bottom:12px}.tete .vg{width:84px;height:76px}#fiche{max-width:780px}#fiche dl{margin:0}#fiche dt{font-weight:700;margin-top:16px}#fiche dd{margin:3px 0 0}
+.regle{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:8px 36px;align-items:center;max-width:1060px;margin-bottom:26px}@media(max-width:820px){.regle{grid-template-columns:minmax(0,1fr)}}.regle li{padding:5px 0}.regle li small{color:var(--dim);font-size:13.5px}.regle figure{margin:0}.regle figcaption{font-size:14px;color:var(--dim);line-height:1.35}.regle svg{max-height:220px}
+.sorties{display:grid;grid-template-columns:repeat(2,auto);gap:4px;justify-content:start}
+</style></head><body><main>
+<nav role="tablist" id="onglets"></nav>
+<section id="v-temple" class="deux">
+ <div><div class="barre"><p id="cap" role="status" style="margin:0"></p><div class="b" id="vues"></div></div><svg id="plan" class="plan" role="group"></svg><div id="editeur"></div></div>
+ <aside><div id="tour"></div><h2 data-en="Goal">Objectif</h2><div id="buts" role="radiogroup"></div><h2 data-en="Cards in hand">Cartes en main</h2><div class="b" id="main"></div><h2 data-en="Medallions">Médaillons</h2><div class="b" id="sac"></div><div id="picker"></div><h2 data-en="Temple bonuses">Bonus du temple</h2><div id="bonus"></div></aside>
+</section>
+<section id="v-plan" class="deux" hidden>
+ <div><svg id="planS" class="plan" role="group"></svg></div>
+ <aside><p data-en="Draw the temple you want, room by room. Pick a room, then a green tile: only tiles the game allows light up. Your hand is then placed to follow this layout.">Dessine le temple que tu vises, salle par salle. Choisis une salle, puis une case verte : seules les cases permises par le jeu s'allument. Tes cartes seront ensuite posées pour suivre ce plan.</p><div class="grille" id="parts"></div><p id="planMsg" role="status" class="small" style="margin-top:10px"></p><div class="b" id="planBoutons"></div><h2 data-en="Bonuses once finished">Bonus une fois fini</h2><div id="planBonus"></div></aside>
+</section>
+<section id="v-salles" class="wiki" hidden><div><select id="choix"></select><div id="liste"></div></div><article id="fiche"></article></section>
+<section id="v-regles" hidden></section>
+<section id="v-reglages" hidden></section>
+</main><script src="textes.js"></script><script src="moteur.js"></script><script src="plateau.js"></script><script>
+"use strict";
+/* langues : app = textes, jeu = termes du jeu. Voir MODULES.md */
+const Q=new URLSearchParams(location.search),L=Textes.pour(Q.get("app"),Q.get("jeu")),{tx,pk,nom,coord,salle,raison,stat,medaille,romain}=L,X=Textes,M=module_etabli,$=i=>document.getElementById(i);
+document.documentElement.lang=L.a?"en":"fr";if(L.a)document.querySelectorAll("[data-en]").forEach(e=>e.textContent=e.dataset.en);
+const T=(b,t,c)=>{const e=document.createElement(b);if(t!=null)e.textContent=t;if(c)e.className=c;return e},B=(t,f,c)=>{const e=T("button",t,c);e.type="button";e.onclick=f;return e};
+const vg=(id,m)=>Plateau.vignette(id,m),puce=(id,m,t,f,dit)=>{const b=B(null,f,"puce");if(id)b.append(vg(id,m));b.append(t);if(dit)b.title=b.ariaLabel=dit;return b},agir=(t,x)=>M.envoyer("action",t,x);
+const med=(k)=>{const i=document.createElement("img");i.src="images/"+Temple.medallionArt[k.split(":")[0]]+".webp";i.alt="";i.className="vg";return i};
+let S=null,choisie=null,montre="apres",picker="",onglet=(()=>{try{return sessionStorage.getItem("onglet")}catch{}})()||"temple",fiche="garrison";
+
+/* ---------- onglets ---------- */
+const ONG={temple:tx("Temple","Temple"),plan:tx("Mon plan","My layout"),salles:tx("Salles","Rooms"),regles:tx("Règles","Rules"),reglages:tx("Réglages","Settings")};
+function aller(o){onglet=o;try{sessionStorage.setItem("onglet",o)}catch{}for(const k in ONG)$("v-"+k).hidden=k!==o;for(const b of $("onglets").children){b.setAttribute("aria-selected",b.dataset.o===o)}dessiner()}
+for(const k in ONG){const b=B(ONG[k],()=>aller(k));b.dataset.o=k;b.setAttribute("role","tab");$("onglets").append(b)}
+const ouvrir=id=>{fiche=id;aller("salles");scrollTo(0,0)};
+
+/* ---------- Temple ---------- */
+const CAP={attente:[tx("En attente de Path of Exile 2 au premier plan.","Waiting for Path of Exile 2 in the foreground."),"dim"],ferme:[tx("Jeu détecté. Ouvre la console du temple.","Game detected. Open the Temple Console."),"dim"],ouvre:[tx("Console du temple trouvée, lecture…","Temple Console found, reading…"),"ok"],lit:[tx("Lecture de la console du temple.","Reading the Temple Console."),"ok"],doute:[tx("Lecture gênée : écarte la souris du temple, ou corrige à la main.","Hard to read: move the mouse off the temple, or fix it by hand."),"bad"],erreur:["","bad"]};
+const CAPPE=()=>S.reglages.palier4||S.reglages.atlas?4:3;
+function tableBonus(de,a){const k=[...new Set([...Object.keys(de||{}),...Object.keys(a||{})])].filter(x=>!/^(spy|golem|thaum)Effect$/.test(x));if(!k.length)return T("p",tx("Aucun : relie des salles à l'entrée.","None: link rooms to the entrance."),"dim");const t=T("table"),h=T("tr");h.append(T("th",""),T("th",a?tx("Avant","Before"):tx("Total","Total")));if(a)h.append(T("th",tx("Après","After")));t.append(h);for(const x of k){const r=T("tr"),d=Math.floor(de?.[x]||0),n=Math.floor(a?.[x]||0);r.append(T("td",stat(x)),T("td",d+" %"));if(a)r.append(T("td",n+" %",n>d?"ok":n<d?"bad":""));t.append(r)}return t}
+function ligne(no,c,id,mask,titre,sous){const e=T("li",null,"pos");e.append(T("span",no,"no "+c));if(id)e.append(vg(id,mask));const d=T("div",titre);for(const s of sous||[])d.append(T("small",s));e.append(d);return e}
+function tour(){
+  const v=S.vue,z=$("tour"),but=X.BUTS[S.reglages.but];z.replaceChildren();z.append(T("h2",v.recompenses?tx("Salles de l'Architecte","Architect's rooms"):tx("Ce tour","This turn")));
+  if(pk(S.etat.calcul))return z.append(T("p",pk(S.etat.calcul),"bad"));
+  const ul=T("ul");
+  if(v.relancer)ul.append(ligne("↻","oui",null,0,tx("Commence par utiliser ","First use ")+medaille("reroll"),[tx("Il relance les cartes que tu n'as pas posées. L'app recalculera avec les nouvelles.","It rerolls the cards you have not placed. The app will plan again with the new ones.")]));
+  for(const q of v.poses)ul.append(ligne(q.n,q.perte?"perte":"",q.id,q.mask,nom(q.id)+tx(" en "," at ")+coord(q.i)+(q.medaillon?" ("+medaille("add:"+q.id)+")":""),q.pourquoi.map(raison).map(s=>s[0].toUpperCase()+s.slice(1))));
+  for(const m of v.medaillons)ul.append(ligne(m.k==="lock"?"🔒":"▲",m.k==="lock"?"garde":"oui",m.id,15,medaille(m.k),[tx("Sur ","On ")+salle(m.id,m.t,m.i)]));
+  if(v.cede)ul.append(ligne("†","non",v.cede.id,15,nom("sacrificial"),[tx("Sacrifie ","Sacrifice ")+salle(v.cede.id,v.cede.t,v.cede.i)]));
+  if(v.gardees.length&&!v.relancer)ul.append(ligne("–","perte",null,0,tx("Ne pose pas : ","Leave out: ")+v.gardees.map(c=>nom(c.id)).join(", "),[tx("Ces cartes gêneraient ton objectif. Elles seront perdues.","These cards would get in the way of your goal. They will be lost.")]));
+  if(v.boss)ul.append(ligne("!","oui",v.boss==="atziri"?"atziri":"architect",15,v.boss==="atziri"?tx("La route d'Atziri est ouverte","The way to Atziri is open"):tx("La route de l'Architecte est ouverte","The way to the Architect is open")));
+  for(const x of v.eviter)ul.append(ligne("✕","non",x.id,15,salle(x.id,x.t,x.i)+tx(" : "," : ")+L.appareil(x),[tx("Sinon la salle est perdue avec son bonus.","Otherwise the room and its bonus are lost.")]));
+  for(const x of v.piller)ul.append(ligne("★","oui",x.id,15,tx("À piller : ","Loot: ")+salle(x.id,x.t,x.i),X.FICHES[x.id]?.butin?[pk(X.FICHES[x.id].butin)]:[]));
+  if(S.reglages.but==="plan"&&!S.reglages.plan)z.append(T("p",tx("Ton plan est vide : dessine-le dans « Mon plan ». En attendant, le calcul suit l'objectif Butin.","Your layout is empty: draw it in “My layout”. Until then the Loot goal is used."),"bad"));
+  if(!v.poses.length&&!v.relancer&&!v.recompenses)z.append(T("p",v.main.length?tx("Rien à poser ce tour pour l'objectif ","Nothing to place this turn for the goal ")+pk(but.nom)+".":tx("Ouvre la console du temple en jeu, ou indique tes cartes plus bas.","Open the Temple Console in game, or enter your cards below."),"dim"));
+  z.append(ul);const b=T("div",null,"b");
+  if(v.poses.length&&!v.recompenses){const x=B(tx("J'ai tout posé","I placed everything"),()=>{choisie=null;agir("valider")},"fort");x.title=tx("Inutile si l'app lit la console : elle le voit seule.","Not needed when the app reads the console: it sees it by itself.");b.append(x)}
+  if(S.annuler)b.append(B(tx("Annuler","Undo"),()=>agir("annuler")));
+  if(v.board.filter(Boolean).length>1)b.append(B(tx("Vider le temple","Clear the temple"),()=>{choisie=null;agir("vider")}));else b.append(B(tx("Voir un exemple","Show an example"),()=>agir("exemple")));z.append(b);
+}
+function plan(){
+  const v=S.vue,apres=montre==="apres"&&v.apres&&v.poses.length,board=apres?v.apres:v.board,plus={};
+  if(S.reglages.but==="atziri")for(const i of v.route)plus[i]={classe:"route"};
+  if(montre==="apres"){for(const q of v.poses)plus[q.i]={n:q.n,classe:"neuve"+(q.perte?" perte":"")};for(const m of v.medaillons)(plus[m.i]||={}).marque=m.k==="lock"?"garde":"palier";for(const x of v.eviter)(plus[x.i]||={}).marque||="non";for(const x of v.piller)(plus[x.i]||={}).marque||="oui"}
+  const b=v.recompenses&&montre==="apres"?board.map((c,i)=>c||(q=>q?{id:q.id,t:1,mask:15}:null)(v.poses.find(q=>q.i===i))):board;
+  Plateau.dessiner($("plan"),{board:b,plus,choisie,entree:tx("entrée","entrance"),porte:tx("Porte d'Atziri","Atziri's door"),nommer:i=>b[i]?salle(b[i].id,b[i].t,i):coord(i)+tx(", vide",", empty"),clic:i=>{choisie=choisie===i?null:i;plan();editeur();if(choisie!==null&&innerWidth<960)$("editeur").scrollIntoView({block:"nearest"})}});
+  $("vues").replaceChildren(...(v.poses.length?[["maintenant",tx("Maintenant","Now")],["apres",tx("Après ce tour","After this turn")]].map(([k,t])=>{const x=B(t,()=>{montre=k;plan()});x.setAttribute("aria-pressed",montre===k);return x}):[]));
+}
+const SALLES=[...Temple.offered,"legion","transcendent","architect",...Temple.restricted];
+function editeur(){
+  const z=$("editeur");z.replaceChildren();if(choisie===null)return z.append(T("p",tx("Clique une case pour la corriger ou savoir ce qu'elle fait.","Click a tile to fix it or see what it does."),"dim small"));
+  const i=choisie,v=S.vue,c=v.board[i],q=v.poses.find(q=>q.i===i);z.append(T("h2",c?salle(c.id,c.t,i):coord(i)+tx(", case vide",", empty tile")));
+  if(q)z.append(T("p",tx("À poser ici ce tour : ","To place here this turn: ")+nom(q.id)+(q.pourquoi.length?". "+q.pourquoi.map(raison).map(s=>s[0].toUpperCase()+s.slice(1)).join(". "):"")+"."));
+  const b=T("div",null,"b"),s=T("select"),o0=T("option",tx("(vide)","(empty)"));o0.value="";s.ariaLabel=tx("Salle de cette case","Room on this tile");if(i!==76)s.append(o0);
+  for(const id of i===76?["path"]:SALLES){const o=T("option",nom(id));o.value=id;o.selected=c?.id===id;s.append(o)}s.onchange=()=>agir("case",{i,carte:s.value?{id:s.value,t:Temple.minimum(s.value),mask:15}:null});b.append(s);
+  if(c&&Temple.rooms[c.id].max>1)for(let t=Temple.minimum(c.id);t<=CAPPE();t++){const x=B(romain[t],()=>agir("case",{i,carte:{...c,t}}));x.title=x.ariaLabel=tx("Palier ","Tier ")+romain[t];x.setAttribute("aria-pressed",c.t===t);b.append(x)}
+  if(c&&c.id!=="path")b.append(B(tx("Voir sa fiche","Open its page"),()=>ouvrir(c.id)));z.append(b);
+  if(c?.id==="path"){z.append(T("h3",tx("Sorties du Chemin","Path exits")));const g=T("div",null,"sorties");for(const[m,t]of[[8,tx("↖ haut gauche","↖ up left")],[1,tx("↗ haut droite","↗ up right")],[4,tx("↙ bas gauche","↙ down left")],[2,tx("↘ bas droite","↘ down right")]]){const x=B(t,()=>{if(c.mask!==m)agir("case",{i,carte:{...c,mask:c.mask^m}})});x.setAttribute("aria-pressed",!!(c.mask&m));g.append(x)}z.append(g)}
+}
+function cartes(){
+  const v=S.vue,poser=(l,s=v.sacrifice)=>agir("main",{main:l,sacrifice:s}),m=$("main");
+  m.replaceChildren(...v.main.map((c,n)=>puce(c.id,c.mask,nom(c.id),()=>poser(v.main.filter((_,k)=>k!==n)),tx("Retirer ","Remove ")+nom(c.id))));
+  if(v.sacrifice)m.append(puce("sacrificial",0,nom("sacrificial"),()=>poser(v.main,false),tx("Retirer","Remove")));
+  const a=B(tx("Ajouter une carte","Add a card"),()=>{picker=picker==="main"?"":"main";cartes()});a.setAttribute("aria-pressed",picker==="main");m.append(a);
+  const s=$("sac"),mettre=l=>agir("sac",{sac:l});s.replaceChildren(...v.sac.map((k,n)=>{const b=B(null,()=>mettre(v.sac.filter((_,j)=>j!==n)),"puce");b.append(med(k),medaille(k));b.title=b.ariaLabel=tx("Retirer ","Remove ")+medaille(k);return b}));
+  const c=B(tx("Ajouter un médaillon","Add a medallion"),()=>{picker=picker==="sac"?"":"sac";cartes()});c.setAttribute("aria-pressed",picker==="sac");c.disabled=v.sac.length>5;s.append(c);
+  const p=$("picker");p.replaceChildren();if(!picker)return;const g=T("div",null,"grille");g.style.marginTop="12px";
+  if(picker==="main"){for(const mask of Temple.paths)g.append(puce("path",mask,nom("path"),()=>poser([...v.main,{id:"path",mask}]),nom("path")+" : "+[8,1,4,2].filter(x=>mask&x).map(x=>({8:"↖",1:"↗",4:"↙",2:"↘"})[x]).join(" ")));for(const id of Temple.offered)if(id!=="path")g.append(puce(id,15,nom(id),()=>poser([...v.main,{id,mask:15}])));if(v.board.some(c=>c?.id==="sacrifice"))g.append(puce("sacrificial",0,nom("sacrificial"),()=>poser(v.main,true)))}
+  else for(const k of Temple.MEDAILLONS){const b=B(null,()=>mettre([...v.sac,k]),"puce");b.append(med(k),medaille(k));g.append(b)}p.append(g);
+}
+function buts(){const z=$("buts");z.replaceChildren(...Temple.BUTS.map(k=>{const b=B(null,()=>M.envoyer("regler","but",k),"but"),d=T("span",pk(X.BUTS[k].nom));d.append(T("small",pk(X.BUTS[k].dit)));b.append(d);b.setAttribute("role","radio");b.setAttribute("aria-checked",S.reglages.but===k);return b}))}
+
+/* ---------- Mon plan ---------- */
+let cellules=null,outil="path",planMsg="",planAvant=[];const PARTS=["path",...Temple.offered.filter(x=>x!=="path"),"architect"];
+const noterPlan=c=>{planAvant.push(cellules);cellules=c;planMsg="";const vide=c.filter(Boolean).length<2;S.reglages.plan=vide?"":Temple.encodeLayout(c);M.envoyer("regler","plan",S.reglages.plan);monPlan()};
+function monPlan(){
+  if(!cellules){const r=S.reglages.plan&&Temple.decodeLayout(S.reglages.plan);cellules=r&&r.cells||Temple.blank()}
+  const board=Temple.layoutBoard(cellules,CAPPE()),vert=outil==="gomme"?new Set():Temple.openTiles(cellules,outil),plus={};for(const i of vert)plus[i]={vert:1};
+  Plateau.dessiner($("planS"),{board,plus,entree:tx("entrée","entrance"),porte:tx("Porte d'Atziri","Atziri's door"),nommer:i=>board[i]?salle(board[i].id,board[i].t,i):coord(i)+(vert.has(i)?tx(", libre pour ",", open for ")+nom(outil):""),clic:i=>{
+    if(i===76)return;if(outil==="gomme"||cellules[i]===outil){if(!cellules[i])return;const r=Temple.takeRoom(cellules,i);noterPlan(r.cells);if(r.dropped.length){planMsg=tx("Retiré aussi, car plus relié : ","Also removed, no longer linked: ")+r.dropped.map(coord).join(", ");monPlan()}return}
+    const r=Temple.putRoom(cellules,i,outil);if(r.error){planMsg=tx(`${nom(outil)} ne peut pas aller en ${coord(i)}. Les cases vertes sont permises.`,`${nom(outil)} cannot go at ${coord(i)}. Green tiles are allowed.`);return monPlan()}noterPlan(r.cells)}});
+  $("parts").replaceChildren(...PARTS.map(id=>{const b=puce(id,15,nom(id),()=>{outil=id;planMsg="";monPlan()});b.setAttribute("aria-pressed",outil===id);return b}),(()=>{const b=B(tx("Retirer une salle","Remove a room"),()=>{outil="gomme";planMsg="";monPlan()});b.setAttribute("aria-pressed",outil==="gomme");return b})());
+  $("planMsg").textContent=planMsg;const plein=!!S.reglages.plan,suivi=S.reglages.but==="plan"&&plein,b=$("planBoutons");b.replaceChildren();
+  const s=B(suivi?tx("Plan suivi","Layout in use"):tx("Suivre ce plan","Use this layout"),()=>{M.envoyer("regler","but","plan");planMsg=tx("L'objectif est maintenant « Mon plan ».","The goal is now “My layout”.");monPlan()},"fort");s.disabled=!plein||suivi;
+  const c=B(tx("Copier le code","Copy the code"),async()=>{const t=S.reglages.plan;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=T("textarea",t);document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}planMsg=ok?tx("Code copié : un ami peut le coller ici.","Code copied: a friend can paste it here."):tx("Code : ","Code: ")+t;monPlan()});c.disabled=!plein;
+  const n=B(tx("Annuler","Undo"),()=>{const p=planAvant.pop();noterPlan(p);planAvant.pop();monPlan()});n.disabled=!planAvant.length;const x=B(tx("Tout effacer","Clear all"),()=>noterPlan(Temple.blank()));x.disabled=!plein;
+  const code=T("input");code.placeholder=tx("Coller un code (TS1…)","Paste a code (TS1…)");code.ariaLabel=code.placeholder;code.onchange=()=>{const t=code.value.trim();if(!t)return;const r=Temple.decodeLayout(t);if(r.error){planMsg=tx("Ce code n'est pas lisible, ou ce temple ne peut pas se construire.","This code cannot be read, or this temple cannot be built.");monPlan()}else noterPlan(r.cells)};
+  b.append(s,c,n,x,code);$("planBonus").replaceChildren(tableBonus(Temple.totaux(board,{progress:CAPPE()===4})));
+}
+
+/* ---------- Salles ---------- */
+const GROUPES=[[tx("Salles à poser","Rooms to place"),["garrison","commander","armoury","smithy","golem","spymaster","generator","synth","surgeon","alchemy","thaumaturge","corruption","sacrifice","vault","path"]],[tx("Par transformation","By conversion"),["legion","transcendent"]],[tx("L'Architecte et ses salles","The Architect and his rooms"),["architect","access","reward","gems","augments","tablets","uniques","extraction","Water"]],[tx("Médaillons","Medallions"),Object.keys(X.MEDAILLES).map(k=>"m:"+k)]];
+const nomF=k=>k.startsWith("m:")?medaille(k.slice(2)):k==="Water"?tx("Recherche en terraformation","Terraforming Research"):nom(k),vgF=k=>k.startsWith("m:")?med(k.slice(2)):vg(k);
+function salles(){
+  $("liste").replaceChildren(...GROUPES.flatMap(([t,l],n)=>[Object.assign(T("h3",t),n?{}:{style:"margin-top:0"}),...l.map(k=>{const b=B(null,()=>{fiche=k;salles()});b.append(vgF(k),nomF(k));b.setAttribute("aria-current",fiche===k);return b})]));
+  $("choix").replaceChildren(...GROUPES.map(([t,l])=>{const g=T("optgroup");g.label=t;for(const k of l){const o=T("option",nomF(k));o.value=k;o.selected=k===fiche;g.append(o)}return g}));$("choix").onchange=()=>{fiche=$("choix").value;salles()};
+  const z=$("fiche"),f=fiche,h=T("div",null,"tete"),d=T("div");h.append(vgF(f),d);d.append(T("h1",nomF(f)));z.replaceChildren(h);
+  const dl=T("dl"),bloc=(t,...c)=>{dl.append(T("dt",t));const e=T("dd");e.append(...c);dl.append(e)},liens=l=>{const e=T("div",null,"b");e.append(...l.map(k=>puce(k,15,nom(k),()=>{fiche=k;salles()})));return e};
+  if(f.startsWith("m:")){const k=f.slice(2),o=X.MEDAILLES[k][1-L.g];if(o!==medaille(k))d.append(T("span",o,"dim"));z.append(T("p",pk(X.MEDAILLE_EFFET[k])));if(X.MEDAILLE_CONSEIL[k])z.append(T("h3",tx("Conseil du guide","Guide advice")),T("p",pk(X.MEDAILLE_CONSEIL[k])));return}
+  const o=X.NOMS[f][1-L.g],r=Temple.rooms[f],F=X.FICHES[f]||{};if(o!==nom(f)&&f!=="Water")d.append(T("span",o,"dim"));
+  if(F.role)z.append(T("p",pk(F.role)));
+  const st=[...new Set(r.tiers.flatMap(t=>Object.keys(t)))];
+  if(st.length){const t=T("table"),hh=T("tr"),p=r.tiers.map((_,n)=>n+1).filter(n=>n>=Temple.minimum(f));hh.append(T("th",tx("Bonus par palier","Bonus by tier")),...p.map(n=>T("th",r.max>1?romain[n]:"")));t.append(hh);for(const k of st){const l=T("tr");l.append(T("td",stat(k)),...p.map(n=>T("td",r.tiers[n-1][k]?"+"+r.tiers[n-1][k]+" %":"–")));t.append(l)}z.append(t);if(r.max>3)z.append(T("p",tx("Le palier IV demande le passif d'atlas ","Tier IV needs the atlas passive ")+X.ATLAS.find(a=>a[0][1]==="Transcendent Progress")[0][L.g]+".","dim small"))}
+  const p=(X.PALIERS[f]||[]).map((_,n)=>L.palier(f,n+1)&&(r.max>1?romain[n+1]+" : ":"")+L.palier(f,n+1)).filter(Boolean);
+  if(F.monte&&r.max>1)bloc(tx("Comment son palier monte","How its tier goes up"),pk(F.monte));if(F.butin)bloc(tx("Ce qu'on y trouve","What you find there"),pk(F.butin));
+  if(X.SOUTIENT[f])bloc(tx("Salles renforcées","Rooms it boosts"),liens(X.SOUTIENT[f]));
+  const par=Object.keys(X.SOUTIENT).filter(k=>X.SOUTIENT[k].includes(f));if(par.length)bloc(tx("Renforcée par","Boosted by"),liens(par));
+  if(["path","architect",...Temple.restricted].includes(f)){if(f!=="Water"||1)bloc(tx("Se relie à","Links to"),tx("Toutes les salles."," Every room.").trim())}
+  else if(f==="generator")bloc(tx("Se relie à","Links to"),tx("Un Chemin dont une sortie le vise, et ses salles voisines : ","A Path with an exit facing it, and these neighbours: "),liens(voisins(f)));
+  else bloc(tx("Se relie à","Links to"),liens(["path",...voisins(f)]));
+  const aide=Object.keys(Temple.rooms).filter(k=>Temple.rooms[k].upgrades.includes(f));if(aide.length)bloc(tx("Fait monter","Raises"),liens(aide));
+  if(F.note)bloc(tx("À savoir","Good to know"),pk(F.note));if(p.length)bloc(tx("Noms affichés en jeu","Names shown in game"),p.join(", "),...(L.g||f==="generator"?[]:[T("div",tx("Le nom français des paliers n'a pas été trouvé dans les données du jeu.","The French tier names were not found in the game data."),"dim small")]));
+  z.append(dl);
+}
+const voisins=f=>Object.keys(Temple.rooms).filter(k=>k!=="path"&&k!=="architect"&&!Temple.restricted.includes(k)&&(Temple.rooms[f].links.includes(k)||Temple.rooms[k].links.includes(f)));
+
+/* ---------- Règles ---------- */
+const EX={
+ pose:()=>{const c=mini([[67,"path",5],[68,"garrison"],[59,"commander"]]);return{board:c,cases:[58,59,60,67,68,69,76,77,78,66,57,75],dit:tx("La Garnison touche le Chemin, le Commandant touche la Garnison. En partant de l'entrée, tout est relié.","The Garrison touches the Path, the Commander touches the Garrison. From the entrance, everything is linked.")}},
+ lien:()=>{const c=mini([[67,"path",15],[68,"armoury"],[69,"smithy"],[58,"path",15],[59,"vault"]]);return{board:c,cases:[57,58,59,60,66,67,68,69,76,77],dit:tx("L'Armurerie et la Forge s'ouvrent l'une sur l'autre. La Chambre forte au trésor touche l'Armurerie, mais un mur les sépare.","The Armoury and the Smithy open onto each other. The Treasure Vault touches the Armoury, but a wall separates them.")}},
+ palier:()=>{const c=mini([[67,"path",15],[68,"garrison"],[69,"commander"],[59,"armoury"]]);return{board:c,cases:[58,59,60,67,68,69,76,77,78],dit:tx("Commandant d'un côté, Armurerie de l'autre : la Garnison passe au palier III.","Commander on one side, Armoury on the other: the Garrison reaches tier III.")}},
+ perte:()=>{const c=mini([[67,"path",15],[68,"armoury"],[69,"smithy"],[70,"golem"],[66,"vault"],[58,"path",1]]);return{board:c,cases:[57,58,59,60,66,67,68,69,70,76,77,78,79],plus:{66:{classe:"neuve perte"},58:{classe:"neuve perte"}},dit:tx("En pointillé, deux bouts sans importance : ils peuvent partir avant la Forge, qui relie l'Atelier des golems.","Dashed, two ends that do not matter: they can go before the Smithy, which links the Golem Works.")}}};
+function mini(l){let b=Array(81).fill(null);b[76]={id:"path",t:1,mask:15};for(const[i,id,m]of l)b=Temple.poserCarte(b,i,Temple.tile(id,1,m||15),3);return b}
+function regles(){
+  const z=$("v-regles");if(z.childElementCount)return;z.append(T("p",tx("Les lignes sans mention sont des règles relevées par Temple Solver, l'outil libre qui fait le calcul ici.","Lines without a note are rules observed by Temple Solver, the free tool that does the planning here."),"dim"));
+  for(const r of X.REGLES){const s=T("div",null,"regle"),g=T("div"),ul=T("ul");g.append(T("h2",pk(r.titre)));for(const[t,k]of r.l){const li=T("li",pk(t)+" ");if(k!=="outil")li.append(T("small","("+pk(X.SOURCE[k])+")"));ul.append(li)}g.append(ul);s.append(g);if(r.exemple){const e=EX[r.exemple](),f=T("figure"),v=document.createElementNS("http://www.w3.org/2000/svg","svg");v.setAttribute("class","plan");Plateau.dessiner(v,{...e,lecture:true,entree:tx("entrée","entrance"),nommer:i=>e.board[i]?salle(e.board[i].id,e.board[i].t,i):coord(i)});f.append(v,T("figcaption",e.dit));s.append(f)}z.append(s)}
+  z.append(T("h2",tx("Médaillons","Medallions")));const t=T("table");t.style.maxWidth="1060px";for(const k in X.MEDAILLES){const r=T("tr"),a=T("td"),b=T("td",pk(X.MEDAILLE_EFFET[k])+" "+pk(X.MEDAILLE_CONSEIL[k]));const d=T("span",null,"b");d.style.alignItems="center";d.append(med(k),medaille(k));a.append(d);b.style.textAlign="left";r.append(a,b);t.append(r)}z.append(t);
+  z.append(T("h2",tx("Passifs d'atlas du temple","Temple atlas passives")));const u=T("table");u.style.maxWidth="1060px";for(const[n,d]of X.ATLAS){const r=T("tr"),b=T("td",d[L.g]);b.style.textAlign="left";r.append(T("td",n[L.g]),b);u.append(r)}z.append(u);
+  z.append(T("h2",tx("Ce qui n'est pas sûr","What is not certain")));const c=T("ul");c.style.maxWidth="1060px";for(const x of X.INCERTAIN){const li=T("li",pk(x));li.style.padding="5px 0";c.append(li)}z.append(c);
+  z.append(T("h2",tx("D'où ça vient","Where this comes from")),T("p",tx("Règles et calcul : Temple Solver, de HonorCodes, logiciel libre (licence MPL-2.0, voir MOTEUR.txt dans le dossier du module). Noms et textes : données du jeu 1.0, publiées par RePoE. Les bonus par palier sont aussi ceux d'Exiles Base et PoeStash. Une mise à jour du jeu peut les changer.","Rules and planning: Temple Solver, by HonorCodes, free software (MPL-2.0 licence, see MOTEUR.txt in the module folder). Names and texts: game data 1.0, published by RePoE. Tier bonuses match Exiles Base and PoeStash. A game update can change them."),"dim"),T("p",tx("Conseils : « Ethical Guide to Temple Farming », mis à jour pour la 1.0, sur r/PathOfExile2 : ","Advice: “Ethical Guide to Temple Farming”, updated for 1.0, on r/PathOfExile2: ")+X.GUIDE,"dim"));$("v-regles").lastChild.style.overflowWrap="anywhere";
+}
+
+/* ---------- Réglages ---------- */
+function reglages(){
+  const z=$("v-reglages"),a=n=>X.ATLAS.find(x=>x[0][1]===n)[0][L.g],l=[["overlay",tx("Afficher l'aide en jeu","Show the helper in game"),S.raccourci?tx("Raccourci en jeu : Ctrl + Alt + T. La souris passe à travers.","In-game shortcut: Ctrl + Alt + T. The mouse goes through it."):tx("Ctrl + Alt + T est déjà pris par un autre logiciel.","Ctrl + Alt + T is already used by another program.")],["pourquoi",tx("Montrer la raison de chaque pose en jeu","Show the reason for each placement in game"),""],["chaine",tx("Objectif Butin : viser une seule longue chaîne","Loot goal: aim for one long chain"),tx("Plus de butin à long terme. Éteint : un temple plus large, avec moins de Chemins.","More loot in the long run. Off: a wider temple with fewer Paths.")],["palier4",tx("J'ai le passif d'atlas ","I have the atlas passive ")+a("Transcendent Progress"),tx("Ouvre le palier IV.","Opens tier IV.")],["prerogative",tx("J'ai le passif d'atlas ","I have the atlas passive ")+a("Royal Prerogative"),tx("15 % de chances de garder une salle restreinte.","15% chance to keep a restricted room.")],["atlas",tx("J'ai tous les passifs d'atlas du temple","I have every temple atlas passive"),tx("Compte aussi les deux précédents, et l'effet des salles à 4 voisines.","Also counts the two above, and the effect of rooms with 4 neighbours.")]];
+  z.replaceChildren(...l.map(([k,t,s])=>{const e=T("label",null,"r"),d=T("span",t),i=T("input");if(s)d.append(T("small",s));i.type="checkbox";i.id="r-"+k;i.checked=!!S.reglages[k];i.onchange=()=>M.envoyer("regler",k,i.checked);e.append(d,i);return e}));
+  const m=T("p",diagMsg,"small");m.role="status";z.append(T("h2",tx("Un souci de lecture ?","Trouble reading?")),T("p",tx("Console du temple ouverte dans le jeu, reviens ici et enregistre un diagnostic. L'image montre tout l'écran du jeu : les noms de ton groupe peuvent y apparaître.","With the Temple Console open in the game, come back here and save a diagnostic. The image shows the whole game screen, where the names of your party can be seen."),"dim"),B(tx("Enregistrer un diagnostic","Save a diagnostic"),async()=>{diagMsg=pk(await M.demander("diagnostic"));m.textContent=diagMsg}),m);
+}
+let diagMsg="";
+
+function dessiner(){
+  if(!S||!S.vue){$("cap").textContent=S===null?tx("Module arrêté. Active-le dans l'écran Modules.","Module stopped. Turn it on in the Modules screen."):"…";if(onglet==="regles")regles();if(onglet==="salles")salles();return}
+  if(onglet==="temple"){const[c,k]=CAP[S.etat.capture];$("cap").textContent=pk(S.etat.detail)||c;$("cap").className=k;tour();plan();if(!$("editeur").contains(document.activeElement)||document.activeElement.tagName!=="SELECT"||1)editeur();buts();cartes();$("bonus").replaceChildren(tableBonus(S.vue.avant,S.vue.total&&S.vue.poses.length?S.vue.total:null))}
+  else if(onglet==="plan")monPlan();else if(onglet==="salles")salles();else if(onglet==="regles")regles();else reglages();
+}
+let premier=true;
+M.ecouter("etat",s=>{const a=S&&JSON.stringify([S.vue,S.reglages,S.etat,S.annuler]);S=s;if(premier||a!==JSON.stringify([s.vue,s.reglages,s.etat,s.annuler])){premier=false;dessiner()}});
+aller(onglet);M.demander("etat").then(s=>{S=s;dessiner()});
+</script></body></html>
