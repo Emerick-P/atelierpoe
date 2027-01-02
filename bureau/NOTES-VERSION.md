@@ -2,7 +2,10 @@ L'Établi pour Windows 10 ou 11 (64 bits).
 
 **Installer** : télécharge `Etabli-PoE2-…-windows.zip` ci-dessous, clic droit, « Extraire tout » dans un dossier à toi (pas « Program Files »), puis lance `Etabli PoE2.exe`. L'app n'est pas signée : Windows peut afficher un avertissement.
 
-**Nouveau dans la 2.5.2**, module Craft
+**Nouveau dans la 2.5.3**, module Valeur du coffre
+- Le Siphonneur vaal (Vaal Siphoner), du temple d'Atziri, est reconnu : il affichait « ? ».
+
+**Dans la 2.5.2**, module Craft
 - Un ossement avec un Omen of Necromancy remplace un affixe du côté visé quand ce côté est plein, même s'il reste une place de l'autre : vu en jeu. La 2.5.1 l'évitait. L'étape l'explique maintenant sous l'os.
 
 **Dans la 2.5.1**, module Craft

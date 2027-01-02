@@ -5,7 +5,7 @@
 ## Versions
 | Élément | Version | Remarque |
 |---|---|---|
-| App (`package.json`) | 2.5.2 | Craft : ossement de nouveau conseillé sur un côté plein, règle vue en jeu |
+| App (`package.json`) | 2.5.3 | Coffre : Vaal Siphoner reconnu |
 | Builds (`labo`) | 2.1.2 | moteur Path of Building PoE2 v0.28.1, jeu 1.0.1 |
 | Craft | 2.18.1 | moteur POE2HTC, commit 5268259 ; règles corrigées dans `regles.ts` ; données du jeu 1.0.1 |
 | Suivi Campagne | 1.7.0 | |
@@ -54,7 +54,7 @@
 - `modules/craft/engine.js` et `data.js` (ancien moteur) ne sont plus chargés par la page.
 - `modules/comprendre` : reste de l'ancienne version, ignoré par le socle, que l'utilisateur peut supprimer.
 
-## Coffre 0.4.1 : Vaal Siphoner (pas encore publié)
+## Changements de la 2.5.3 : Vaal Siphoner (Coffre 0.4.1)
 - Vu en jeu par Liargo le 02/01/2027 : « ? » sur une pile de Vaal Siphoner, dans une case libre. Son dessin manquait dans `icones.json` (`couleur`) ; c'était le seul objet de la page Currency de poe.ninja dans ce cas. Son prix y est, avec très peu d'échanges : il s'affiche avec ⚠.
 - Ajouter un dessin : image RePoE (`visual_identity` dans `base_items.json`) posée sur le fond 10, 10, 40, réduite à 70 x 70 (Lanczos), placée à 2, 2 dans 74 x 74, puis moyenne par 2 x 2 : 37 x 37 x 3 octets en base64.
 - Contrôlé sous Linux : `tests/coffre.js` (60 dessins, 0 confusion) et le morceau de capture, « ? » avant, Vaal Siphoner x 6 après. Pas encore vu en jeu.
