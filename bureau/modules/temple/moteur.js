@@ -6669,6 +6669,7 @@ var Temple = (() => {
     for (const i of actif) n += (b[i].id === "path" ? 0 : 6) + (PAYANTES.has(b[i].id) ? PRIX[b[i].t] : 0);
     return n;
   }
+  var aNous = (c) => c.id !== "architect" && !restricted.includes(c.id);
   function ferme(b, i) {
     const l = linked(b, i);
     if (l.length < 2) return false;
@@ -6681,11 +6682,12 @@ var Temple = (() => {
     }
     return false;
   }
+  var trous = (r) => r.cost < 1e6 && r.gaps ? r.gaps.length : 99;
   function sansBoucle(etat, plan, route) {
     for (const m of plan.moves.slice().reverse()) {
       if (!ferme(plan.board, m.i) || plan.spend.some((s) => s.i === m.i)) continue;
       const p = { ...plan, moves: plan.moves.filter((x) => x !== m) }, board = carryOut(etat, p);
-      if (!board || [...reachable(plan.board)].some((j) => j !== m.i && !reachable(board).has(j)) || route(board).cost > route(plan.board).cost) continue;
+      if (!board || [...reachable(plan.board)].some((j) => j !== m.i && !reachable(board).has(j)) || trous(route(board)) > trous(route(plan.board))) continue;
       plan = { ...p, board, skipped: plan.cards[m.index].source ? plan.skipped : [...plan.skipped, m.index] };
     }
     return plan;
@@ -6726,7 +6728,7 @@ var Temple = (() => {
           const poses2 = [...s.poses, { index: n, i, side: true, ...apres }], id = poses2.map((m) => plan.cards[m.index].id + plan.cards[m.index].mask + "@" + m.i).sort().join();
           if (suite.has(id)) continue;
           const r = route(b2);
-          if (r.cost > s.r.cost || !libre2 && r.cost >= s.r.cost && ferme(b2, i) || r.detour && !s.r.detour) continue;
+          if (r.cost > s.r.cost || !libre2 && trous(r) >= trous(s.r) && ferme(b2, i) || r.detour && !s.r.detour) continue;
           suite.set(id, { b: b2, actif, r, poses: poses2, reste: s.reste.filter((k) => k !== n), note: noter(b2, actif, r) });
         }
       }
@@ -6742,7 +6744,7 @@ var Temple = (() => {
       for (const [i, pres] of options(b2, actif)) for (const n of dispo) {
         if (i === atziriDoor && r0.stage === "architect" || !eligible(b2, i, plan.cards[n], pres, actif)) continue;
         const x = place(b2, i, plan.cards[n], cap), a = reachable(x), rx = route(x), gain = rapport(x, a, regles) - base, plus = noter(x, a, rx) - note;
-        if (!a.has(i) || [...actif].some((j) => !a.has(j)) || lowersTier(b2, x) || sealsLab(b2, x, i) || !risque && royalAtRisk(x, a) || rx.cost > r.cost || !libre2 && rx.cost >= r.cost && ferme(x, i) || rx.detour && !r.detour || doorsNeed(x) > doorsNeed(b2)) continue;
+        if (!a.has(i) || [...actif].some((j) => !a.has(j)) || lowersTier(b2, x) || sealsLab(b2, x, i) || !risque && royalAtRisk(x, a) || rx.cost > r.cost || !libre2 && trous(rx) >= trous(r) && ferme(x, i) || rx.detour && !r.detour || doorsNeed(x) > doorsNeed(b2)) continue;
         if ([...a].some((j) => !actif.has(j) && j !== i && waitsForAtziri(x[j])) || gain <= (stock > 2 ? 0 : SEUIL) || plus <= (choix ? choix.plus : 0)) continue;
         choix = { n, i, plus, b: x, r: rx };
       }
@@ -6763,6 +6765,22 @@ var Temple = (() => {
       }).sort((x, y) => y.gain - x.gain)[0];
       if (choix?.gain > (boss && !plein && !(PAYANTES.has(b[choix.i].id) && b[choix.i].t > 1) ? SEUIL : 0)) {
         b = choix.x;
+        spend.push({ n, i: choix.i });
+      }
+    });
+    if (!libre2) etat.inventory.forEach((k, n) => {
+      if (k !== "lock" || spend.some((x) => x.n === n)) return;
+      const actif = reachable(b), sur = mieux2.r.tiles.filter((i) => actif.has(i) && i !== ENTREE && aNous(b[i])), deja = /* @__PURE__ */ new Set();
+      const tient = (i) => sur.filter((j) => {
+        if (j === i) return true;
+        const x = b.slice();
+        x[j] = null;
+        return !reachable(x).has(i);
+      });
+      for (const i of actif) if (b[i].locked) for (const j of tient(i)) deja.add(j);
+      const choix = sur.filter((i) => b[i].id !== "path" && !b[i].locked).map((i) => ({ i, n: tient(i).filter((j) => !deja.has(j)).length })).sort((x, y) => y.n - x.n)[0];
+      if (choix?.n > 1) {
+        b = b.with(choix.i, { ...b[choix.i], locked: true });
         spend.push({ n, i: choix.i });
       }
     });
@@ -6810,10 +6828,12 @@ var Temple = (() => {
   }
   function suivre(etat, plan, photo) {
     if (photo.hand?.length && photo.uncertain.length > 15) return { doute: [] };
+    if (photo.inventory?.includes(null) && photo.inventory.length !== etat.inventory.length) photo = { ...photo, inventory: photo.inventory.filter(Boolean) };
     const h = understand(etat, plan, photo);
     if (!h) return { doute: [] };
     if (h.ask) return { doute: h.ask };
-    return { etat: h.next, plan: h.plan ?? (h.next === etat ? plan : null) };
+    const compte = (l, k) => l.filter((x) => x === k).length, neuf2 = h.next.inventory.some((k) => compte(h.next.inventory, k) > compte(etat.inventory, k));
+    return { etat: h.next, plan: neuf2 ? null : h.plan ?? (h.next === etat ? plan : null) };
   }
   var PERTE = { normal: 0.1, architect: 0.3, atziri: 0.5 };
   function pertes(board, boss = false, garde = 0, essais = 200) {

@@ -60,6 +60,7 @@ function rapport(b, actif, regles) {
   for (const i of actif) n += (b[i].id === 'path' ? 0 : 6) + (PAYANTES.has(b[i].id) ? PRIX[b[i].t] : 0)
   return n
 }
+const aNous = c => c.id !== 'architect' && !restricted.includes(c.id)
 /** la case i relie-t-elle deux morceaux déjà reliés autrement ? Une boucle ne protège rien : les cases qu'elle contourne deviennent retirables. */
 function ferme(b, i) {
   const l = linked(b, i); if (l.length < 2) return false
@@ -67,12 +68,14 @@ function ferme(b, i) {
   for (const j of l) { if (vus.has(j)) return true; for (const k of reachable(sans, j)) vus.add(k) }
   return false
 }
+/** cases qui manquent encore à la route. Un simple raccourci ne rapproche pas du boss. */
+const trous = r => r.cost < 1e6 && r.gaps ? r.gaps.length : 99
 /** retire du plan de Temple Solver les poses qui ferment une boucle sans rapprocher du boss ; completer replace ces cartes ailleurs s'il peut */
 function sansBoucle(etat, plan, route) {
   for (const m of plan.moves.slice().reverse()) {
     if (!ferme(plan.board, m.i) || plan.spend.some(s => s.i === m.i)) continue
     const p = { ...plan, moves: plan.moves.filter(x => x !== m) }, board = carryOut(etat, p)
-    if (!board || [...reachable(plan.board)].some(j => j !== m.i && !reachable(board).has(j)) || route(board).cost > route(plan.board).cost) continue
+    if (!board || [...reachable(plan.board)].some(j => j !== m.i && !reachable(board).has(j)) || trous(route(board)) > trous(route(plan.board))) continue
     plan = { ...p, board, skipped: plan.cards[m.index].source ? plan.skipped : [...plan.skipped, m.index] }
   }
   return plan
@@ -104,7 +107,7 @@ function completer(etat, plan) {
         if ([...actif].some(j => !s.actif.has(j) && j !== i && waitsForAtziri(b[j])) || doorsNeed(b) > doorsNeed(s.b)) continue
         const poses = [...s.poses, { index: n, i, side: true, ...apres }], id = poses.map(m => plan.cards[m.index].id + plan.cards[m.index].mask + '@' + m.i).sort().join()
         if (suite.has(id)) continue
-        const r = route(b); if (r.cost > s.r.cost || (!libre && r.cost >= s.r.cost && ferme(b, i)) || (r.detour && !s.r.detour)) continue
+        const r = route(b); if (r.cost > s.r.cost || (!libre && trous(r) >= trous(s.r) && ferme(b, i)) || (r.detour && !s.r.detour)) continue
         suite.set(id, { b, actif, r, poses, reste: s.reste.filter(k => k !== n), note: noter(b, actif, r) })
       }
     }
@@ -119,7 +122,7 @@ function completer(etat, plan) {
     for (const [i, pres] of options(b, actif)) for (const n of dispo) {
       if ((i === atziriDoor && r0.stage === 'architect') || !eligible(b, i, plan.cards[n], pres, actif)) continue
       const x = place(b, i, plan.cards[n], cap), a = reachable(x), rx = route(x), gain = rapport(x, a, regles) - base, plus = noter(x, a, rx) - note
-      if (!a.has(i) || [...actif].some(j => !a.has(j)) || lowersTier(b, x) || sealsLab(b, x, i) || (!risque && royalAtRisk(x, a)) || rx.cost > r.cost || (!libre && rx.cost >= r.cost && ferme(x, i)) || (rx.detour && !r.detour) || doorsNeed(x) > doorsNeed(b)) continue
+      if (!a.has(i) || [...actif].some(j => !a.has(j)) || lowersTier(b, x) || sealsLab(b, x, i) || (!risque && royalAtRisk(x, a)) || rx.cost > r.cost || (!libre && trous(rx) >= trous(r) && ferme(x, i)) || (rx.detour && !r.detour) || doorsNeed(x) > doorsNeed(b)) continue
       if ([...a].some(j => !actif.has(j) && j !== i && waitsForAtziri(x[j])) || gain <= (stock > 2 ? 0 : SEUIL) || plus <= (choix ? choix.plus : 0)) continue
       choix = { n, i, plus, b: x, r: rx }
     }
@@ -135,6 +138,15 @@ function completer(etat, plan) {
     const choix = [...actif].filter(i => b[i].id !== 'path' && !b[i].upgraded && !b[i].locked && b[i].t < Math.min(cap, rooms[b[i].id].max) && !(b[i].id === 'alchemy' && b[i].t > 1) && (plein || boss || (PAYANTES.has(b[i].id) && b[i].t > 1)))
       .map(i => { const x = raiseRoom(b, i, cap); return { i, x, gain: rapport(x, actif, regles) - base } }).sort((x, y) => y.gain - x.gain)[0]
     if (choix?.gain > (boss && !plein && !(PAYANTES.has(b[choix.i].id) && b[choix.i].t > 1) ? SEUIL : 0)) { b = choix.x; spend.push({ n, i: choix.i }) }
+  })
+  /* Médaillon de Juatalotli : sur la salle de la route qui tient le plus de cases derrière elle. Si elle ne part pas, rien de ce qui mène à elle ne peut partir. */
+  if (!libre) etat.inventory.forEach((k, n) => {
+    if (k !== 'lock' || spend.some(x => x.n === n)) return
+    const actif = reachable(b), sur = mieux.r.tiles.filter(i => actif.has(i) && i !== ENTREE && aNous(b[i])), deja = new Set()
+    const tient = i => sur.filter(j => { if (j === i) return true; const x = b.slice(); x[j] = null; return !reachable(x).has(i) })
+    for (const i of actif) if (b[i].locked) for (const j of tient(i)) deja.add(j)
+    const choix = sur.filter(i => b[i].id !== 'path' && !b[i].locked).map(i => ({ i, n: tient(i).filter(j => !deja.has(j)).length })).sort((x, y) => y.n - x.n)[0]
+    if (choix?.n > 1) { b = b.with(choix.i, { ...b[choix.i], locked: true }); spend.push({ n, i: choix.i }) }
   })
   if (!poses.length && spend.length === plan.spend.length) return plan
   const p = { ...plan, board: b, moves: [...plan.moves, ...poses], skipped: mieux.reste, spend, ...(libre ? {} : { route: mieux.r }) }, fin = carryOut(etat, p)
@@ -185,10 +197,14 @@ export function photoDe(r) {
     Rend { etat, plan } ou { doute: cases, cartes ou médaillons illisibles }. */
 export function suivre(etat, plan, photo) {
   if (photo.hand?.length && photo.uncertain.length > 15) return { doute: [] }
+  /* Médaillon pas reconnu : Temple Solver le complète d'après l'ancien sac. Ce n'est sûr que si le sac n'a pas grandi, sinon il invente (un Juatalotli lu comme un second Quipolatl). */
+  if (photo.inventory?.includes(null) && photo.inventory.length !== etat.inventory.length) photo = { ...photo, inventory: photo.inventory.filter(Boolean) }
   const h = understand(etat, plan, photo)
   if (!h) return { doute: [] }
   if (h.ask) return { doute: h.ask }
-  return { etat: h.next, plan: h.plan ?? (h.next === etat ? plan : null) }
+  /* un médaillon que le plan ne connaissait pas : on recalcule */
+  const compte = (l, k) => l.filter(x => x === k).length, neuf = h.next.inventory.some(k => compte(h.next.inventory, k) > compte(etat.inventory, k))
+  return { etat: h.next, plan: neuf ? null : h.plan ?? (h.next === etat ? plan : null) }
 }
 
 /* ---------- pertes à la sortie ---------- */
